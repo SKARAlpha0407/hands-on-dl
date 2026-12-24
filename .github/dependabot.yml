@@ -7,6 +7,10 @@ updates:
     schedule: { interval: weekly, day: tuesday }
     cooldown: { default-days: 7 }
     open-pull-requests-limit: 5
+    ignore:
+      # @astrojs/check supports TypeScript 5 and 6 only.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       site:
         patterns: ['astro', '@astrojs/*', 'katex', 'pagefind', 'satteri', 'vite']
@@ -22,6 +26,10 @@ updates:
     schedule: { interval: monthly }
     cooldown: { default-days: 14 }
     open-pull-requests-limit: 5
+    ignore:
+      # NumPy 2.5 needs a newer Python than the 3.11 this course uses.
+      - dependency-name: numpy
+        versions: ['>=2.5']
     groups:
       pytorch:
         patterns: ['torch', 'torchvision']
