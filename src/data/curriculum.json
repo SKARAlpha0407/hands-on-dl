@@ -1,0 +1,2164 @@
+{
+ "parts": [
+  {
+   "id": "base-camp",
+   "title": "Base camp",
+   "blurb": "Train a network on day one, then learn the two things every later lesson leans on: reading tensors and measuring slopes."
+  },
+  {
+   "id": "first-descent",
+   "title": "First descent",
+   "blurb": "Fit a line, walk downhill on its loss, turn scores into probabilities, then bend the boundary with hidden layers."
+  },
+  {
+   "id": "engine-room",
+   "title": "The engine room",
+   "blurb": "Work out gradients by hand once, then hand the work to PyTorch and Keras, knowing what each one does for you."
+  },
+  {
+   "id": "training-that-holds-up",
+   "title": "Training that holds up",
+   "blurb": "Get scores you can believe, curb overfitting, train faster and deeper, and find the fault when a run goes wrong in silence."
+  },
+  {
+   "id": "images-and-language",
+   "title": "Images and language",
+   "blurb": "Match the network to its data: filters for pictures, memory and attention for sequences, then a tiny GPT of your own."
+  },
+  {
+   "id": "generate-and-ship",
+   "title": "Generate and ship",
+   "blurb": "Make new data with autoencoders, GANs and diffusion, then release a model that is small, tested and honest about its limits."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "00-start-here",
+   "title": "Start here: train your first network today",
+   "part": "base-camp",
+   "minutes": 60,
+   "summary": "Set up your tools, train a network that reads handwritten digits, and meet the four parts that every later lesson opens up.",
+   "objectives": [
+    "Set up Python with PyTorch and TensorFlow and confirm that both work",
+    "Run a complete training script and say what the data, model, loss and optimiser each do",
+    "Explain the difference between writing rules and learning from examples",
+    "Compare a model with a guessing baseline on examples it has not seen"
+   ],
+   "prerequisites": [],
+   "keyConcepts": [
+    "Opening failure: try to write rules by hand that tell a 3 from an 8, and watch them break on the next image",
+    "Learning from labelled examples instead of hand-written rules",
+    "The four parts: data, model, loss, optimiser",
+    "Held-out examples show whether the model learned or memorised",
+    "A score means little without a baseline beside it",
+    "NumPy runs in the browser; PyTorch and TensorFlow run on your machine",
+    "Left open: what do the numbers inside the network look like?"
+   ],
+   "lab": {
+    "title": "A digit reader in a few lines",
+    "goal": "Train a small network on 8x8 digits, beat the most-common-digit baseline on held-out images, and look at some mistakes. The code is a guided tour: read it, run it, change one number, run it again. Train with plain SGD. Checks: the loss fell, held-out accuracy beats the baseline by a wide margin, and the same seed repeats the result on the same machine. Prototype: 32 hidden units, SGD at 0.1 and 20 epochs reached 0.95 to 0.97 on held-out images in five runs across both frameworks, against 0.10 for the baseline.",
+    "dataset": "sklearn load_digits (bundled, 1,797 images of 8x8 pixels)",
+    "regions": [
+     "setup",
+     "data",
+     "baseline",
+     "model",
+     "train",
+     "predict",
+     "checks"
+    ],
+    "seedAdvice": "Assert accuracy above 0.85, not a value close to 0.95. For the repeat check, run twice inside the same script and compare with a small tolerance; never compare across machines or frameworks. Call keras.utils.set_random_seed before building the Keras model."
+   },
+   "browserExercises": [
+    {
+     "name": "first-run",
+     "goal": "Demo: run NumPy in the page, change one pixel and watch the printed digit change."
+    },
+    {
+     "name": "baseline-accuracy",
+     "goal": "Write accuracy and the most-common-label baseline, so that you can tell whether a model learned anything."
+    }
+   ],
+   "game": {
+    "slug": "learn-by-example",
+    "title": "Learn by Example",
+    "mechanic": "Buy examples: unknown map symbols belong to two hidden groups, and one eye-catching detail is a false clue that fits only the first few examples. Spend coins to reveal labels one at a time, stop when you think you have the rule, then label a fresh set you have never seen. Unspent coins count only if your new labels are right.",
+    "concept": "Learning means finding a pattern in labelled examples that still works on new ones."
+   },
+   "assignment": {
+    "title": "Change one thing and measure it",
+    "task": "Implement build_model(hidden), majority_baseline(train_labels, test_labels) and train_and_score(hidden, epochs, seed), which returns held-out accuracy. Tests check the size of the output, the baseline on a hand-worked case, that accuracy beats the baseline by a stated margin, and that the same seed gives the same score within a small tolerance."
+   },
+   "glossaryTerms": [
+    "neural-network",
+    "model",
+    "training",
+    "label",
+    "prediction",
+    "loss",
+    "optimiser",
+    "epoch",
+    "held-out-data",
+    "baseline",
+    "accuracy",
+    "random-seed",
+    "virtual-environment"
+   ],
+   "diagrams": [
+    "four-parts: data, model, loss and optimiser joined in a loop",
+    "rules-vs-learning: a hand-written rule beside a rule found from examples",
+    "course-trail: the six parts of the course as a trail across a contour map"
+   ]
+  },
+  {
+   "id": "01-tensors",
+   "title": "Tensors: numbers with a shape",
+   "part": "base-camp",
+   "minutes": 80,
+   "summary": "Read, reshape and combine the grids of numbers that networks run on, learn to predict a shape before you run the code, and catch a shape bug that raises no error.",
+   "objectives": [
+    "Read a tensor's shape and data type and say what each axis means",
+    "Choose correctly between reshape and transpose, and spot scrambled data",
+    "Predict the shape of a broadcast before running it",
+    "Compute a dot product and a matrix product by hand and in code",
+    "Guard against the silent (n, 1) against (n,) mistake"
+   ],
+   "prerequisites": [
+    "00-start-here"
+   ],
+   "keyConcepts": [
+    "Opening failure: a Python loop over 1,797 images is slow, and the first fast version gives a wrong answer without an error",
+    "Shape, axis and data type; the batch axis comes first",
+    "Reshape keeps the reading order, transpose swaps the axes",
+    "Broadcasting lines shapes up from the right and stretches only axes of size 1",
+    "A dot product is a weighted sum; a matrix product is many dot products at once",
+    "NumPy defaults to float64, and networks usually run on float32",
+    "Same idea, different names: PyTorch tensors can be changed in place, TensorFlow tensors cannot",
+    "Left open: we can compute a score from any set of multipliers, but cannot yet say which multipliers are good"
+   ],
+   "lab": {
+    "title": "Digits as tensors, and a bug that stays quiet",
+    "goal": "Load real images as tensors, turn a batch into rows, replace a loop with one matrix product, then reproduce the quiet broadcasting bug and guard against it. Checks: loop and matrix versions agree, a perfect prediction gets a non-zero error from the buggy code, and exactly zero from the guarded code.",
+    "dataset": "sklearn load_digits (bundled) and small hand-made arrays",
+    "regions": [
+     "data",
+     "create",
+     "reshape",
+     "broadcast",
+     "matmul",
+     "dtypes",
+     "silent_bug",
+     "checks"
+    ],
+    "seedAdvice": "Build the quiet bug from raw tensor operations, mean of (p - t) squared, in both frameworks. The ready-made losses hide it: PyTorch mse_loss prints a warning, and the Keras MeanSquaredError lines the shapes up and returns 0."
+   },
+   "browserExercises": [
+    {
+     "name": "flatten-batch",
+     "goal": "Turn a batch of images shaped (n, 8, 8) into rows shaped (n, 64) without mixing up the images."
+    },
+    {
+     "name": "broadcast-centre",
+     "goal": "Subtract each column's mean from a table using broadcasting and no loop."
+    },
+    {
+     "name": "matmul-from-dots",
+     "goal": "Write a dot product with a loop, build a matrix product out of dot products, and match NumPy."
+    },
+    {
+     "name": "quiet-bug",
+     "goal": "Find and repair the shape mistake that makes a perfect prediction score badly."
+    }
+   ],
+   "game": {
+    "slug": "shape-shifter",
+    "title": "Shape Shifter",
+    "mechanic": "Set three dials: a strip of numbers is a picture that has lost its shape. Choose the row count, the column count and the axis order, then develop the photo. You have fewer sheets of photo paper than guesses, so work out the shape first. Later rounds stack several pictures, or split one into its red, green and blue parts.",
+    "concept": "Reshape reads the same values in the same order into a new grid, and transpose swaps axes. The wrong choice raises no error and scrambles the picture."
+   },
+   "assignment": {
+    "title": "A small tensor toolkit",
+    "task": "Implement batch_images(images, size), rescale_columns(x), which maps each column to the range 0 to 1, pairwise_sq_dists(a, b) and safe_squared_error(pred, target) with tensor operations and no Python loop over rows. Tests compare values with a slow NumPy reference, check shapes and float32 output, include a batch of one and a constant column that must not give NaN, and require safe_squared_error to raise ValueError on mismatched shapes."
+   },
+   "glossaryTerms": [
+    "tensor",
+    "shape",
+    "axis",
+    "data-type",
+    "batch",
+    "reshape",
+    "transpose",
+    "broadcasting",
+    "dot-product",
+    "matrix-product",
+    "vectorisation"
+   ],
+   "diagrams": [
+    "tensor-axes: a number, a row, a table and a batch of images with labelled axes",
+    "reshape-vs-transpose: numbered cells tracked through both operations",
+    "broadcast-stretch: two shapes lined up from the right, with the size-1 axis stretched",
+    "matmul-grid: one output cell traced back to its row and its column",
+    "silent-bug: an (n, 1) column minus an (n,) row filling an n by n square"
+   ]
+  },
+  {
+   "id": "02-maths-you-need",
+   "title": "The maths you need: slopes and small nudges",
+   "part": "base-camp",
+   "minutes": 75,
+   "summary": "Build the one piece of calculus this course depends on: how much an output moves when you nudge an input, and how nudges combine.",
+   "objectives": [
+    "Estimate the slope of a curve by nudging its input",
+    "Use the slope rules for sums, products and powers on short functions",
+    "Find each partial slope of a function with two inputs and collect them into a gradient",
+    "Follow a nudge through two chained functions by multiplying slopes",
+    "Read exp, log, mean and sum notation in a formula"
+   ],
+   "prerequisites": [
+    "01-tensors"
+   ],
+   "keyConcepts": [
+    "Opening failure: guessing at random finds a good setting for one knob and gets lost with ten",
+    "A function is a machine with an input and an output",
+    "A slope is output change per unit of input change",
+    "A nudge that is too small fails, because float32 keeps only about seven digits",
+    "Partial slope: move one input and hold the others still",
+    "A gradient is the list of all the slopes",
+    "Chained functions multiply their slopes, and lesson 07 builds on this",
+    "Log undoes exp and turns products into sums",
+    "The frameworks can compute exact slopes; here they are a calculator, and lesson 07 opens the box"
+   ],
+   "lab": {
+    "title": "Nudge it and see",
+    "goal": "Search blindly with one, two and ten knobs, estimate slopes with small nudges, compare them with the exact rules and with the framework's own answer, and draw a gradient arrow on a contour map. Checks: nudged, exact and framework slopes agree within a stated tolerance, and a nudge far below the best size gives a worse estimate.",
+    "dataset": "Synthetic functions of one, two and ten variables",
+    "regions": [
+     "blind_search",
+     "nudge",
+     "nudge_size",
+     "exact_rules",
+     "framework_slope",
+     "contours",
+     "chain",
+     "checks"
+    ]
+   },
+   "browserExercises": [
+    {
+     "name": "numerical-slope",
+     "goal": "Write a centred nudge estimate of a slope and match a known answer."
+    },
+    {
+     "name": "gradient-two-inputs",
+     "goal": "Nudge each input in turn to build the gradient of a two-input function."
+    },
+    {
+     "name": "two-link-chain",
+     "goal": "Multiply the slopes of two links and confirm the result with a nudge through the whole chain."
+    }
+   ],
+   "game": {
+    "slug": "tangent-ranger",
+    "title": "Tangent Ranger",
+    "mechanic": "Tilt a plank: a walker stands on a hill profile and you tilt a plank until it lies along the ground at that point, then lock it in. You can zoom in to see the curve straighten. Later rounds hide the hill and give you two height readings instead.",
+    "concept": "A slope is the local rate of change, and a smooth curve looks straight when you zoom in far enough."
+   },
+   "assignment": {
+    "title": "A gradient checker you will reuse",
+    "task": "Implement numerical_grad(f, x, eps) for a tensor of any shape, framework_grad(f, x) using your framework's automatic slopes, and check_grad(f, grad_f, x), which returns the largest relative error. Tests use polynomials, exp and log functions in float64, and one gradient that is wrong on purpose and must be flagged. Lesson 07 uses this tool."
+   },
+   "glossaryTerms": [
+    "function",
+    "slope",
+    "derivative",
+    "partial-derivative",
+    "gradient",
+    "chain-rule",
+    "logarithm",
+    "numerical-gradient",
+    "gradient-check",
+    "automatic-differentiation"
+   ],
+   "diagrams": [
+    "nudge: an input change and the output change it causes on a curve",
+    "zoom-to-line: one curve at three zoom levels",
+    "gradient-on-contours: an arrow crossing contour lines at right angles",
+    "chain-of-machines: two function boxes with their slopes multiplied"
+   ]
+  },
+  {
+   "id": "03-linear-regression",
+   "title": "Fit a line and score it",
+   "part": "first-descent",
+   "minutes": 80,
+   "summary": "Make your first model from a weight and a bias, measure how wrong it is with squared error, and compare it with a baseline that always predicts the mean.",
+   "objectives": [
+    "Write a linear model as weights times features plus a bias, with correct shapes",
+    "Compute mean squared error by hand for a few points",
+    "Explain how one outlier pulls a squared-error fit",
+    "Picture the loss as a surface over the weight and the bias",
+    "Compare a fitted model with the predict-the-mean baseline"
+   ],
+   "prerequisites": [
+    "01-tensors",
+    "02-maths-you-need"
+   ],
+   "keyConcepts": [
+    "Opening failure: two people draw two different lines through the same points, and neither can say whose is better",
+    "Weight, bias and features",
+    "A residual is the target minus the prediction",
+    "Squared error punishes one large miss more than several small ones",
+    "Absolute error treats every unit of miss the same, so outliers pull it less, and it reads in the units of the target",
+    "The best single number under squared error is the mean, which returns as blur in lesson 19 and as a useless average in lesson 20",
+    "The loss surface: one height for every choice of weight and bias",
+    "The best line sits where every slope is zero, and least squares finds it in one go",
+    "Left open: that shortcut exists because this surface is a perfect bowl, and most models have no such formula"
+   ],
+   "lab": {
+    "title": "A line, a loss and a map",
+    "goal": "Generate noisy hike times from a known pace, score candidate lines, draw the loss as a contour map, recover the true weight and bias with least squares, add an outlier, then beat the mean on real data. Checks: known weights are recovered within a tolerance, the slope of the loss is about zero at the solution, and the fitted model beats the mean baseline. Prototype: on all 442 rows least squares reached a mean squared error of 2,860 against 5,930 for the mean, in both frameworks, and float32 gave the same answer as float64 on the raw columns.",
+    "dataset": "Synthetic hike time against distance, then sklearn load_diabetes(scaled=False) (bundled, 442 rows, 10 features)",
+    "regions": [
+     "data",
+     "baseline",
+     "predict",
+     "loss",
+     "surface",
+     "least_squares",
+     "outlier",
+     "real_data",
+     "checks"
+    ]
+   },
+   "browserExercises": [
+    {
+     "name": "mse",
+     "goal": "Finish a function that returns the average squared difference between predictions and targets."
+    },
+    {
+     "name": "predict-many",
+     "goal": "Predict for many rows and several features with one matrix product."
+    },
+    {
+     "name": "best-constant",
+     "goal": "Search for the single prediction with the lowest squared error and discover that it is the mean."
+    },
+    {
+     "name": "loss-surface",
+     "goal": "Demo: move the weight and the bias and see where you stand on the loss map."
+    }
+   ],
+   "game": {
+    "slug": "square-off",
+    "title": "Square Off",
+    "mechanic": "Drag a line: every miss draws a real square whose area is the squared error. Shrink the total area below the target in a limited number of drags, then deal with an outlier that arrives late.",
+    "concept": "Fitting means making the total squared error small, and large misses dominate that total."
+   },
+   "assignment": {
+    "title": "Best line, two ways",
+    "task": "Implement predict(X, w, b), mse(pred, y), mse_grad(X, y, w, b) from your own derivation, and fit_least_squares(X, y) returning w and b. Tests check your slopes against the framework's, recovery of known weights on synthetic data, agreement with a reference on several features, and a lower error than predicting the mean on load_diabetes."
+   },
+   "glossaryTerms": [
+    "regression",
+    "feature",
+    "weight",
+    "bias",
+    "parameter",
+    "residual",
+    "mean-squared-error",
+    "loss-surface",
+    "outlier",
+    "least-squares",
+    "mean-absolute-error"
+   ],
+   "diagrams": [
+    "residual-squares: a line with squares drawn on its misses",
+    "loss-contours: weight and bias axes with the best point marked",
+    "line-anatomy: what the weight and the bias each move"
+   ]
+  },
+  {
+   "id": "04-gradient-descent",
+   "title": "Gradient descent: walk downhill",
+   "part": "first-descent",
+   "minutes": 80,
+   "summary": "Let the model improve itself: measure the slope of the loss, take a small step the other way, and repeat until it settles.",
+   "objectives": [
+    "Write the update rule and apply it by hand for two steps",
+    "Recognise a learning rate that is too small, workable or too large from the loss curve",
+    "Work out the largest stable learning rate for a one-weight bowl",
+    "Explain why training uses small random batches",
+    "Explain why features on different scales slow training, and fix it"
+   ],
+   "prerequisites": [
+    "02-maths-you-need",
+    "03-linear-regression"
+   ],
+   "keyConcepts": [
+    "Opening failure: a first attempt at descent on raw medical units explodes within a few steps",
+    "Step against the gradient: new weight = old weight - learning rate x slope, so the same rate gives long steps on steep ground and tiny ones where it is flat",
+    "Learning rate: crawl, arrive or overshoot",
+    "On a round bowl with curvature h, a rate of 1/h lands on the lowest point in one step, and any rate above 2/h ends higher than it began",
+    "In a ravine the steep walls set the largest safe rate, and at that rate the gentle floor takes many steps",
+    "Mini-batches give cheap, noisy slopes",
+    "Standardising features turns a stretched valley into a rounder one without changing the best predictions",
+    "A walk downhill can stop in a valley that is not the lowest, because a slope of 0 gives no step at all",
+    "Left open: a long narrow valley stays slow even after scaling, and lesson 12 comes back to it"
+   ],
+   "lab": {
+    "title": "Down the loss surface",
+    "goal": "Write gradient descent with the slopes you derived, trace the path on the contour map from lesson 03, sweep the learning rate until it diverges and compare that limit with the formula, then add mini-batches and feature scaling. Checks: loss falls below the limit and grows above it, and the scaled run ends within 1% of the least-squares loss. Prototype (NumPy): on raw diabetes columns a rate of 0.01 took the loss from 29,000 to 5e10 in one step; after scaling, a rate of 0.2 came within 0.4% of the best loss in 100 steps.",
+    "dataset": "Synthetic hike data, then sklearn load_diabetes(scaled=False) (bundled), raw and standardised",
+    "regions": [
+     "data",
+     "update_rule",
+     "descend",
+     "learning_rates",
+     "divergence_limit",
+     "mini_batches",
+     "scaling",
+     "checks"
+    ],
+    "seedAdvice": "Compare losses, never weights, on load_diabetes. Its columns overlap so much that after 100 scaled steps the loss was 0.4% above the best while one weight was still 26 away; the weights needed about 3,000 steps. With the slope of the mean squared error, the largest stable rate was 1.4e-5 on raw columns and 0.248 on scaled ones, so a rate of 0.2 is close to the edge. To check recovered weights, use the synthetic hike data."
+   },
+   "browserExercises": [
+    {
+     "name": "one-step",
+     "goal": "Compute the two slopes and take one update that lowers the loss."
+    },
+    {
+     "name": "descent-loop",
+     "goal": "Write the full loop and land near the known best weight."
+    },
+    {
+     "name": "standardise-features",
+     "goal": "Scale each feature to mean 0 and spread 1, and undo the scaling on the weights."
+    },
+    {
+     "name": "learning-rate-explorer",
+     "goal": "Demo: change the learning rate and watch the path crawl, settle or fly off."
+    }
+   ],
+   "game": {
+    "slug": "downhill",
+    "title": "Downhill",
+    "mechanic": "Choose each step: you stand on a contour map with a flag at the lowest point, and an arrow points straight downhill. You cannot steer it. You choose a learning rate, see the sum rate x slope = step in map squares, and take the step. Reach the flag in as few steps as you can, with 10 steps on each of three maps: a round bowl, a narrow ravine, and two valleys where the nearer one is a trap. A chart of your height grows as you walk, and after each map a dashed line shows the shortest route that a search found.",
+    "concept": "Step length is learning rate times slope, so the rate decides whether you crawl, arrive, overshoot or climb out of a small valley."
+   },
+   "assignment": {
+    "title": "Descent from scratch",
+    "task": "Implement minibatches(X, y, size, seed), which visits every row once per epoch, and train(X, y, lr, batch_size, epochs, seed), which returns w, b, the loss history and a status of running, converged or diverged. No built-in optimiser. Tests check batch coverage with a short last batch, that the loss falls, that the loss ends within 1% of the least-squares loss, that known weights are recovered on synthetic data, and that a learning rate that is too large is reported as diverged with no NaN in the returned weights."
+   },
+   "glossaryTerms": [
+    "gradient-descent",
+    "learning-rate",
+    "hyperparameter",
+    "step",
+    "loss-curve",
+    "mini-batch",
+    "stochastic-gradient-descent",
+    "convergence",
+    "divergence",
+    "curvature",
+    "feature-scaling",
+    "local-minimum",
+    "standard-deviation"
+   ],
+   "diagrams": [
+    "downhill-path: steps crossing contour lines to the valley floor",
+    "three-rates: loss curves for small, workable and too-large learning rates",
+    "round-and-stretched: descent on scaled and unscaled features",
+    "step-multiplier: how each step shrinks or grows the remaining distance at four learning rates"
+   ]
+  },
+  {
+   "id": "05-neurons-and-classification",
+   "title": "Neurons that choose: scores to probabilities",
+   "part": "first-descent",
+   "minutes": 80,
+   "summary": "A fitted line makes a poor classifier. Build a single neuron, turn its scores into probabilities, and train it with a loss that punishes confident mistakes.",
+   "objectives": [
+    "Describe a neuron as a weighted sum, a bias and an activation",
+    "Turn scores into probabilities with sigmoid and softmax",
+    "Compute cross-entropy by hand and explain why confident mistakes cost the most",
+    "Show that the slope at the score is prediction minus target",
+    "Pair the output layer, loss and label format correctly in both frameworks"
+   ],
+   "prerequisites": [
+    "02-maths-you-need",
+    "03-linear-regression",
+    "04-gradient-descent"
+   ],
+   "keyConcepts": [
+    "Opening failure 1: a line fitted to 0 and 1 labels is dragged off course by points it already gets right",
+    "Opening failure 2: sigmoid with squared error almost stops learning when it is confidently wrong",
+    "A neuron: weighted sum, bias, activation; a layer is a row of neurons that read the same inputs",
+    "Logits are raw scores, and softmax turns them into probabilities",
+    "Cross-entropy is minus the log of the probability given to the truth",
+    "A model with no idea scores ln(K) on K balanced classes, a check used for the rest of the course",
+    "Hand the raw scores to the loss: PyTorch expects them, and Keras must be told with from_logits=True",
+    "One true label out of several needs softmax; several labels that can all be true need one sigmoid each",
+    "Left open: one layer draws only straight boundaries"
+   ],
+   "lab": {
+    "title": "One layer, three kinds of iris",
+    "goal": "Watch a line fail as a classifier, compare the slope of two losses when the model is confidently wrong, then train a softmax layer with the slope you derived and draw its boundary. In loss_pairing each framework shows its own real mistake: PyTorch applies softmax twice, and Keras gets raw scores while from_logits is left out. Checks: both opening failures appear, starting loss is ln(3) when the weights start at zero, held-out accuracy beats the baseline, and each wrong pairing ends with a worse fit when judged by the right loss. Prototype, 60 epochs of SGD at 0.5: the right pairing reached 0.10 in both frameworks, softmax twice in PyTorch 0.14, and from_logits left out in Keras 0.52 to 0.73 with accuracy near 0.7 instead of 0.96.",
+    "dataset": "Synthetic one-dimensional clusters, then sklearn load_iris (bundled): two features for pictures, four for the final fit",
+    "regions": [
+     "data",
+     "line_fails",
+     "neuron",
+     "softmax",
+     "loss",
+     "train",
+     "boundary",
+     "loss_pairing",
+     "checks"
+    ],
+    "seedAdvice": "Start loss_pairing from small random weights. From zero weights the Keras run without from_logits=True never moved: its loss stayed at 1.099 for all 60 epochs. Judge the PyTorch mistake by loss, not accuracy, because accuracy stayed at 0.97. Do not plant softmax twice with a Keras loss: Keras 3.16 notices it, warns and uses the raw scores."
+   },
+   "browserExercises": [
+    {
+     "name": "stable-softmax",
+     "goal": "Write softmax for a batch that sums to one and does not overflow on large scores."
+    },
+    {
+     "name": "cross-entropy",
+     "goal": "Compute the loss from raw scores and integer labels, and match ln(K) for uniform scores."
+    },
+    {
+     "name": "one-neuron",
+     "goal": "Train a single sigmoid neuron on two groups of points, using prediction minus target as the slope at the score."
+    }
+   ],
+   "game": {
+    "slug": "confidence-bets",
+    "title": "Confidence Bets",
+    "mechanic": "Spread chips: for each clue card, divide 100 chips over the possible classes. Your penalty is the negative log of the share you put on the true class, so an empty slot on the truth ruins you. Finish the deck with the lowest total penalty.",
+    "concept": "Cross-entropy rewards honest confidence and punishes being sure and wrong."
+   },
+   "assignment": {
+    "title": "A softmax classifier by hand",
+    "task": "Implement log_softmax(z), cross_entropy(z, y), grad_wrt_logits(z, y) and train_classifier(X, y, classes, lr, epochs, seed) from raw tensor operations. Tests match the framework's own loss to 1e-5, require finite values for scores of plus and minus 1,000, check a loss of ln(K) at zero weights, compare slopes with the framework's, and require a stated held-out accuracy on load_wine after scaling."
+   },
+   "glossaryTerms": [
+    "classification",
+    "neuron",
+    "activation-function",
+    "layer",
+    "logit",
+    "sigmoid",
+    "softmax",
+    "probability-distribution",
+    "cross-entropy",
+    "one-hot-encoding",
+    "decision-boundary"
+   ],
+   "diagrams": [
+    "neuron: inputs, weights, sum, bias and activation with a worked number on each wire",
+    "dragged-line: far-out correct points pulling a fitted line away from the right cut",
+    "scores-to-probabilities: bars before and after softmax",
+    "log-penalty: the cost curve as the probability given to the truth shrinks",
+    "output-pairings: which output, loss and label format go together in each framework"
+   ]
+  },
+  {
+   "id": "06-hidden-layers",
+   "title": "Hidden layers: bending the boundary",
+   "part": "first-descent",
+   "minutes": 80,
+   "summary": "Meet a pattern no straight line can split. Stacking more linear layers does not help. Put one bend between them and it does, and you can watch why.",
+   "objectives": [
+    "Show that one linear layer cannot separate XOR, and that stacked linear layers collapse into one",
+    "Trace a forward pass through a two-layer network by hand, with every shape",
+    "Explain a hidden layer as folding the input space so that a straight cut works",
+    "Count the parameters of a multilayer network",
+    "Compare sigmoid, tanh, ReLU and GELU by shape and slope"
+   ],
+   "prerequisites": [
+    "02-maths-you-need",
+    "04-gradient-descent",
+    "05-neurons-and-classification"
+   ],
+   "keyConcepts": [
+    "Opening failure: on the XOR pattern one layer does little better than guessing, and four stacked linear layers do no better",
+    "Two linear layers in a row equal one linear layer",
+    "ReLU is a hinge, and each hidden unit adds one bend",
+    "Hidden units are new features built from old ones",
+    "Width, depth and parameter counts",
+    "Weights that start equal stay equal, so starts must be random",
+    "A wide enough network can represent almost any smooth shape; training may still fail to find it",
+    "Left open: the framework supplied the slopes here, so how does it get a slope for a weight buried two layers down?"
+   ],
+   "lab": {
+    "title": "From XOR to two moons",
+    "goal": "Watch a linear layer and a stack of linear layers fail on XOR, solve it with a small hidden layer, plot the folded hidden space, then compare several widths on two moons. The slopes come from the framework, used as the calculator met in lesson 02, and training is plain SGD. Checks: both linear versions stay below 0.75, 16 ReLU units pass 0.95, and a network with equal starting weights keeps its units identical. Prototype, eight runs across both frameworks: one linear layer 0.39 to 0.54, four linear layers 0.48 to 0.64, 16 ReLU units 0.98 to 1.00.",
+    "dataset": "Synthetic XOR squares and sklearn make_moons",
+    "regions": [
+     "data",
+     "one_layer_fails",
+     "stacked_linear_fails",
+     "hidden_layer",
+     "see_the_fold",
+     "activations",
+     "equal_start",
+     "width",
+     "checks"
+    ],
+    "seedAdvice": "Do not promise that linear models sit at 0.50: one stack of linear layers reached 0.64, so set the ceiling at 0.75. Assert on 16 ReLU units, not on 4, which ended anywhere from 0.83 to 0.98 depending on the seed. That spread is worth showing: a network that could represent the answer does not always find it. Used: 800 points in a square, SGD at 0.3, batches of 32, 80 epochs."
+   },
+   "browserExercises": [
+    {
+     "name": "xor-by-hand",
+     "goal": "Choose the weights of two ReLU units so that the network outputs XOR exactly."
+    },
+    {
+     "name": "forward-pass",
+     "goal": "Write a two-layer forward pass and return every intermediate value, so that nothing has to be computed twice later."
+    },
+    {
+     "name": "collapse-linear",
+     "goal": "Show that two linear layers equal one by multiplying their weights."
+    },
+    {
+     "name": "count-parameters",
+     "goal": "Count weights and biases for any list of layer sizes."
+    }
+   ],
+   "game": {
+    "slug": "fold-the-map",
+    "title": "Fold the Map",
+    "mechanic": "Place folds: red and blue markers sit on a flat sheet. Place, turn and flip a limited number of fold lines, each one a ReLU unit. After each fold the game solves the output layer and shows the new boundary. Separate the markers with the fewest folds.",
+    "concept": "Each hidden ReLU unit adds one bend, and enough bends can shape a boundary that no straight line can."
+   },
+   "assignment": {
+    "title": "An MLP from raw matrices",
+    "task": "Implement init_params(sizes, seed), forward(params, X), collapse(W1, b1, W2, b2), count_params(sizes) and train_moons(X, y, seed) using the framework's slopes. Tests check shapes and counts, compare the forward pass with a reference, require the collapsed layer to match the pair on random inputs, and set a held-out accuracy that a linear model cannot reach."
+   },
+   "glossaryTerms": [
+    "dense-layer",
+    "hidden-layer",
+    "multilayer-perceptron",
+    "non-linearity",
+    "relu",
+    "tanh",
+    "gelu",
+    "forward-pass",
+    "width",
+    "depth",
+    "initialisation"
+   ],
+   "diagrams": [
+    "xor-problem: four corners and the straight lines that fail",
+    "linear-collapse: two linear boxes merging into one",
+    "fold-and-cut: a plane folded by two ReLU units so that one cut works",
+    "mlp-shapes: a network with the shape written on every arrow",
+    "activation-shapes: sigmoid, tanh, ReLU and GELU with their slopes beneath"
+   ]
+  },
+  {
+   "id": "07-backpropagation",
+   "title": "Backpropagation: passing the blame back",
+   "part": "engine-room",
+   "minutes": 80,
+   "summary": "Work out every weight's share of the error by moving backwards through the network one local slope at a time, then prove that you got it right.",
+   "objectives": [
+    "Explain why nudging every weight is too slow, using forward-pass counts",
+    "Draw a small network as a computational graph",
+    "Multiply local slopes backwards, and add them where a value is used twice",
+    "Write the backward pass of a two-layer network in matrix form",
+    "Verify every gradient with a numerical check"
+   ],
+   "prerequisites": [
+    "02-maths-you-need",
+    "04-gradient-descent",
+    "05-neurons-and-classification",
+    "06-hidden-layers"
+   ],
+   "keyConcepts": [
+    "Opening failure: a small network with 2,410 weights needs 4,820 forward passes to nudge every weight up and down once",
+    "A network is a graph of small operations",
+    "The forward pass stores values, and the backward pass reuses them",
+    "Multiply along a path, add where paths meet",
+    "A gradient has the same shape as the weight it belongs to",
+    "ReLU passes the blame on or blocks it",
+    "One backward pass costs about as much as a few forward passes",
+    "Left open: writing backward code by hand for every new design is slow and error-prone"
+   ],
+   "lab": {
+    "title": "Three routes to the same gradient",
+    "goal": "Compute the gradients of a small network by nudging, by a hand-written backward pass and by the framework, show that they agree, then train with the hand-written version. Begin with one weight, then one neuron, then two layers. Checks: the three routes agree in float64, the backward pass is far cheaper than nudging, and the hand-trained loss falls. Prototype: on a 64-32-10 network with 2,410 weights, one forward and backward pass together took a little over twice the time of a forward pass.",
+    "dataset": "sklearn make_moons and one batch from load_digits (bundled)",
+    "regions": [
+     "one_weight",
+     "one_neuron",
+     "two_layers",
+     "branches_add",
+     "framework_agrees",
+     "nudge_check",
+     "cost",
+     "train_by_hand",
+     "checks"
+    ],
+    "seedAdvice": "Make the cost check a count of passes (4,820 against 1), not a stopwatch reading, because timings on a busy laptop vary. Do the three-way comparison in float64."
+   },
+   "browserExercises": [
+    {
+     "name": "single-chain",
+     "goal": "Fill in three local slopes and multiply them for a network with one weight per layer."
+    },
+    {
+     "name": "branching-value",
+     "goal": "Fix a backward pass that forgets to add the gradients from two paths."
+    },
+    {
+     "name": "two-layer-backward",
+     "goal": "Complete the backward pass that matches the forward pass from lesson 06."
+    },
+    {
+     "name": "train-xor-by-hand",
+     "goal": "Put your forward and backward passes in a loop and solve XOR with NumPy alone."
+    }
+   ],
+   "game": {
+    "slug": "blame-relay",
+    "title": "Blame Relay",
+    "mechanic": "Carry a value backwards: a graph shows its forward values. Starting at the loss, choose the next node whose downstream gradients are ready, pick the right local-slope tile, and send the product back. At a fork, wait for both runners and add them before moving on.",
+    "concept": "Backpropagation multiplies local slopes along each path and adds the paths, visiting each node once in reverse order."
+   },
+   "assignment": {
+    "title": "Walk the record backwards",
+    "task": "A forward pass has been written down as an ordered list of operations on tensors. Implement unbroadcast(grad, shape), local_rule(op, inputs, upstream) for matrix product, add, multiply, ReLU and mean, and backward(record, values, output), which walks the list in reverse and returns a gradient for every input. Tests compare each gradient with the framework's in float64 on hand-made and random records, and cover a bias spread over a batch, a value used twice, a value that never reaches the output, and a long chain. The framework's own backward pass may not be called in the solution."
+   },
+   "glossaryTerms": [
+    "backpropagation",
+    "computational-graph",
+    "local-slope",
+    "backward-pass",
+    "topological-order",
+    "reverse-mode"
+   ],
+   "diagrams": [
+    "graph-forward-backward: one graph with values going forward and gradients coming back",
+    "branch-adds: two paths meeting and their gradients adding",
+    "matrix-shapes: every weight beside a gradient of the same shape",
+    "cost-comparison: passes needed by nudging and by backpropagation"
+   ]
+  },
+  {
+   "id": "08-the-training-loop",
+   "title": "The PyTorch way: own the training loop",
+   "part": "engine-room",
+   "minutes": 85,
+   "summary": "Hand the backward pass to autograd, wrap the weights in a model class, and write the short loop at the centre of most PyTorch code. TensorFlow's explicit loop sits beside it.",
+   "objectives": [
+    "Explain what autograd and GradientTape record, and when each lets go",
+    "Feed a model with a DataLoader or a tf.data pipeline",
+    "Write a training loop and give the reason for the order of its steps",
+    "Demonstrate what happens when old gradients are not cleared",
+    "Save and reload weights so that predictions match exactly",
+    "Read training examples from files as they are needed, and keep the model and its data on one device"
+   ],
+   "prerequisites": [
+    "07-backpropagation"
+   ],
+   "keyConcepts": [
+    "Opening failure: hand-written backward code must be rewritten for every new design, and one update per pass over the data wastes most of the work",
+    "Modules hold the weights, optimiser objects update them",
+    "Clear, predict, measure, backward, step",
+    "PyTorch adds new gradients to old ones until you clear them; each new tape starts fresh, so the TensorFlow lab piles them up on purpose",
+    "Batching and shuffling, and averaging the loss correctly when the last batch is short",
+    "Turn recording off and switch mode for evaluation",
+    "tf.function traces your Python once for each input shape",
+    "Same starting weights, same data and plain SGD give the same losses in NumPy, PyTorch and TensorFlow",
+    "A dataset object needs two things, its length and a way to fetch one item, so real data can stay in files until it is needed",
+    "A model and its batch must sit on the same device; moving to a GPU changes where the numbers live, not the loop",
+    "Left open: every project repeats this loop, and small copying mistakes creep in"
+   ],
+   "lab": {
+    "title": "One explicit loop, three matching results",
+    "goal": "Train a digits model with every step visible, starting from weights created once in NumPy, and show that the losses match a NumPy reference step by step. In batches, also write a few digits to a temporary folder as PNG files and read them back one at a time with a Dataset class and with tf.data. Then leave out the clearing step, evaluate properly, and prove that a saved and reloaded model predicts the same. The TensorFlow version uses a model class and GradientTape so the two loops can be read side by side. Checks: losses match within a float32 tolerance, images read from files match the originals within rounding, stale gradients leave a worse loss, evaluation moves no weight, and reload is exact. Prototype: the largest loss gap to NumPy over 100 steps was 2.4e-7 in both frameworks; after 5 epochs the cleared loop reached 0.89 to 0.92, and the loop that never cleared 0.25 to 0.60.",
+    "dataset": "sklearn load_digits (bundled); starting weights created in NumPy",
+    "regions": [
+     "data",
+     "batches",
+     "module",
+     "train_step",
+     "train",
+     "matches_numpy",
+     "stale_gradients",
+     "evaluate",
+     "save_load",
+     "checks"
+    ],
+    "seedAdvice": "Not every single weight moves. Four of the 64 pixels are blank in all training images and some units stay silent, so 254 to 348 of the 2,048 first-layer weights kept their starting value; check each weight tensor as a whole. Pixels saved as 8-bit PNG come back within 0.002. Use Pillow in PyTorch, since torchvision's own reader is deprecated, tf.io.decode_png in TensorFlow, and num_workers=0. Each new GradientTape starts fresh, so pile gradients up in tf.Variable objects."
+   },
+   "browserExercises": [
+    {
+     "name": "mini-loader",
+     "goal": "Write a batching function with shuffling, a seed and a short last batch."
+    },
+    {
+     "name": "mini-optimiser",
+     "goal": "Write an optimiser object with step and zero_grad for a list of NumPy parameters."
+    },
+    {
+     "name": "loop-order",
+     "goal": "Repair a NumPy training loop whose gradients pile up because one line is missing."
+    }
+   ],
+   "game": {
+    "slug": "loop-builder",
+    "title": "Loop Builder",
+    "mechanic": "Order the cards: arrange instruction cards (clear gradients, predict, measure loss, backward, step) into a loop and press run. A small real network obeys your program, and the loss curve shows what your order did. Explain each fault you see, then repair it.",
+    "concept": "The training loop is an ordered program, and gradients stay in place until you clear them."
+   },
+   "assignment": {
+    "title": "A trainer you can trust",
+    "task": "Implement a DigitNet model class, train_epoch(model, batches, optimiser, accumulate) and evaluate(model, batches) returning loss and accuracy. Tests check that four accumulated batches of 16 give the same weights as one batch of 64, that evaluation changes no weights, that a short last batch is averaged correctly, that one epoch changes every weight tensor (not every single weight, because some pixels are always blank), and that digits accuracy reaches a stated level."
+   },
+   "glossaryTerms": [
+    "autograd",
+    "gradient-tape",
+    "module",
+    "training-loop",
+    "data-loader",
+    "prefetching",
+    "gradient-accumulation",
+    "evaluation-mode",
+    "inference",
+    "state-dict",
+    "graph-mode",
+    "device"
+   ],
+   "diagrams": [
+    "training-loop: the five steps as a circular trail, with what each reads and writes",
+    "tape-recorder: operations recorded forwards and replayed backwards",
+    "two-loops: matching PyTorch and TensorFlow steps joined by lines",
+    "batch-slicing: a dataset cut into batches with a short last one"
+   ]
+  },
+  {
+   "id": "09-fit-and-callbacks",
+   "title": "The Keras way: let fit run the loop",
+   "part": "engine-room",
+   "minutes": 80,
+   "summary": "Describe the layers, choose the loss and optimiser, and let fit run the loop. Callbacks act for you while it runs, and a small PyTorch version shows what is inside.",
+   "objectives": [
+    "Build models with the Sequential and functional styles and know when to subclass",
+    "Choose a loss and metric that match the labels and the output layer",
+    "Read a model summary and check its parameter counts by hand",
+    "Use callbacks to save the best weights and stop early",
+    "Decide when to use fit and when to write your own loop"
+   ],
+   "prerequisites": [
+    "05-neurons-and-classification",
+    "08-the-training-loop"
+   ],
+   "keyConcepts": [
+    "Opening failure: a copied loop averages its batch averages, and the reported loss is wrong because the last batch is short",
+    "compile states what to optimise, and fit runs the lesson 08 loop for you",
+    "Callbacks are functions called at fixed moments of training",
+    "A validation set is held-out data that you watch while training",
+    "Early stopping: patience, smallest improvement that counts, and keeping the best weights",
+    "Integer labels and one-hot labels need different losses",
+    "Keras averages training loss while the weights are still moving, and measures validation loss after the epoch",
+    "Libraries choose different defaults, so check them before you compare results",
+    "Left open: fit reports a fine score, but can you believe it?"
+   ],
+   "lab": {
+    "title": "Open the box called fit",
+    "goal": "Train the lesson 08 digits model with compile and fit, read its history, and add checkpoint and early-stopping callbacks. The PyTorch version builds a small Trainer with the same callback moments, which shows what Keras does inside. Train with plain SGD. Checks: correct averaging matches a full-data reference and the naive average does not, the summary's parameter count matches your own, training stops before its last epoch, and the restored weights score the best validation loss in the history. Prototype on 200 training images with patience 10: the best epoch was 24 to 53, training stopped 10 epochs later, in six runs across both frameworks, and the weights Keras restored gave exactly the best loss.",
+    "dataset": "sklearn load_digits (bundled)",
+    "regions": [
+     "data",
+     "averaging_bug",
+     "build",
+     "summary",
+     "compile",
+     "fit",
+     "callbacks",
+     "defaults",
+     "checks"
+    ],
+    "seedAdvice": "In the callbacks region train on 200 images with 128 hidden units and SGD at 0.5. On all 1,257 training images at 0.1 (tried in PyTorch) the validation loss barely turns: the best epoch was 72 to 110, and patience 10 had already stopped at 54 to 70. That is a good example of patience set too short, but a poor first demonstration. The last batch is short with 1,257 rows and batches of 32, which the averaging bug needs."
+   },
+   "browserExercises": [
+    {
+     "name": "average-of-averages",
+     "goal": "Fix an epoch loss that treats a short batch like a full one."
+    },
+    {
+     "name": "mini-fit",
+     "goal": "Write a small fit function that calls epoch-end hooks and stops when a hook asks."
+    },
+    {
+     "name": "patience-counter",
+     "goal": "Write the logic that stops after several checks without improvement and remembers the best one."
+    }
+   ],
+   "game": {
+    "slug": "autopilot",
+    "title": "Autopilot",
+    "mechanic": "Set the rules, then let go: study the noise in one practice run, then choose the patience, the smallest improvement that counts, and whether to keep the best checkpoint. Launch, and watch a new noisy run play out untouched. Some runs stall and improve again, others turn upwards for good. You score on the weights you end with and the epochs you spent.",
+    "concept": "With fit you hand over the loop, so decisions must be written down in advance as callbacks."
+   },
+   "assignment": {
+    "title": "Build a fit with callbacks",
+    "task": "Implement build_model(sizes) returning raw scores, a BestWeights callback, an EarlyStopper with patience and min_delta, and fit_model(...) returning a history dictionary with agreed keys. Keras learners subclass keras.callbacks.Callback; PyTorch learners write the class and the fit function that calls it. Tests feed scripted loss sequences and check the stopping epoch, the restored weights, and that outputs are raw scores."
+   },
+   "glossaryTerms": [
+    "compile",
+    "fit-method",
+    "callback",
+    "metric",
+    "training-history",
+    "sequential-model",
+    "functional-api",
+    "validation-set",
+    "checkpoint",
+    "early-stopping",
+    "patience"
+   ],
+   "diagrams": [
+    "fit-unrolled: the lesson 08 loop beside fit, with matching parts joined",
+    "callback-timeline: one run with the moments where callbacks fire",
+    "three-styles: one network drawn as Sequential, functional and subclass"
+   ]
+  },
+  {
+   "id": "10-honest-evaluation",
+   "title": "Honest evaluation: scores you can believe",
+   "part": "training-that-holds-up",
+   "minutes": 110,
+   "summary": "Score far above chance on pure noise, then find the leak that did it. Split data the way the model will be used, pick metrics that match the cost of mistakes, and say how sure you are.",
+   "objectives": [
+    "Say what the training, validation and test sets are each for",
+    "Split by person or by time when rows are not independent",
+    "Find leakage from selection, scaling and repeated records, and show its effect",
+    "Read a confusion matrix and choose a threshold from the cost of each mistake",
+    "Report a score for each group, with a baseline and an uncertainty range",
+    "Use cross-validation when data is scarce, and compare a network with simpler models"
+   ],
+   "prerequisites": [
+    "05-neurons-and-classification",
+    "08-the-training-loop",
+    "09-fit-and-callbacks"
+   ],
+   "keyConcepts": [
+    "Opening failure 1: choosing features before splitting gives a high test score on data that is pure noise",
+    "Opening failure 2: a detector that never raises an alarm is 99% accurate when 1% of cases are positive",
+    "Fit on training data, choose on validation data, open the test set once",
+    "The test set must resemble the data the model will meet in use",
+    "Fit scalers on training rows only",
+    "The threshold is a decision about costs, not a property of the model",
+    "When one class is rare, keep its share equal in every part (a stratified split)",
+    "Calibration: of the cases given 80%, about 80% should come true",
+    "An average can hide a group that the model serves badly",
+    "A small test set wobbles: the standard error of an accuracy p on n cases is the square root of p(1-p)/n",
+    "With few rows, k-fold cross-validation gives every row one turn as held-out data; the folds must respect groups too",
+    "ROC AUC scores the ranking over all thresholds and can look fine when positives are rare, so read precision and recall beside it",
+    "A weight on the rare class shifts the threshold and spoils calibration, so try moving the threshold first",
+    "Always-the-commonest-class is the lowest bar; on tables also beat logistic regression and gradient-boosted trees before you choose a network",
+    "Left open: with honest scores, training loss and validation loss drift apart"
+   ],
+   "lab": {
+    "title": "The score that fell apart",
+    "goal": "Get a high score on random labels by choosing features before the split, and watch it fall to chance once repaired. Then train on repeat visits from simulated patients with a random split and with a patient split, and score both on new patients. Compare with logistic regression, read the ranking score beside precision and recall, and finish with a cost-based threshold, a score for each group and an uncertainty range. Train with plain SGD. Checks over several seeds: the leaky score is far above chance, the honest one is within the chance range, and the patient split predicts the new-patient score far better than the random split. Prototype, 12 runs across both frameworks: leaky 0.77 to 0.90 against honest 0.40 to 0.50; the random split promised 0.99 to 1.00 and new patients gave 0.58 to 0.66, while the patient split promised 0.57 to 0.67.",
+    "dataset": "Synthetic noise, simulated clinic visits (80 patients, 10 visits each) and sklearn load_breast_cancer (bundled)",
+    "regions": [
+     "split",
+     "leak_on_noise",
+     "honest_noise",
+     "random_split",
+     "patient_split",
+     "baseline",
+     "metrics",
+     "threshold",
+     "groups",
+     "uncertainty",
+     "checks"
+    ],
+    "seedAdvice": "Average over at least three data seeds before asserting. With 24 held-out patients a single patient split missed the new-patient score by up to 0.08. In a simulation with 1% positives the ROC AUC was 0.86 while average precision was 0.12, which makes the metrics region memorable. Do not promise that boosted trees win: on breast cancer both they and logistic regression scored between 0.95 and 1.00 in each fold, and cross-validating the two models three times took 19 s on a busy machine, so fit boosted trees once or leave them to the text."
+   },
+   "browserExercises": [
+    {
+     "name": "patient-split",
+     "goal": "Write a seeded split that never puts one patient on both sides."
+    },
+    {
+     "name": "fit-scaler-on-train",
+     "goal": "Repair scaling code that looks at the test set."
+    },
+    {
+     "name": "confusion-counts",
+     "goal": "Compute the four counts, precision and recall, including the case with no positive predictions."
+    },
+    {
+     "name": "pick-threshold",
+     "goal": "Find the threshold with the lowest total cost when a miss costs ten times a false alarm."
+    },
+    {
+     "name": "score-wobble",
+     "goal": "Resample a small test set and compare its spread with the formula."
+    }
+   ],
+   "game": {
+    "slug": "deal-the-split",
+    "title": "Deal the Split",
+    "mechanic": "Deal cards into trays: record cards show a patient, a date and near-duplicate links. Sort them into training, validation and test trays. A real nearest-neighbour model is scored on your trays and then on future patients. You win by making the two scores agree, not by making the test score high.",
+    "concept": "A test score is useful only when the split copies the way the model will be used."
+   },
+   "assignment": {
+    "title": "An evaluation module you can trust",
+    "task": "Implement group_split(groups, fractions, seed), a Standardiser that learns from training rows only, report(y, p, threshold, groups) with counts, precision, recall, group scores and a standard error, and train_and_report(data) with a model in your framework. Tests check for zero patient overlap, planted scaling leaks, metrics that match scikit-learn, no positive predictions, and, averaged over three seeds, a reported score within 0.10 of the score on held-back patients."
+   },
+   "glossaryTerms": [
+    "test-set",
+    "data-leakage",
+    "stratified-split",
+    "group-split",
+    "class-imbalance",
+    "confusion-matrix",
+    "precision",
+    "recall",
+    "decision-threshold",
+    "calibration",
+    "standard-error",
+    "f1-score",
+    "roc-auc",
+    "cross-validation"
+   ],
+   "diagrams": [
+    "three-sets: who may look at which data, and when",
+    "split-types: random, patient and time splits drawn on the same table",
+    "leak-paths: four ways test information reaches training",
+    "confusion-grid: four outcomes with precision and recall marked",
+    "threshold-tradeoff: two score distributions with a movable threshold"
+   ]
+  },
+  {
+   "id": "11-overfitting-and-regularisation",
+   "title": "Overfitting: when training goes too well",
+   "part": "training-that-holds-up",
+   "minutes": 85,
+   "summary": "Watch a network memorise wrong labels and score almost perfectly on them. Then try weight decay, dropout, shifted copies and early stopping, and measure what each one buys.",
+   "objectives": [
+    "Tell underfitting from overfitting using training and validation curves",
+    "Explain why validation loss can rise while accuracy barely moves",
+    "Apply weight decay, dropout, data augmentation and early stopping",
+    "Choose a strength on validation data and confirm it once on test data",
+    "Explain why dropout behaves differently in evaluation mode"
+   ],
+   "prerequisites": [
+    "08-the-training-loop",
+    "09-fit-and-callbacks",
+    "10-honest-evaluation"
+   ],
+   "keyConcepts": [
+    "Opening failure: with a fifth of the labels scrambled, training accuracy climbs towards 100% while validation loss turns round and rises",
+    "Fitting the pattern and fitting the noise",
+    "Capacity: how much a network could memorise",
+    "Weight decay shrinks every weight a little on each step",
+    "Dropout: random masks, survivors scaled up, switched off for evaluation",
+    "Augmentation adds facts you know, such as a small shift not changing a digit",
+    "More real data is often the strongest remedy",
+    "Compare over several seeds and change one thing at a time",
+    "The U-shaped story is a simplification: very large networks can improve again",
+    "Left open: the remedies make training slower, and plain descent was already slow"
+   ],
+   "lab": {
+    "title": "Memorise the noise, then stop doing it",
+    "goal": "Overfit 300 digits with a fifth of the labels scrambled, then compare weight decay, dropout, small shifts and early stopping on the same split, first by validation loss and then once on test data. Train with plain SGD. Checks: the untreated network fits nearly all the wrong labels, its validation loss turns upward, and each remedy, averaged over seeds, beats the untreated network on test data. Prototype, 24 runs across both frameworks at 150 epochs: untreated 0.96 to 1.00 on the scrambled training labels and 0.80 to 0.83 on test data; weight decay 0.90 to 0.92, dropout 0.86 to 0.91, shifts 0.89 to 0.92, early stopping 0.89 to 0.94.",
+    "dataset": "sklearn load_digits (bundled): 300 training images with seeded label noise, and separate clean validation and test sets",
+    "regions": [
+     "data",
+     "memorise",
+     "learning_curves",
+     "weight_decay",
+     "dropout",
+     "mode_switch",
+     "augment",
+     "early_stop",
+     "compare",
+     "checks"
+    ],
+    "seedAdvice": "Do not rank the remedies: their order changed with the seed and with the strength chosen, and early stopping alone often did best. Used: two hidden layers of 256, SGD at 0.1, batches of 30, decay 0.01, dropout 0.5, shifts of one pixel, clean validation labels. In Keras write a compiled training step: 12 runs took 12 s that way, while four 200-epoch runs through fit took 31 s. Early stopping needs no run of its own, only the best checkpoint of the untreated run."
+   },
+   "browserExercises": [
+    {
+     "name": "polynomial-wiggle",
+     "goal": "Fit polynomials of rising degree and choose the degree by validation error."
+    },
+    {
+     "name": "decay-step",
+     "goal": "Add a squared-weight penalty to a gradient step and check the shrinkage."
+    },
+    {
+     "name": "inverted-dropout",
+     "goal": "Write dropout that keeps the average output unchanged and does nothing in evaluation mode."
+    }
+   ],
+   "game": {
+    "slug": "tension-wire",
+    "title": "Tension Wire",
+    "mechanic": "Turn one knob: a springy wire passes near noisy pins, and you set its tension anywhere from floppy to stiff. You may peek at the validation pins only three times. Lock the knob, then see the hidden test pins drop and score the wire.",
+    "concept": "Regularisation accepts a little more training error for a better fit on new data, and validation data tells you how much."
+   },
+   "assignment": {
+    "title": "Rescue a network that memorises",
+    "task": "Implement a Dropout layer from scratch, l2_penalty(params), shift_images(x, max_shift, seed) and train_regularised(train, val, config) with best-weight restore. Tests check dropout's average and its evaluation behaviour, the penalty value, that shifts never wrap pixels round, and that average test accuracy over two seeds beats a supplied untreated baseline by a stated margin."
+   },
+   "glossaryTerms": [
+    "overfitting",
+    "underfitting",
+    "generalisation",
+    "learning-curve",
+    "capacity",
+    "regularisation",
+    "weight-decay",
+    "dropout",
+    "data-augmentation"
+   ],
+   "diagrams": [
+    "three-fits: too stiff, about right and too wiggly",
+    "curves-part-ways: training and validation loss with the turning point marked",
+    "dropout-masks: the same network under three random masks and in evaluation mode",
+    "augmentation-labels: a shift that keeps a digit's label and a flip that breaks it"
+   ]
+  },
+  {
+   "id": "12-optimisers-and-schedules",
+   "title": "Optimisers and learning-rate schedules",
+   "part": "training-that-holds-up",
+   "minutes": 85,
+   "summary": "Return to the narrow valley that slowed you down. Build momentum and Adam from the problems they solve, then lower the learning rate over time so that training can settle.",
+   "objectives": [
+    "Explain why plain descent zigzags in a narrow valley, and how momentum helps",
+    "Write momentum and Adam updates from their formulas and match the library",
+    "Explain why AdamW applies weight decay separately",
+    "Use a range test to find a workable learning rate",
+    "Build a warm-up and cosine schedule, and say what each part is for"
+   ],
+   "prerequisites": [
+    "04-gradient-descent",
+    "08-the-training-loop",
+    "10-honest-evaluation",
+    "11-overfitting-and-regularisation"
+   ],
+   "keyConcepts": [
+    "Every lab so far used plain SGD, so each new part here answers a problem you have met",
+    "Opening failure 1: in a narrow valley descent zigzags across and creeps along",
+    "Opening failure 2: with noisy mini-batches a fixed learning rate never settles",
+    "Momentum: a running average of slopes that cancels the zigzag",
+    "Adam gives each weight its own step size; bias correction repairs a running average that starts at zero",
+    "With plain SGD, weight decay and a squared-weight penalty are the same thing; with Adam they are not",
+    "In Keras, Adam(weight_decay=...) already works like AdamW; in PyTorch it does not",
+    "Large steps to travel, small steps to settle, warm-up while the averages are young",
+    "A fair comparison tunes each optimiser first; no optimiser wins everywhere",
+    "Batch size and learning rate go together: a larger batch gives a steadier slope and usually allows a larger rate",
+    "Left open: on a very deep network none of this helps if no signal reaches the early layers"
+   ],
+   "lab": {
+    "title": "Out of the ravine",
+    "goal": "Run SGD, momentum and Adam down a narrow valley and draw their paths, match your own AdamW with the library's, show where weight decay enters, then use a range test and a schedule on digits. Checks: tuned momentum needs far fewer steps than tuned descent in the valley, your updates match the library when every setting is passed explicitly, and on a noisy bowl a falling rate settles lower than a fixed one. Prototype in a turned valley 100 times steeper across than along: tuned descent needed 136 steps, Adam 38 and momentum 20 to reach a thousandth of the starting loss. On the noisy bowl the average final loss was 1.00 at a high fixed rate, 0.44 at a low one and 0.04 with cosine decay.",
+    "dataset": "Synthetic narrow valley and noisy bowl, then sklearn load_digits (bundled)",
+    "regions": [
+     "ravine",
+     "momentum",
+     "adam_by_hand",
+     "match_library",
+     "decay_placement",
+     "range_test",
+     "schedule",
+     "digits",
+     "checks"
+    ],
+    "seedAdvice": "Turn the valley so that it does not line up with the axes. In an upright valley Adam reached the target in one step, which teaches the wrong lesson. Average the noisy bowl over many seeds. When matching the library over 50 steps, use gradients of about size 1: Keras adds epsilon before the bias correction, so with gradients near 0.001 it drifted 8e-4 from the textbook formula, against 4e-6 at size 1 and 1e-6 for PyTorch."
+   },
+   "browserExercises": [
+    {
+     "name": "momentum-step",
+     "goal": "Add a velocity term and reach the valley floor in fewer steps."
+    },
+    {
+     "name": "adam-step",
+     "goal": "Write one Adam update with bias correction and match worked numbers."
+    },
+    {
+     "name": "warmup-cosine",
+     "goal": "Return the learning rate at any step for warm-up followed by cosine decay."
+    }
+   ],
+   "game": {
+    "slug": "ravine-race",
+    "title": "Ravine Race",
+    "mechanic": "Plan the whole run: set how much speed a heavy ball keeps from step to step, and draw its learning rate for the race with three draggable points. Then release it into a narrow valley and take your hands off. In round two the slopes are noisy and the ball must settle on the flag. The map is built so that no curve wins without momentum in round one, and no flat curve wins round two.",
+    "concept": "Momentum cancels the zigzag across a ravine, large steps cover ground early, and a falling rate lets a noisy run settle."
+   },
+   "assignment": {
+    "title": "AdamW and a schedule from the formulas",
+    "task": "Implement an AdamW class with step(params, grads), warmup_cosine(step, total, warmup, peak) and range_test(make_model, batches, rates). Tests match the library over 50 steps with every setting passed explicitly and gradients of about size 1, check the first step by hand, check that decay skips parameters marked as bias, check the schedule at its start, peak and end, and check that range_test returns one loss for each rate and never suggests a rate at which the loss climbed."
+   },
+   "glossaryTerms": [
+    "condition-number",
+    "momentum",
+    "moving-average",
+    "adam",
+    "adamw",
+    "bias-correction",
+    "learning-rate-schedule",
+    "warm-up",
+    "cosine-decay",
+    "learning-rate-range-test"
+   ],
+   "diagrams": [
+    "ravine-paths: SGD, momentum and Adam paths on the same tight contours",
+    "adam-parts: two running averages feeding one step",
+    "decay-placement: where weight decay enters Adam and AdamW",
+    "schedule-shapes: constant, step, and warm-up with cosine decay"
+   ]
+  },
+  {
+   "id": "13-keeping-deep-networks-trainable",
+   "title": "Keeping deep networks trainable",
+   "part": "training-that-holds-up",
+   "minutes": 80,
+   "summary": "Return to backpropagation in a 30-layer network. See signals fade or explode, then repair them with better starting weights, normalisation and skip connections.",
+   "objectives": [
+    "Measure activation and gradient size at every layer",
+    "Explain vanishing and exploding gradients as a long product of slopes",
+    "Choose Xavier or He starting weights to match the activation",
+    "Say what batch norm and layer norm each average over, and why batch norm has two modes",
+    "Explain the direct path that a skip connection gives a gradient"
+   ],
+   "prerequisites": [
+    "06-hidden-layers",
+    "07-backpropagation",
+    "08-the-training-loop",
+    "12-optimisers-and-schedules"
+   ],
+   "keyConcepts": [
+    "Opening failure: thirty layers with a poor start sit at chance, whatever the optimiser",
+    "A deep network multiplies, so small errors in scale compound",
+    "Variances of independent terms add, which leads to He's 2/n for ReLU layers",
+    "Batch norm averages over the batch and keeps running averages for evaluation",
+    "Layer norm works on one example at a time",
+    "A block that outputs x + F(x) has slope 1 + F'(x), so a direct path is always there",
+    "Normalisation alone does not rescue a very poor start; skips do most of the work here",
+    "Fixes interact: skips on top of a He start, with no normalisation, let signals grow until training fails",
+    "Clipping limits explosions and does nothing for vanishing",
+    "Left open: with this many moving parts, how do you find which one is broken?"
+   ],
+   "lab": {
+    "title": "Thirty layers deep",
+    "goal": "Plot activation and gradient size through a 30-layer network from a deliberately poor start, watch it stay at chance, then add He starting weights, normalisation and skips, separately and together. Finish with the batch-norm mode mistake. Checks: the poor start stays near chance with and without normalisation, skips lift it above 0.85, He weights with normalisation and skips also pass 0.85, and He weights with skips but no normalisation end below 0.70. Prototype, two or three seeds in each framework: poor start 0.10, with normalisation 0.10, with skips 0.93 to 0.97, with both 0.94 to 0.97; He alone 0.88 to 0.91, He with skips 0.33 to 0.52, He with both 0.94 to 0.95. A batch-norm network left in training mode fell from about 0.96 to about 0.2 on batches holding one digit each.",
+    "dataset": "sklearn load_digits (bundled)",
+    "regions": [
+     "data",
+     "plain_deep_net",
+     "signals",
+     "initialise",
+     "normalise",
+     "skip",
+     "compare",
+     "mode_mistake",
+     "checks"
+    ],
+    "seedAdvice": "Do not claim that normalisation with skips is the best of the set: from the poor start, skips alone did as well. Show the surprise instead: with He weights and skips the spread of activations grew from 0.8 to about a million over 30 blocks, and normalisation held it at 4. Poor start means weights with spread 0.02 and zero biases. Used: width 64, Adam at 0.001, batches of 64, 10 epochs. The seven Keras runs took about 39 s for one seed, so run one seed in the lab. For the mode mistake sort the test images by digit; a mixed batch hides it. In Keras set batch-norm momentum to 0.9, or the first epochs of validation look far worse than they are."
+   },
+   "browserExercises": [
+    {
+     "name": "signal-through-depth",
+     "goal": "Push random data through 30 layers and find the weight scale that keeps its size steady."
+    },
+    {
+     "name": "layer-norm",
+     "goal": "Write layer norm and batch norm on the same array and compare the axes used."
+    },
+    {
+     "name": "skip-gradient",
+     "goal": "Compare the gradient through a chain of slopes with and without skip connections."
+    }
+   ],
+   "game": {
+    "slug": "whisper-chain",
+    "title": "Whisper Chain",
+    "mechanic": "Balance a line: a whisper travels up 20 relay stations and an echo travels back. One gain dial is shared by all 20 stations, so a small turn is multiplied 20 times over, and every station adds its own small fault. You have three levellers and three bypass cables. Choose where they go so that both the whisper and the echo arrive at a usable volume, for fresh faults each time you test the line. Meters show the real size at every station.",
+    "concept": "Signals and gradients multiply through depth, so small imbalances grow unless scale, normalisation or a bypass controls them."
+   },
+   "assignment": {
+    "title": "Rescue a network that will not learn",
+    "task": "Implement he_init(shape, seed), LayerNorm and a ResidualBlock whose last layer starts at zero, then build_deep(depth) from them. Tests check the spread of large samples, LayerNorm against the library with epsilon passed explicitly, that a fresh block returns its input unchanged, that a gradient reaches the input layer at depth 40 on the first step and every weight tensor after one update (a last layer that starts at zero gives the layers before it a gradient of exactly zero at first), and that a 30-layer model beats a stated accuracy where the supplied plain one stays at chance."
+   },
+   "glossaryTerms": [
+    "vanishing-gradient",
+    "exploding-gradient",
+    "variance",
+    "normal-distribution",
+    "he-initialisation",
+    "xavier-initialisation",
+    "batch-normalisation",
+    "layer-normalisation",
+    "skip-connection",
+    "residual-block",
+    "gradient-norm",
+    "gradient-clipping"
+   ],
+   "diagrams": [
+    "fading-signal: activation size by layer for three starting scales",
+    "norm-axes: which cells batch norm and layer norm average over",
+    "skip-path: a gradient with a direct route around a block"
+   ]
+  },
+  {
+   "id": "14-debugging-and-tuning",
+   "title": "Debugging and tuning: find what is broken",
+   "part": "training-that-holds-up",
+   "minutes": 90,
+   "summary": "A training run can be wrong without raising an error. Learn a fixed order of cheap checks that finds most faults in minutes, then tune settings with a search you can defend.",
+   "objectives": [
+    "Look at a batch exactly as the model receives it",
+    "Compare the first loss with its expected value, and prove a model can learn one small batch",
+    "Match symptoms to likely causes and choose the cheapest test that separates them",
+    "Test whether a good score rests on a shortcut",
+    "Run a small random search and report it honestly"
+   ],
+   "prerequisites": [
+    "09-fit-and-callbacks",
+    "10-honest-evaluation",
+    "11-overfitting-and-regularisation",
+    "12-optimisers-and-schedules",
+    "13-keeping-deep-networks-trainable"
+   ],
+   "keyConcepts": [
+    "Opening failure: six runs finish without an error message, and every one of them is broken",
+    "Order of checks: look at the batch, first loss, one batch, gauges, then scale up",
+    "The first loss should be near ln(K) for K balanced classes",
+    "No single check finds everything: a model can memorise one batch of wrongly matched labels",
+    "Update size against weight size shows layers that are frozen or unstable",
+    "A high score can rest on a shortcut, such as a tag in the corner; break the shortcut and score again",
+    "Change one thing at a time and write it down",
+    "Random search on a log scale tests more values of the setting that matters than a grid does",
+    "Slow run: time the data step and the model step separately before you change either",
+    "Out of memory: use a smaller batch with accumulated gradients, then mixed precision, which does most of the sums in 16-bit numbers on a GPU",
+    "Left open: a healthy, tuned dense network still fails when the pattern moves across the picture"
+   ],
+   "lab": {
+    "title": "Six faults, one routine",
+    "goal": "Run one healthy job and six broken ones through the same checks. Each fault is pinned down by a different one: labels rolled by one row by looking at the batch, unscaled pixels by the first loss, softmax applied twice by the one-batch test, a frozen layer by update sizes, a learning rate that is too high by a loss that climbs, and a shortcut by breaking it. Plant the pairing fault as softmax applied twice; in TensorFlow use the raw tf.nn loss for it, because the Keras loss notices and repairs it. Finish with a short random search. Checks: every fault fails its own check, the healthy run passes all of them, and the repaired runs recover. Prototype, three seeds in each framework: healthy runs started near 2.3 and reached 0.91 to 0.96; rolled labels gave 0.03 to 0.13 yet the one-batch test passed; unscaled pixels started at 20 to 180; softmax twice left the one-batch loss at 1.6 to 2.0 instead of 0.01; a rate of 30 ended above 7; the shortcut model fell from at least 0.92 to between 0.25 and 0.46 when the tag was reversed.",
+    "dataset": "sklearn load_digits (bundled), with planted faults",
+    "regions": [
+     "healthy_run",
+     "broken_runs",
+     "look_at_batch",
+     "first_loss",
+     "one_batch",
+     "gauges",
+     "shortcut",
+     "repair",
+     "random_search",
+     "checks"
+    ],
+    "seedAdvice": "A frozen first layer still scored 0.82 to 0.91, so assert on its update size (exactly 0), never on accuracy. To turn looking at the batch into an assert, compare each label with the nearest average image of a few hand-checked digits. The one-batch loss can never reach 0 when softmax is applied twice: its floor for ten classes is 1.46."
+   },
+   "browserExercises": [
+    {
+     "name": "expected-first-loss",
+     "goal": "Compute the loss an untrained classifier should show and flag one that does not."
+    },
+    {
+     "name": "find-the-label-bug",
+     "goal": "Find and repair a NumPy pipeline that shuffles the inputs without the labels."
+    },
+    {
+     "name": "update-ratio",
+     "goal": "Compute update size against weight size and flag layers that are frozen or unstable."
+    },
+    {
+     "name": "log-uniform-search",
+     "goal": "Sample learning rates evenly on a log scale and compare with a linear scale."
+    }
+   ],
+   "game": {
+    "slug": "training-clinic",
+    "title": "Training Clinic",
+    "mechanic": "Order paid tests: a sick training run arrives with one symptom. Each test costs minutes and returns a real result, such as a view of a batch, a one-batch loss or gradient sizes, and rules causes out on your chart. Name the fault before time runs out.",
+    "concept": "Debugging is elimination: run the cheapest test that splits the remaining causes."
+   },
+   "assignment": {
+    "title": "An automatic run doctor",
+    "task": "Implement check_first_loss(model, batch, classes), can_overfit(model, batch), update_ratios(model, batch), dead_unit_share(model, batch) and diagnose(model, batch, config), which returns one label from a fixed list. Tests run them on a healthy setup and on setups with planted faults, require a stated number of correct verdicts, and allow no false alarm on the healthy one."
+   },
+   "glossaryTerms": [
+    "silent-failure",
+    "one-batch-test",
+    "update-ratio",
+    "dead-relu",
+    "shortcut-learning",
+    "random-search",
+    "ablation",
+    "experiment-log",
+    "mixed-precision"
+   ],
+   "diagrams": [
+    "check-order: a decision path from the data to scaling up",
+    "curve-gallery: six loss curves and what each may mean",
+    "shortcut-tag: what we hoped the model saw and what it used",
+    "grid-vs-random: nine trials each, projected on the setting that matters"
+   ]
+  },
+  {
+   "id": "15-convolution-and-transfer",
+   "title": "Convolution, and borrowing trained filters",
+   "part": "images-and-language",
+   "minutes": 85,
+   "summary": "Slide small filters across a picture so that a pattern is found wherever it appears, then reuse those trained filters on a new task with only a few labels.",
+   "objectives": [
+    "Compute a small convolution by hand and predict its output size",
+    "Explain how weight sharing saves parameters and handles position",
+    "Build a convolutional network in both frameworks, minding their axis orders",
+    "Reuse a trained body on new classes: freeze, train a new head, then fine-tune",
+    "Build a standard backbone and match its input size, pixel scaling and channel order"
+   ],
+   "prerequisites": [
+    "11-overfitting-and-regularisation",
+    "13-keeping-deep-networks-trainable",
+    "14-debugging-and-tuning"
+   ],
+   "keyConcepts": [
+    "Opening failure: a dense network memorises shapes at the places it saw them and fails when they move",
+    "A filter is a small dot product taken at every position",
+    "Output size is floor((n + 2p - k) / s) + 1",
+    "Move the input and the feature map moves with it; pooling over all positions then lets the position go",
+    "PyTorch puts channels first and Keras puts them last by default",
+    "Freeze the body, train a new head, then unfreeze with a smaller learning rate",
+    "Frozen weights and frozen batch-norm averages are two different settings",
+    "The wrong pixel scaling lowers accuracy and raises no error",
+    "Borrowed features can also hurt when the old task is too different, so compare with a fresh start",
+    "The same body can carry another head: boxes for finding objects, or one label for each pixel",
+    "Left open: pictures have a fixed size, but sentences do not, and their order matters"
+   ],
+   "lab": {
+    "title": "Shapes anywhere in the picture",
+    "goal": "Compare a dense network with a smaller convolutional one on noisy shapes that move around, view the feature maps, then keep the trained body and teach it four new shapes from five labels each. In real_backbone, build a standard MobileNetV2 without its trained weights, swap the head and count what still trains. Checks: the convolutional network wins with fewer parameters, frozen weights and batch-norm averages do not move while the head trains, and borrowed features beat a fresh start on average over several label draws. Prototype in both frameworks: dense 0.78 to 0.80 with 52,360 parameters, convolutional 0.97 to 1.00 with about 24,000. On the new shapes a fresh start averaged 0.79 to 0.84, a new head 0.94 to 0.95 and fine-tuning 0.98.",
+    "dataset": "Synthetic noisy 20x20 shapes: eight classes for training, four new ones for transfer. No download",
+    "regions": [
+     "data",
+     "dense_baseline",
+     "convolve_by_hand",
+     "cnn",
+     "feature_maps",
+     "freeze",
+     "fine_tune",
+     "real_backbone",
+     "checks"
+    ],
+    "seedAdvice": "Average over at least four label draws and assert on the averages only: in one of four Keras draws the fresh start (0.873) beat the new head (0.868). Keep batch norm in evaluation mode for the frozen and the fine-tuning stage: in PyTorch call eval() on the body after every train(), in Keras call it with training=False. Compile again after changing trainable. Head: 80 epochs at 0.01; fine-tuning: 40 epochs at 0.0003. Four Keras draws with pretraining took about 20 s. MobileNetV2 has 5,124 trainable numbers with a new four-class head in both frameworks. The page must say that loading trained weights was not run here. Do not transfer between digit classes: earlier probes showed that it hurts."
+   },
+   "browserExercises": [
+    {
+     "name": "convolve-by-hand",
+     "goal": "Write a 2-D convolution with loops and match a worked example."
+    },
+    {
+     "name": "output-size",
+     "goal": "Return the output size and receptive field for a list of layers."
+    },
+    {
+     "name": "edge-filters",
+     "goal": "Demo: apply edge and blur filters to a digit, shift it, and view the feature maps."
+    },
+    {
+     "name": "preprocess-match",
+     "goal": "Write the two common pixel-scaling rules and work out which one a mystery backbone expects."
+    }
+   ],
+   "game": {
+    "slug": "filter-finder",
+    "title": "Filter Finder",
+    "mechanic": "Paint a filter: set each cell of a 3 by 3 filter to positive, zero or negative. The game slides it over a scene and lights up the feature map live. Make every target pattern glow while the decoys stay dark, wherever they sit in the scene.",
+    "concept": "A filter is one small pattern detector shared across the whole picture."
+   },
+   "assignment": {
+    "title": "Learn new classes from a few labels",
+    "task": "Implement conv_output_size(...), build_cnn(classes) within a parameter limit, replace_head(model, classes) and transfer(model, few_X, few_y, classes), which freezes the body, trains a new head, then fine-tunes. The test setup trains a small body in about three seconds, so nothing is downloaded. Tests check sizes, that frozen weights and batch-norm averages are unchanged, that the head and body move at their own rates, and that average accuracy over three draws beats a fresh start by a stated margin."
+   },
+   "glossaryTerms": [
+    "convolution",
+    "filter",
+    "feature-map",
+    "channel",
+    "stride",
+    "padding",
+    "pooling",
+    "weight-sharing",
+    "receptive-field",
+    "transfer-learning",
+    "pretrained-model",
+    "backbone",
+    "layer-freezing",
+    "fine-tuning"
+   ],
+   "diagrams": [
+    "sliding-filter: one filter position and the output cell it makes",
+    "padding-and-stride: three settings and their output sizes",
+    "growing-view: the receptive field through three layers",
+    "freeze-and-swap: a kept body, a new head, and what learns at each stage"
+   ]
+  },
+  {
+   "id": "16-embeddings-and-recurrence",
+   "title": "Words as vectors, sentences in order",
+   "part": "images-and-language",
+   "minutes": 85,
+   "summary": "Turn words into learned vectors, read them one at a time with a network that carries a memory, and see when word order decides the answer.",
+   "objectives": [
+    "Turn text into token numbers and padded batches, and prove that padding changes nothing",
+    "Explain an embedding as a lookup table that is trained",
+    "Step through a recurrent cell by hand",
+    "Show a task that a bag of words cannot solve and a recurrent model can",
+    "Explain how gates keep a path open for gradients through time"
+   ],
+   "prerequisites": [
+    "05-neurons-and-classification",
+    "07-backpropagation",
+    "10-honest-evaluation",
+    "12-optimisers-and-schedules",
+    "13-keeping-deep-networks-trainable"
+   ],
+   "keyConcepts": [
+    "Opening failure 1: as one-hot codes, every pair of words is equally far apart",
+    "Opening failure 2: two reviews with the same words in a different order mean opposite things, and an average of word vectors cannot tell them apart",
+    "An embedding lookup is a one-hot row times a matrix",
+    "A recurrent network applies the same weights at every step and carries a state forward",
+    "Backpropagation through time is the long product from lesson 13, stretched over steps",
+    "A gate that starts by keeping holds the slope near 1; gates do not help by default",
+    "Careful claim: plain recurrent networks can hold a memory, and learning from distant evidence is the hard part",
+    "Embeddings absorb the associations in their text, fair or not",
+    "Left open: everything the network has read must fit in one fixed-size state"
+   ],
+   "lab": {
+    "title": "Not bad, it was good",
+    "goal": "Classify pairs of sentences that hold the same words in a different order: a bag of embeddings cannot beat chance by construction, and a recurrent model reads the order. Then measure how fast the gradient fades with distance in a plain cell and in a GRU whose gate starts by keeping, and ask both to recall the first of 40 symbols, reporting every seed. Checks: the bag stays at chance, the recurrent model passes 0.95, extra padding changes no prediction, the keep-biased GRU carries at least 50 times more gradient over 40 steps than the plain cell, and it recalls the first symbol. Prototype, three seeds in each framework: bag 0.51, GRU 1.00, padding changed the outputs by exactly 0, and the keep-biased GRU recalled the symbol in every run.",
+    "dataset": "Synthetic template sentences and synthetic symbol sequences",
+    "regions": [
+     "tokens",
+     "padding",
+     "bag",
+     "recurrent",
+     "embeddings",
+     "cell_by_hand",
+     "gradient_reach",
+     "recall",
+     "checks"
+    ],
+    "seedAdvice": "Assert nothing about the plain cell's recall: it scored 0.73 to 0.98 in PyTorch and 0.12 to 0.13 in Keras. Gradient left after 40 steps: plain cell about 1e-11 in PyTorch and 3e-5 in Keras, default GRU 5e-9 in both, keep-biased GRU 1e-2 in both, so a default GRU is no better than a plain Keras cell. To start by keeping, set the update-gate bias to 2: bias_ih_l0[h:2h] in PyTorch with bias_hh_l0[h:2h] at 0, and the first third of row 0 of the Keras bias, whose gates come in a different order. Recall used 64 units, Adam at 0.002, gradient norm clipped at 1 and 600 batches of 64; six Keras runs took about 40 s, together with the order task, so use one or two seeds. Pack sequences in PyTorch and pass the mask to each Keras layer by hand."
+   },
+   "browserExercises": [
+    {
+     "name": "encode-text",
+     "goal": "Build a token-to-number mapping with padding and unknown entries, and encode a batch."
+    },
+    {
+     "name": "embedding-lookup",
+     "goal": "Show that an embedding lookup equals a one-hot vector times a matrix."
+    },
+    {
+     "name": "rnn-step",
+     "goal": "Write one recurrent step, then loop it over a sentence."
+    },
+    {
+     "name": "nearest-words",
+     "goal": "Rank words by cosine similarity in a small table of supplied vectors."
+    }
+   ],
+   "game": {
+    "slug": "pocket-notebook",
+    "title": "Pocket Notebook",
+    "mechanic": "Manage three slots: a story arrives one word at a time and never scrolls back. For each word choose to keep, overwrite or blend it into a slot of your notebook. At the end a question is answered from the notebook alone, not by you, so only what your slots still hold can score. Later rounds make the story longer.",
+    "concept": "A recurrent network has a fixed-size memory, and gates decide what to keep and what to replace."
+   },
+   "assignment": {
+    "title": "Forecast demand without seeing the future",
+    "task": "Implement make_windows(series, length, horizon), time_split(series, fraction), a GRU cell from raw matrix products, and train_forecaster(series) on a synthetic daily series with a weekly pattern, a trend and events whose dates are known in advance. Predict the change from the same day last week. Tests compare your cell with the library's using copied weights (mind the order of the gates), prove that no window contains a future value, check that scaling uses only the training period, and require a mean absolute error at least 15% below the same-day-last-week baseline. In five trial runs across both frameworks a small GRU scored 2.4 to 2.8 against 3.8 to 4.1."
+   },
+   "glossaryTerms": [
+    "token",
+    "vocabulary",
+    "bag-of-words",
+    "embedding",
+    "cosine-similarity",
+    "sequence-padding",
+    "padding-mask",
+    "recurrent-neural-network",
+    "hidden-state",
+    "backpropagation-through-time",
+    "gate",
+    "gru",
+    "lstm"
+   ],
+   "diagrams": [
+    "lookup-table: token numbers choosing rows of a matrix",
+    "same-bag-different-order: two sentences and one bag of words",
+    "unrolled-rnn: one cell repeated through time with the backward path",
+    "gate-valve: a gate mixing old memory and new input"
+   ]
+  },
+  {
+   "id": "17-attention-and-transformers",
+   "title": "Attention and the transformer block",
+   "part": "images-and-language",
+   "minutes": 100,
+   "summary": "A fixed-size memory fails as the list to remember grows. Let every position look up what it needs, then combine attention with parts you already know.",
+   "objectives": [
+    "Compute scaled dot-product attention by hand for three tokens",
+    "Explain queries, keys and values as a soft lookup",
+    "Say why scores are divided by the square root of the key size",
+    "Apply a causal mask and prove that nothing leaks from the future",
+    "Assemble a transformer block and name the job of each part"
+   ],
+   "prerequisites": [
+    "01-tensors",
+    "05-neurons-and-classification",
+    "06-hidden-layers",
+    "12-optimisers-and-schedules",
+    "13-keeping-deep-networks-trainable",
+    "16-embeddings-and-recurrence"
+   ],
+   "keyConcepts": [
+    "Opening failure: asked to recall one of several stored pairs, a recurrent network gets worse as pairs are added",
+    "Soft lookup: compare a query with every key, turn scores into weights, average the values",
+    "Large keys push softmax to extremes, and dividing by the square root of the key size undoes it",
+    "Self-attention: each position asks its own question of the others",
+    "Several heads run smaller lookups side by side",
+    "Without positions, shuffling the input only shuffles the output",
+    "A causal mask hides the future",
+    "The same True in a mask can mean 'blocked' in one API and 'allowed' in another, so test it",
+    "A block is attention, a small MLP, layer norm and skips: one new part and three old ones",
+    "An attention map shows where weight went, which is not a full explanation of the model",
+    "Cross-attention: the queries come from one sequence and the keys and values from another",
+    "A stack that looks both ways suits reading and labelling; a stack that only looks back suits writing",
+    "Left open: what can a stack of these blocks learn from plain text?"
+   ],
+   "lab": {
+    "title": "Lookup beats memory",
+    "goal": "Store key-value pairs and query one, comparing a GRU with a single attention layer as the list grows. Then match the library's attention, study scaling, prove that a causal mask leaks nothing, and build a full block. Checks: the GRU's accuracy falls as pairs are added while attention stays high, your attention matches the library, shuffled inputs give shuffled outputs until positions are added, and changing a later token leaves earlier outputs unchanged. Prototype, three seeds each at 2, 6 and 12 pairs: attention scored 1.00 every time; the GRU averaged 0.98, 0.58 and 0.36 in PyTorch and 1.00, 0.80 and 0.56 in Keras. Hand-written attention matched each library within 4e-7.",
+    "dataset": "Synthetic key-value lists and ordering sequences",
+    "regions": [
+     "data",
+     "fixed_memory",
+     "attention",
+     "train_lookup",
+     "weights",
+     "match_library",
+     "scaling",
+     "positions",
+     "mask",
+     "block",
+     "checks"
+    ],
+    "seedAdvice": "Start the embeddings from a normal distribution with spread 1 in both frameworks. Keras starts them about 35 times smaller, and with its default the GRU scored 0.56 at two pairs. Assert that the GRU falls below 0.70 at 12 pairs and attention stays above 0.95; the exact GRU scores differ between frameworks. Used: 700 batches of 128, Adam at 0.003. All six models took about 6 s in PyTorch and 15 s in Keras for one seed. A mask with the wrong meaning raised no error and moved the outputs by up to 1, so prove the mask by changing a later token."
+   },
+   "browserExercises": [
+    {
+     "name": "soft-lookup",
+     "goal": "Compute attention weights and output for one query and three keys."
+    },
+    {
+     "name": "causal-mask",
+     "goal": "Hide future positions and prove it by changing a later token."
+    },
+    {
+     "name": "split-heads",
+     "goal": "Move between (batch, time, width) and (batch, heads, time, head width) and back."
+    },
+    {
+     "name": "order-blindness",
+     "goal": "Shuffle the inputs and show that attention without positions gives the same answers, shuffled."
+    }
+   ],
+   "game": {
+    "slug": "spotlight",
+    "title": "Spotlight",
+    "mechanic": "Aim and stretch an arrow: keys are lanterns fixed around a compass, each holding a value. Turn your query arrow and change its length so that a real dot-product softmax lights the lanterns in the right mix and the blended value matches the target. Later rounds move the lanterns or mask some of them.",
+    "concept": "Attention blends values by how well a query lines up with each key, and larger scores sharpen the focus."
+   },
+   "assignment": {
+    "title": "Multi-head attention that matches the library",
+    "task": "Implement attention(q, k, v, mask), causal_mask(n), MultiHeadAttention and a pre-norm TransformerBlock. Tests compare outputs with the library's using shared weights, check that weights sum to one over allowed positions, change future and padded tokens to prove that nothing leaks, and check that gradients reach every parameter."
+   },
+   "glossaryTerms": [
+    "attention",
+    "query-key-value",
+    "attention-weights",
+    "self-attention",
+    "multi-head-attention",
+    "causal-mask",
+    "positional-encoding",
+    "transformer-block",
+    "cross-attention"
+   ],
+   "diagrams": [
+    "soft-lookup: one query scored against keys, then values blended",
+    "attention-grid: a weight table with the causal mask shaded",
+    "multi-head-shapes: tensor shapes at each step from input to joined output",
+    "transformer-block: attention, MLP, layer norm and skips in order, each labelled with the failure it answers"
+   ]
+  },
+  {
+   "id": "18-tiny-gpt",
+   "title": "Build a tiny GPT",
+   "part": "images-and-language",
+   "minutes": 90,
+   "summary": "Stack your transformer blocks into a model that predicts the next character, train it on your laptop, let it write, and check by code whether what it writes is right.",
+   "objectives": [
+    "Turn text into input and next-character target pairs",
+    "Assemble a small GPT from embeddings, blocks and an output layer",
+    "Beat uniform guessing and a character-pair model on held-out text",
+    "Generate text with temperature and top-k, and explain what each changes",
+    "Measure how much of the output is valid, and how much is copied"
+   ],
+   "prerequisites": [
+    "12-optimisers-and-schedules",
+    "14-debugging-and-tuning",
+    "16-embeddings-and-recurrence",
+    "17-attention-and-transformers"
+   ],
+   "keyConcepts": [
+    "Opening failure: a model that sees only the previous character writes text that looks like words and says nothing",
+    "A language model predicts the next token, over and over",
+    "The loss is cross-entropy again, and every position is a training example",
+    "Perplexity is the exponential of the average loss",
+    "Temperature divides the scores, and top-k drops unlikely choices",
+    "Fluent is not the same as true, so test the content as well as the look",
+    "Check for copied training text and for private text before you train",
+    "Real systems use sub-word tokens, far more data and further training on instructions, and most projects start from a model someone else trained",
+    "Real systems store the keys and values of earlier tokens, so that each new token costs less (optional depth)",
+    "LoRA trains small added matrices and leaves the original weights alone (optional depth)",
+    "Left open: this writes one token at a time, so how do you make a whole picture?"
+   ],
+   "lab": {
+    "title": "A trail-log writer",
+    "goal": "Train a two-block character GPT on trail-log lines that follow strict rules, such as 'hard' only on days of 10 km or more. Beat a character-pair baseline, sample at several temperatures, then count by code how many lines obey the rules and how many are copied from the training text. Checks: held-out loss is well below the baseline, at temperature 0.5 at least 80% of lines are valid and more than at 1.2, near-zero temperature repeats itself, and no future character leaks. One short run does not rank the frameworks. Prototype, two seeds in each framework, 236,578 parameters and 600 steps: held-out loss 0.29 against 1.30 for the pair model; valid lines 0.88 to 0.99 at temperature 0.5 and 0.60 to 0.88 at 1.2; at most 10% of lines were copies.",
+    "dataset": "Synthetic trail logs from a small seeded grammar repeated in both lab files, so no download and no copyright question",
+    "regions": [
+     "corpus",
+     "batches",
+     "baseline",
+     "model",
+     "causal_check",
+     "train",
+     "sample",
+     "temperature",
+     "measure",
+     "checks"
+    ],
+    "seedAdvice": "Never assert that near-zero temperature gives valid lines: it produced only 13 to 23 different lines out of about 95, and in one run 28% of them broke a rule. Assert that the lines repeat. Put the grammar code in both lab files, because labs cannot share a module, and seed it with NumPy so that the text is identical. Used: width 96, 4 heads, context 64, batches of 32, AdamW with warm-up to 0.003 and a falling rate. Training took 10 s in PyTorch and 25 s in Keras, and sampling at four temperatures brought one Keras run to about 30 s. In Keras sample through one compiled function with a fixed batch size and an open length, or every new length is traced again."
+   },
+   "browserExercises": [
+    {
+     "name": "shift-targets",
+     "goal": "Cut a stream of tokens into input and target windows that line up correctly."
+    },
+    {
+     "name": "pair-model",
+     "goal": "Count character pairs, sample from the counts and compute the average next-character loss."
+    },
+    {
+     "name": "sample-token",
+     "goal": "Apply temperature and top-k to a set of scores."
+    },
+    {
+     "name": "merge-pairs",
+     "goal": "Perform one round of byte-pair merging, the first step of a real tokeniser."
+    }
+   ],
+   "game": {
+    "slug": "next-letter",
+    "title": "Next Letter, Please",
+    "mechanic": "Guess until you hit it: name the hidden next letter of a trail log, and keep guessing until you are right. Each wrong guess costs a point, and so does each extra letter of context you uncover, so you must judge when more context is worth its price. You race a one-letter, a four-letter and a whole-line model that work through their own guesses in order.",
+    "concept": "A language model ranks what may come next, and useful context moves the right answer up the list."
+   },
+   "assignment": {
+    "title": "Your GPT, your sampler",
+    "task": "Implement make_windows(ids, context), TinyGPT(config) and generate(model, prompt, n, temperature, top_k, seed). Tests check that targets line up, that later tokens cannot change earlier outputs, that a 200-step training run beats the character-pair loss on held-out text (a trial Keras run took 8 s and reached 0.31 against 1.30), that top-k never returns an excluded token, and that near-zero temperature always picks the top one. Stretch: a LoRA layer whose output starts identical to the base layer's."
+   },
+   "glossaryTerms": [
+    "language-model",
+    "context-window",
+    "tokeniser",
+    "bigram-model",
+    "autoregressive",
+    "perplexity",
+    "temperature",
+    "top-k-sampling",
+    "memorisation",
+    "lora"
+   ],
+   "diagrams": [
+    "shifted-by-one: one line of text as many input and target pairs",
+    "gpt-stack: tokens, embeddings, blocks and output scores",
+    "sampling-loop: predict, pick, append, repeat",
+    "temperature-bars: one set of scores at three temperatures"
+   ]
+  },
+  {
+   "id": "19-autoencoders-and-vaes",
+   "title": "Autoencoders and VAEs: a map of the data",
+   "part": "generate-and-ship",
+   "minutes": 85,
+   "summary": "Squeeze images into two numbers and rebuild them. The map you get has holes, so random points draw poor digits. A variational autoencoder smooths the map, at a price.",
+   "objectives": [
+    "Build an autoencoder and explain what its bottleneck forces",
+    "Use rebuilding error to flag unusual inputs",
+    "Show by measurement why sampling a plain autoencoder's map fails",
+    "State the two parts of the VAE loss and what each pulls towards",
+    "Explain the reparameterisation trick in terms of gradient flow"
+   ],
+   "prerequisites": [
+    "03-linear-regression",
+    "06-hidden-layers",
+    "07-backpropagation",
+    "10-honest-evaluation",
+    "12-optimisers-and-schedules",
+    "13-keeping-deep-networks-trainable"
+   ],
+   "keyConcepts": [
+    "Opening failure: random codes fed to a plain autoencoder draw a few digits far too often and never draw some others",
+    "Encoder, bottleneck, decoder",
+    "A large rebuilding error is a warning that the input is unlike the training data",
+    "Nothing in the plain loss says where codes should live",
+    "A VAE gives each image a small cloud, a mean and a spread, instead of one point",
+    "The KL term pulls every cloud towards the centre of the map",
+    "You cannot take a slope through a random draw, but you can through mean + spread x noise",
+    "A gentle pull fills the holes at almost no cost in rebuilding; too strong a pull blurs everything and digits vanish from the map again",
+    "Samples look soft because squared error prefers the average, as in lesson 03",
+    "Left open: how do you get crisp samples instead of averages?"
+   ],
+   "lab": {
+    "title": "Fill the holes in the map",
+    "goal": "Train an autoencoder and a VAE with two latent numbers, compare rebuilding with the average-image baseline, flag images from a sensor with one row stuck at full brightness, then draw random codes from each map and let a separate classifier count which digits appear. Repeat with a much stronger pull. Checks: both rebuild better than the average image, damaged images score higher than clean ones, the commonest digit takes a far larger share of the plain autoencoder's samples than of the VAE's, and a pull of 1.0 rebuilds worse than a pull of 0.1. Do not judge samples by distance to the nearest real image, because blur scores well. Prototype, three seeds in each framework (average image 4.7): with no pull, error 2.2 to 2.4 and commonest digit 41 to 59% of samples; pull 0.1, error 2.2 to 2.4 and 14 to 17%; pull 1.0, error 3.5 to 3.8 and 24 to 45%.",
+    "dataset": "sklearn load_digits (bundled)",
+    "regions": [
+     "data",
+     "autoencoder",
+     "anomaly",
+     "holes",
+     "reparameterise",
+     "vae",
+     "coverage",
+     "trade_off",
+     "checks"
+    ],
+    "seedAdvice": "Set the stuck row to 1.0, not 0. At full brightness 99 to 100% of damaged images passed an alarm set at the 95th percentile of training errors, with 4 to 11% false alarms; a row that reads 0 was caught only 40 to 44% of the time. Do not claim that every extra bit of pull costs rebuilding: 0 and 0.1 could not be told apart. Do not assert that the rarest digit is common; assert on the commonest share. Used: 128 hidden units, Adam at 0.002, 2,500 batches of 64; nine runs took 12 s in PyTorch and 9 s in Keras."
+   },
+   "browserExercises": [
+    {
+     "name": "kl-to-normal",
+     "goal": "Compute the KL term from a mean and a log-variance and find where it is zero."
+    },
+    {
+     "name": "reparameterise",
+     "goal": "Write sampling as mean plus spread times noise, and check the slope for the mean."
+    },
+    {
+     "name": "flag-the-odd-one",
+     "goal": "Set an alarm level from the rebuilding errors of normal inputs and find the damaged ones."
+    },
+    {
+     "name": "walk-the-map",
+     "goal": "Demo: train a tiny decoder on drawn bars in the page, then move between two codes and watch the bar slide and widen."
+    }
+   ],
+   "game": {
+    "slug": "cloud-packer",
+    "title": "Cloud Packer",
+    "mechanic": "Pack a target: place and resize ten soft clouds, one for each digit, on a round target. Darts then land at random. Gaps draw nonsense and overlaps draw mixtures, so cover the target while keeping the clouds apart.",
+    "concept": "A VAE balances a full, smooth map against codes that stay distinct enough to rebuild."
+   },
+   "assignment": {
+    "title": "A VAE with honest checks",
+    "task": "Implement kl_loss(mean, logvar), reparameterise(mean, logvar, noise), a VAE class with encode, decode and loss, and anomaly_scores(model, x). Tests check KL values against hand-worked cases and a sampling estimate, confirm that gradients reach the encoder, require held-out rebuilding error below the average-image baseline, and require images with a row stuck at full brightness to score higher than clean ones."
+   },
+   "glossaryTerms": [
+    "generative-model",
+    "autoencoder",
+    "encoder",
+    "decoder",
+    "bottleneck",
+    "latent-space",
+    "reconstruction-loss",
+    "anomaly-detection",
+    "variational-autoencoder",
+    "kl-divergence",
+    "reparameterisation-trick"
+   ],
+   "diagrams": [
+    "hourglass: image to code to image",
+    "two-latent-maps: islands with holes beside a smooth map",
+    "reparameterise-path: the noise moved aside so that the gradient can pass",
+    "two-pulls: rebuilding and the KL term pulling one cloud in opposite directions"
+   ]
+  },
+  {
+   "id": "20-gans-and-diffusion",
+   "title": "GANs and diffusion: data from noise",
+   "part": "generate-and-ship",
+   "minutes": 85,
+   "summary": "Ask a network for one sample with squared error and you get the average of them all. See two ways out: train against a critic, or learn to remove noise a little at a time.",
+   "objectives": [
+    "Show why squared error gives an average instead of a sample",
+    "Describe the generator and discriminator goals and train them in turn",
+    "Cause mode collapse on purpose and measure it",
+    "Jump to any noise level in one calculation and train a network to predict the noise",
+    "Compare VAEs, GANs and diffusion on coverage, stability and speed"
+   ],
+   "prerequisites": [
+    "12-optimisers-and-schedules",
+    "13-keeping-deep-networks-trainable",
+    "14-debugging-and-tuning",
+    "19-autoencoders-and-vaes"
+   ],
+   "keyConcepts": [
+    "Opening failure: trained with squared error to draw points on a ring, a network puts them all in the middle, where no real point lives",
+    "A learned critic replaces a fixed loss",
+    "Unbalanced training makes the generator serve one spot and ignore the rest",
+    "GAN losses do not tell you quality, so count how much of the data is covered",
+    "Independent noises add their variances, so many small noising steps equal one jump",
+    "Predicting noise with squared error works, because each step asks for a small local average",
+    "Sampling starts from noise and removes a little at a time: one pass for a GAN, many for diffusion",
+    "Image systems add far larger networks, text guidance and compressed codes",
+    "Consent, labelling and misuse of synthetic media",
+    "Left open: your models work on your laptop, and nobody else can use them yet"
+   ],
+   "lab": {
+    "title": "Eight islands",
+    "goal": "Generate points on eight small clusters with a squared-error generator, a GAN and a diffusion model, so that every success and failure can be seen. Give the generator five updates for each critic update to cause collapse, and change nothing else. Checks: the squared-error points sit near the centre, the unbalanced GAN holds at most three clusters, and the balanced GAN and the diffusion model each cover at least seven of eight. Prototype: squared-error points had an average radius of 0.03 to 0.09 where the truth is 2; the balanced GAN covered all eight clusters in 10 of 10 runs across both frameworks; the unbalanced one held at most two at the end of 9 of 9 runs; diffusion covered all eight in 5 of 5 runs with about 91% of points close to a cluster.",
+    "dataset": "Synthetic: eight small clusters on a ring",
+    "regions": [
+     "data",
+     "average_fails",
+     "gan",
+     "collapse",
+     "noising",
+     "denoiser",
+     "sample",
+     "compare",
+     "checks"
+    ],
+    "seedAdvice": "The GAN recipe is fragile, so copy it: noise of size 8, two hidden layers of 128, ReLU in the generator, leaky ReLU (0.2) in the critic, batches of 256, Adam at 0.001 with betas 0.5 and 0.999, 2,500 steps. With 0.9 as the second beta, one PyTorch run in three ended at six clusters. For the first 500 steps a healthy run may also sit at zero to three clusters, so do not judge early. Slowing the critic's learning rate gives total failure instead of collapse. One GAN run took 3 to 8 s and one diffusion run (100 noise levels, 3,000 steps) 2 to 4 s in either framework."
+   },
+   "browserExercises": [
+    {
+     "name": "average-of-answers",
+     "goal": "Find the squared-error answer when two different answers are both right."
+    },
+    {
+     "name": "noise-to-any-step",
+     "goal": "Jump straight to any noise level in one line and check the resulting mean and spread."
+    },
+    {
+     "name": "recover-the-clean-point",
+     "goal": "Recover a clean point from a noisy one when the noise is known."
+    },
+    {
+     "name": "mode-coverage",
+     "goal": "Count how many clusters a set of samples reaches."
+    }
+   ],
+   "game": {
+    "slug": "comb-the-field",
+    "title": "Comb the Field",
+    "mechanic": "Comb arrows: brush directions onto an empty field, then release a cloud of random dots that follow your arrows for a fixed number of steps. Shape the field so that the dots settle into the target outline and cover all of it. Later rounds give one field for high noise and one for low noise.",
+    "concept": "A diffusion model learns a field of small corrections that carries random noise back to the shape of the data."
+   },
+   "assignment": {
+    "title": "A small diffusion model",
+    "task": "Implement make_schedule(steps), add_noise(x, t, noise), denoising_loss(model, x, t, noise), sample(model, n, seed) and mode_coverage(points, centres), and train a denoiser on a two-dimensional dataset. Tests check the schedule's ends, the mean and spread of noised data, that zero noise at step zero returns the input, the coverage counter on hand-made cases, and that a short training run covers a stated number of clusters."
+   },
+   "glossaryTerms": [
+    "generative-adversarial-network",
+    "generator",
+    "discriminator",
+    "mode-collapse",
+    "mode-coverage",
+    "diffusion-model",
+    "noise-schedule",
+    "denoising",
+    "synthetic-media"
+   ],
+   "diagrams": [
+    "average-in-the-middle: a ring of answers and their useless centre",
+    "two-player-loop: generator and discriminator taking turns",
+    "mode-collapse: eight clusters with only one covered",
+    "noising-trail: data fading to noise and the learned way back",
+    "three-families: VAE, GAN and diffusion side by side"
+   ]
+  },
+  {
+   "id": "21-ship-it-responsibly",
+   "title": "Ship it responsibly",
+   "part": "generate-and-ship",
+   "minutes": 90,
+   "summary": "Save, export, shrink and serve a model, prove that it still gives the same answers, watch the data it meets, and write down who it works for and who it fails.",
+   "objectives": [
+    "Save a model with its preprocessing and prove that the reloaded copy matches",
+    "Export a model, and check it against the original on real inputs",
+    "Shrink weights to 8 bits and measure size and accuracy, including the worst group",
+    "Serve predictions behind input checks and watch for changes in the data",
+    "Write a model card covering intended use, limits, data and monitoring"
+   ],
+   "prerequisites": [
+    "08-the-training-loop",
+    "10-honest-evaluation",
+    "14-debugging-and-tuning"
+   ],
+   "keyConcepts": [
+    "Opening failure: a good model loses much of its accuracy after launch, with no error, because one line of preprocessing was left behind",
+    "Weights, architecture, preprocessing, label names and library versions travel together",
+    "Load only model files you trust",
+    "Export formats and the runtimes that read them",
+    "Parity test: same inputs, same outputs, within a stated tolerance",
+    "Quantisation snaps each weight to one of 256 steps, and the rounding error is at most half a step",
+    "Report the median and the slowest 5% of response times",
+    "A good average can hide a group that the model fails",
+    "Drift: input changes show at once, while true labels arrive late",
+    "When groups differ in how often the event happens, common fairness goals conflict, and people must own the choice",
+    "A model card, consent, licences and a way to roll back"
+   ],
+   "lab": {
+    "title": "From notebook to release",
+    "goal": "Train a risk model on two simulated clinics in raw units, bundle it with its scaler, export it, shrink it, and pass it through a release gate. Then serve it on your own machine, send it good and bad requests, and set a drift alarm. PyTorch uses torch.export and hand-written 8-bit rounding; Keras uses .keras, SavedModel and its built-in int8 mode. Checks: outputs match after reload and export, missing preprocessing costs at least 10 points of accuracy, 8-bit accuracy stays within 1 point, the gate refuses the model because the small clinic is badly served, bad requests get clear errors, and the alarm fires on the shifted week and not on a normal one. Prototype, three seeds in each framework: 0.89 to 0.90 overall, 0.92 at the large clinic and 0.61 to 0.68 at the small one; reload and export gave identical outputs; 8-bit rounding changed accuracy by at most 0.002.",
+    "dataset": "Simulated clinic records: one large site and one small site with two faulty sensors, plus later weeks with a planted shift. Simulated on purpose, and labelled so",
+    "regions": [
+     "train",
+     "bundle",
+     "missing_scaler",
+     "export",
+     "parity",
+     "quantise",
+     "release_gate",
+     "serve",
+     "drift",
+     "model_card",
+     "checks"
+    ],
+    "seedAdvice": "Do not promise that raw units give chance: five runs fell to 0.50 but one Keras run kept 0.76. Report the size of the weights, not of the file: the int8 .keras file only went from 42.0 to 40.4 KB, because the model has about 1,300 weights and the file also holds the optimiser and settings, and the exported PyTorch file (21 KB) is larger than its plain weights file (8 KB). Drift score per column: the largest was 1.9 to 3.2 in a normal week and 16 to 20 in the shifted one, so put the alarm near 5. ONNX and LiteRT both run on this computer: section 18 of docs/API-NOTES.md has tested code. Pass verbose=False to both exporters, write to a temporary folder, and compare the outputs with the original model."
+   },
+   "browserExercises": [
+    {
+     "name": "quantise-weights",
+     "goal": "Map float weights to 8-bit integers and back, and bound the rounding error."
+    },
+    {
+     "name": "parity-check",
+     "goal": "Compare two sets of outputs with a sensible tolerance and report the worst difference."
+    },
+    {
+     "name": "slowest-five-percent",
+     "goal": "Drop the warm-up runs, then compute the median and the 95th percentile from timings."
+    },
+    {
+     "name": "drift-alarm",
+     "goal": "Flag a week whose average has moved too far from the training data, without firing on a normal week."
+    }
+   ],
+   "game": {
+    "slug": "release-gate",
+    "title": "Release Gate",
+    "mechanic": "Spend a bit budget: pack a trained model into a small device by choosing 32, 16, 8 or 4 bits for each layer, while real test accuracy is recomputed. Every group must stay above its floor, so a good average with one failing group is refused at the gate.",
+    "concept": "Shipping trades size against accuracy, and the average can hide who pays for it."
+   },
+   "assignment": {
+    "title": "A release gate and a model card",
+    "task": "Implement save_bundle(model, stats, labels, path), load_bundle(path), predict_safe(bundle, rows), quantise_int8(weights), release_gate(old, new, data, groups, limits) and model_card(info). Tests reload in a fresh process and require matching outputs, send raw units, require clear errors for wrong shapes and NaN, bound the rounding error by half a step, require refusal when one group drops below its floor, and check that the card has every section."
+   },
+   "glossaryTerms": [
+    "serialisation",
+    "training-serving-skew",
+    "model-export",
+    "onnx",
+    "savedmodel",
+    "litert",
+    "parity-test",
+    "quantisation",
+    "latency",
+    "subgroup-analysis",
+    "data-drift",
+    "model-card"
+   ],
+   "diagrams": [
+    "the-bundle: weights, scaler, labels and versions in one package",
+    "release-path: train, save, export, shrink, check and serve",
+    "float-to-int8: a number line snapped to 256 steps",
+    "average-hides: one overall score and the group beneath it",
+    "monitoring-loop: serve, watch, investigate, retrain or roll back"
+   ]
+  }
+ ],
+ "capstones": [
+  {
+   "title": "Rescue mission: repair a broken project",
+   "brief": "After lesson 14. You inherit a small training project that runs without an error and performs no better than guessing. It holds eight planted faults across data, model, loop and evaluation. Find them, repair them and prove each repair. The supplied tests check behaviour, so any correct repair passes.",
+   "milestones": [
+    "Record the starting scores and write down three suspects before you change anything",
+    "Run the lesson 14 checks in order and keep an experiment log",
+    "Repair one fault at a time, with a measurement before and after each",
+    "Pass the supplied tests in one framework, then port the repairs to the other",
+    "Write a one-page report: symptom, cause, repair, and how to catch it sooner next time"
+   ]
+  },
+  {
+   "title": "Port a model between PyTorch and Keras",
+   "brief": "After lesson 15. Teams often inherit a model in the framework they do not use. Rebuild a trained convolutional network with batch norm in the other framework, carry the weights across in an .npz file, and prove that the two agree.",
+   "milestones": [
+    "List every layer with its shapes, settings and default values in both frameworks",
+    "Export the weights, a fixed batch of inputs and the reference activations to an .npz file",
+    "Rebuild the architecture, minding channel order, filter layout and the flatten order before the dense layer",
+    "Match the batch-norm epsilon and convert its momentum convention",
+    "Compare activations layer by layer and find the first layer that differs",
+    "Match the outputs within a stated tolerance in evaluation mode, then train one more epoch in both and explain any gap"
+   ]
+  },
+  {
+   "title": "A photo classifier from few labels",
+   "brief": "After lesson 21. Take a small picture problem from labels to a local service. The full project works offline: draw a synthetic shapes set, pretrain a small body on some classes and transfer it to the others in one framework, then repeat the key result in the other. If you have photos and the right to use them, you can swap in a real pretrained backbone instead. That option downloads weights and the course has not run it, so check the size and the licence first.",
+   "milestones": [
+    "Write a data note: source, licence, counts for each class, near-duplicate check, and a split that keeps related pictures together",
+    "Train a small network from scratch and record it beside the majority baseline",
+    "Train a new head on a frozen backbone, then fine-tune, and compare all three over at least three seeds",
+    "Plot accuracy against labels per class to see where more labels stop helping",
+    "Review the 30 most confident mistakes and make one data fix that they suggest",
+    "Export, shrink, check parity, and serve it locally with input checks and a model card"
+   ]
+  },
+  {
+   "title": "Early warning for failing pumps",
+   "brief": "After lesson 21. Flag pumps likely to fail within a week, using simulated sensor histories with missing readings, repeated machines, rare failures and one leaking column. The result is a decision that a maintenance team could act on. A well-supported 'use the simple rule instead' earns full marks.",
+   "milestones": [
+    "Audit the data and write down every problem you find, including the leaking column",
+    "Split by machine and by time, and justify the split in two sentences",
+    "Set three baselines: always predict no failure, a single-sensor rule, and gradient-boosted trees on window summaries",
+    "Train a dense model on window summaries and a recurrent model on raw windows, with the same tuning budget",
+    "Choose a threshold from the stated costs of a missed failure and a wasted visit",
+    "Report precision, recall and total cost by pump type, with uncertainty, and open the test set once",
+    "Write a model card and a drift alarm for the two most important sensors"
+   ]
+  },
+  {
+   "title": "Grow your own GPT and release it",
+   "brief": "After lesson 21. Train a small language model on text you wrote, generated or found in the public domain, study which parts matter, and release it as a small local program. Judge it against your own baselines, not against large commercial models.",
+   "milestones": [
+    "Document a text source that you have the right to use, and split it by document",
+    "Beat the character-pair baseline and keep a full training log",
+    "Run three ablations, such as no positions, one head or no skips, and predict each result first",
+    "Write a checker for one rule the text must obey, and measure how much output is copied from the training text",
+    "Adapt the model to a second style with a LoRA layer and test whether the first style survives",
+    "Save, reload, check parity and serve it locally with input limits",
+    "Write a model card that says what it will get wrong"
+   ]
+  }
+ ],
+ "rationale": "22 lessons in 6 parts, one game each, and 5 capstones. No lab, exercise or assignment downloads anything.\n\nHOW TO READ THIS FILE\n- \"part\" holds a part id, such as base-camp. Pages should look up the title in \"parts\".\n- \"minutes\" covers reading, browser exercises, the lab, the game and the quiz. It is an estimate from a formula, not a measurement: 23 minutes, plus 2.5 for each key concept, 5 for each exercise (2 for a demo) and 2 for each lab region, rounded to 5. The assignment is extra.\n- Numbers after the word \"Prototype\" come from small scratch programs, not from the labs. Never quote them on a page. Page numbers come from labs/outputs.\n- \"seedAdvice\" is for whoever writes the lab. It says which claims failed, which settings worked and which traps we met.\n\nORDER\n- Train a network on day one, then add one idea at a time. A gentle maths lesson comes before the first model.\n- Overfitting (11) comes before optimisers (12), because AdamW makes no sense before weight decay. Labs 00 to 11 use plain SGD.\n- The validation set and early stopping belong to 09. Lesson 10 adds the test set, leakage and cross-validation.\n- Lesson 02 introduces automatic slopes as a calculator, so 06 may use them before 07 explains them.\n- Lessons 15 and 21 each hold two topics to stay within 22 lessons, and 10 has the longest list of ideas.\n\nWHAT THE REVIEW CHANGED\n- Claims that were false or did not repeat: normalisation with skips is not the best thirty-layer network, and skips with He weights fail without normalisation (13). Weight decay does not help least (11). A gentle VAE pull costs no rebuilding (19). The first GAN recipe missed clusters in one run of three (20). Missing preprocessing does not always give chance (21). A dead sensor row that reads 0 is mostly missed, so the row is now stuck at full brightness (19).\n- Tests that could not pass: every weight moves in one epoch (08), gradients reach the inner layers of a block that starts at zero (13), and trained weights match least squares on overlapping columns (04).\n- Ideas used too early: a learning-rate cut in the lesson 09 game, and standardising in the lesson 01 assignment.\n- Prerequisites added to 06, 16, 17 and 19.\n- Essentials added: absolute error, several labels at once, reading data from files, devices, cross-validation, ROC AUC, F1, simple models as baselines, batch size with learning rate, mixed precision, other heads for vision, cross-attention, stored keys and values.\n- Games: Downhill now describes the game that exists. Pocket Notebook could be won by memory alone, Whisper Chain by turning 20 dials until the meters looked right, Autopilot used an idea from lesson 12, Ravine Race was close to a map in Downhill, and Next Letter was close to Confidence Bets. All five were changed, and Learn by Example gained a false clue.\n- The lesson 07 assignment copied a well-known exercise from another course and was replaced.\n- The photo capstone now works offline. A real pretrained backbone is optional and marked as not run."
+}
