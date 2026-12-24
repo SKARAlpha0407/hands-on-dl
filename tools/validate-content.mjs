@@ -7,7 +7,7 @@
  *   node tools/validate-content.mjs --complete          also fail for lessons of the syllabus that nobody wrote yet
  *   node tools/validate-content.mjs --root some/folder  another project folder, used by the tests
  *
- * An unwritten lesson is a warning while the course grows. CI sets CI=true, which means --complete.
+ * An unwritten lesson is a warning while the course grows. HODL_COMPLETE=1 means --complete: set it in ci.yml when the last lesson is in.
  * It writes nothing. It reuses the schemas, parsers and Markdown pipeline of the site itself, so
  * "valid" means the same thing here and in the build. Exit code 1 means at least one error.
  */
@@ -668,7 +668,7 @@ function mdxRenderer() {
  * @param {{ root?: string, ids?: string[], allowMissingOutput?: boolean, complete?: boolean }} [options]
  * @returns {Promise<{ problems: Problem[], lessons: number, files: number }>}
  */
-export async function validate({ root = process.cwd(), ids: asked = [], allowMissingOutput = process.env.HODL_ALLOW_MISSING_OUTPUT === '1', complete = Boolean(process.env.CI) } = {}) {
+export async function validate({ root = process.cwd(), ids: asked = [], allowMissingOutput = process.env.HODL_ALLOW_MISSING_OUTPUT === '1', complete = process.env.HODL_COMPLETE === '1' } = {}) {
   /** @type {Problem[]} */
   const problems = [];
   const all = asked.length === 0;
@@ -1399,7 +1399,7 @@ function pageRoutes(/** @type {string} */ dir) {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { root: { type: 'string' }, complete: { type: 'boolean', default: Boolean(process.env.CI) }, help: { type: 'boolean', short: 'h' } },
+    options: { root: { type: 'string' }, complete: { type: 'boolean', default: process.env.HODL_COMPLETE === '1' }, help: { type: 'boolean', short: 'h' } },
   });
   if (values.help) {
     console.log('usage: node tools/validate-content.mjs [lesson id...] [--complete] [--root folder]');

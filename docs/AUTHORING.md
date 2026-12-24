@@ -110,9 +110,8 @@ Labs, then exercises and assignment, then diagrams, then text. The text quotes r
 - `<Term>` works only for ids that some glossary file already has. Define the `glossaryTerms` of your own lesson and no others.
 - Tables with sums in the cells break badly on a phone. Do one sum in the text, and keep results in the table.
 
-**Prerequisites.** Today `src/layouts/Lesson.astro` stops the page, and so the whole build, when a prerequisite is not written yet. List a
-prerequisite only when `src/content/lessons/<it>.mdx` exists, and leave a comment that names the missing ones. Links to unwritten lessons
-are fine: they are warnings.
+**Prerequisites.** List every prerequisite of the syllabus. The page shows those that are written; links to the others lead to a page that
+says the lesson is being written.
 
 ## Quiz
 

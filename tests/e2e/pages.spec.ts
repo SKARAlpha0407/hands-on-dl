@@ -133,7 +133,7 @@ test('the glossary can be filtered, and a link to a term finds it', async ({ pag
   await expect(page.locator('dl > div:target dt')).toHaveText(term);
   await expect(page.locator('dl > div:target')).toBeInViewport();
   await page.getByLabel('Find a term').fill(term);
-  await expect(page.locator('[data-words]:visible dt').filter({ hasText: term })).toHaveCount(1);
+  await expect(page.locator('[data-words]:visible dt').getByText(term, { exact: true })).toHaveCount(1);
   await page.getByLabel('Find a term').fill('qqxzv');
   await expect(page.locator('[data-words]:visible')).toHaveCount(0);
   await expect(page.locator('[data-found]')).toContainText('No term');

@@ -73,8 +73,8 @@ test('every question right: full marks, kept after a reload', async ({ page }) =
   const total = await takeQuiz(page);
   await expect(page.getByRole('heading', { name: `You got ${total} of ${total}` })).toBeFocused();
   await page.reload();
-  await page.getByRole('button', { name: 'Take the whole quiz again' }).or(page.locator('[data-best]')).first().waitFor();
-  await expect(page.locator('[data-best]')).toHaveText(`Best score: ${total} of ${total}`);
+  await page.getByRole('button', { name: 'Take the whole quiz again' }).or(page.locator('[data-quiz] [data-best]')).first().waitFor();
+  await expect(page.locator('[data-quiz] [data-best]')).toHaveText(`Best score: ${total} of ${total}`);
 });
 
 test('two questions wrong: they can be tried again, and the score stands', async ({ page }) => {
@@ -88,7 +88,7 @@ test('two questions wrong: they can be tried again, and the score stands', async
   }
   await expect(page.getByRole('heading', { name: 'You fixed 2 of the 2 you missed' })).toBeVisible();
   await page.reload();
-  await expect(page.locator('[data-best]')).toHaveText(`Best score: ${total - 2} of ${total}`);
+  await expect(page.locator('[data-quiz] [data-best]')).toHaveText(`Best score: ${total - 2} of ${total}`);
 });
 
 test('an unfinished quiz picks up where it was after a reload', async ({ page }) => {

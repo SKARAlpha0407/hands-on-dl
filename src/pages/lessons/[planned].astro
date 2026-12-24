@@ -1,0 +1,34 @@
+---
+/** A lesson of the syllabus that nobody has written yet, so that links to it lead somewhere honest. */
+import { getCollection } from 'astro:content';
+import HubHeader from '../../components/site/HubHeader.astro';
+import curriculum from '../../data/curriculum.json';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const written = new Set((await getCollection('lessons')).map((lesson) => lesson.id));
+  return curriculum.lessons
+    .filter((lesson) => !written.has(lesson.id))
+    .map((lesson) => ({ params: { planned: lesson.id }, props: { lesson } }));
+}
+
+interface Props { lesson: (typeof curriculum.lessons)[number] }
+const { lesson } = Astro.props;
+---
+<Base title={lesson.title} description={lesson.summary} hidden>
+  <HubHeader title={lesson.title} lead={lesson.summary} seed={Number(lesson.id.slice(0, 2)) + 40}>
+    <a class="button" href={url('/lessons/')}>See the lessons you can read now</a>
+  </HubHeader>
+  <div class="wrap planned">
+    <p><strong>This lesson is still being written.</strong> It will appear at this address when it is ready.</p>
+    <h2>What it will teach you</h2>
+    <ul>{lesson.objectives.map((objective) => <li>{objective}</li>)}</ul>
+  </div>
+</Base>
+
+<style>
+  .planned { display: grid; gap: 1rem; padding-block: 2.5rem 4rem; }
+  .planned p, .planned ul { max-width: var(--measure); }
+  .planned li + li { margin-top: 0.5rem; }
+</style>
