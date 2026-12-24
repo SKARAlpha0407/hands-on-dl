@@ -1,0 +1,14 @@
+---
+/** Replaces <table> in MDX, so a wide table scrolls inside itself and never widens the page. */
+const props = Astro.props;
+---
+<div class="table-scroll" data-scroll="Table"><table {...props}><slot /></table></div>
+
+<style is:global>
+  .table-scroll { overflow-x: auto; }
+  .table-scroll > table { min-width: min(100%, 24rem); font-size: 1rem; line-height: 1.5; }
+  .table-scroll :is(th, td) { padding: 0.6rem 1.25rem 0.6rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .table-scroll th { border-bottom-color: var(--ink-2); font-family: var(--font-head); }
+  .table-scroll :is(th, td)[align="right"] { text-align: right; }
+  .table-scroll :is(th, td)[align="center"] { text-align: center; }
+</style>

@@ -1,0 +1,60 @@
+---
+/**
+ * The end-of-lesson quiz: one question at a time, a summary, a retry of what was missed, and the best
+ * score kept in the browser. Without JavaScript all questions are listed, each with its answer to open.
+ */
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+import Question from './Question.astro';
+
+interface Props { /** The lesson. */ id: string }
+const { id } = Astro.props;
+const quiz = (await getCollection('quizzes')).find((entry) => entry.data.lesson === id)?.data;
+if (!quiz) throw new Error(`<Quiz id="${id}"> on ${Astro.url.pathname}: src/content/quizzes/${id}.json does not exist.`);
+const objectives = (await getCollection('lessons')).find((entry) => entry.id === id)?.data.objectives ?? [];
+
+// Results and reviews are stored by question id, so an id may be used only once in a lesson.
+const ids = [...quiz.checks, ...quiz.questions].map((question) => question.id);
+const twice = ids.find((entry, index) => ids.indexOf(entry) !== index);
+if (twice) throw new Error(`src/content/quizzes/${id}.json uses the question id "${twice}" more than once.`);
+for (const question of [...quiz.checks, ...quiz.questions]) {
+  if (objectives.length && !objectives[question.objective]) {
+    throw new Error(`src/content/quizzes/${id}.json, question "${question.id}": objective ${question.objective} does not exist. The lesson has ${objectives.length}, counted from 0.`);
+  }
+}
+const total = quiz.questions.length;
+---
+<div class="quiz-panel quiz" data-quiz={id} data-pagefind-ignore>
+  <div class="quiz-head js-only" data-head>
+    <p class="count" data-count>Question 1 of {total}</p>
+    <p class="best" data-best hidden></p>
+    <ol class="trail" role="list" aria-hidden="true" data-trail>
+      {quiz.questions.map(() => <li />)}
+    </ol>
+  </div>
+
+  <div data-questions>
+    {quiz.questions.map((question, index) => <Question question={question} lesson={id} waiting={index > 0} />)}
+  </div>
+
+  <div class="summary" data-summary hidden>
+    <h3 tabindex="-1" data-headline></h3>
+    <p data-outcome></p>
+    <div data-revisit hidden>
+      <h4>Worth another look</h4>
+      <ul data-objectives>
+        {objectives.map((objective, index) => <li data-objective={index}>{objective}<span data-missed></span></li>)}
+      </ul>
+    </div>
+    <p data-review hidden>What you missed comes back tomorrow on your <a href={url('/review/')}>review page</a>, when a second try will help you most.</p>
+    <p class="link-row">
+      <button class="button quiet" type="button" data-retry></button>
+      <button class="button quiet" type="button" data-restart>Take the whole quiz again</button>
+    </p>
+  </div>
+</div>
+
+<script>
+  import { initQuizzes } from './quiz';
+  initQuizzes();
+</script>

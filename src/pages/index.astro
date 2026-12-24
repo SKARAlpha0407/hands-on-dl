@@ -1,0 +1,192 @@
+---
+/** The home page: the map, one way in, the trail, what a lesson holds, and the promise about the two frameworks. */
+import CodePair from '../components/site/CodePair.astro';
+import Legs from '../components/site/Legs.astro';
+import LossMap from '../components/site/LossMap.astro';
+import { getSheets } from '../components/site/cheatsheet';
+import type { LessonLink } from '../components/site/next';
+import { capstones, getStops, inWords, plural } from '../components/site/syllabus';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const stops = await getStops();
+const ready = stops.filter((stop) => stop.href);
+const first = ready[0];
+const links: LessonLink[] = ready.map(({ id, number, title, href }) => ({ id, number, title, href: href! }));
+const hours = Math.round(stops.reduce((sum, stop) => sum + stop.minutes, 0) / 60);
+
+/** The lesson that the itinerary describes: the one about the map above, unless only others are written. */
+const example = stops.find((stop) => stop.id === '04-gradient-descent') ?? stops[0]!;
+const sheets = getSheets();
+const parts = [
+  { verb: 'Read', what: 'The idea in plain words, with drawings and a worked example', here: example.title, href: example.href },
+  { verb: 'Try', what: 'Short NumPy exercises that run and check themselves in the page', here: plural(example.exercises, 'exercise'), href: example.href },
+  { verb: 'Run', what: 'A lab in PyTorch and in TensorFlow, with the output each one printed', here: example.lab.title, href: example.lab.href },
+  { verb: 'Play', what: 'A small game that you win by using the idea', here: example.game.title, href: example.game.href },
+  { verb: 'Recall', what: 'A quiz. What you miss comes back on later days', here: example.quiz ? plural(example.quiz.questions, 'question') : 'Quiz', href: example.quiz?.href ?? null },
+  { verb: 'Build', what: 'An assignment on your own computer, with tests that tell you how far you are', here: example.assignment.title, href: example.assignment.href },
+];
+const supplies = [
+  { href: '/setup/', name: 'Set up your computer', text: 'macOS, Windows, Linux or Colab, with a check at the end.' },
+  { href: '/roadmap/', name: 'Roadmap', text: 'Which lesson needs which, and where the trail forks.' },
+  { href: '/cheatsheet/', name: 'Cheatsheet', text: 'PyTorch and Keras side by side, every line run.' },
+  { href: '/labs/', name: 'Labs', text: 'Every experiment as a notebook, in both frameworks.' },
+  { href: '/playground/', name: 'Playground', text: 'Train a small network in the page and watch it learn.' },
+  { href: '/quizzes/', name: 'Quizzes', text: 'Know a topic already? Test yourself, then skip ahead.' },
+  { href: '/capstones/', name: 'Capstones', text: `${inWords(capstones.length)} larger projects for when you have the pieces.` },
+  { href: '/facts/', name: 'Fun facts', text: 'The people and accidents behind the ideas, with sources.' },
+  { href: '/about/', name: 'About the course', text: 'How it is checked, and what it leaves out.' },
+];
+---
+<Base title="Hands on DL" description="Learn practical deep learning from a little Python to shipped models, in PyTorch and TensorFlow, with code that runs, mini games, quizzes and assignments.">
+  <div class="hero" data-home data-lessons={JSON.stringify(links)} data-review={url('/review/')} data-capstones={url('/capstones/')}>
+    <div class="title">
+      <h1>Learn deep learning by building it</h1>
+      <p class="lead">{stops.length} lessons that take you from a little Python to training, debugging and shipping neural networks, in both PyTorch and TensorFlow.</p>
+      <div class="go">
+        {first
+          ? <a class="button" href={first.href} data-continue>{first.number === 0 ? 'Start the first lesson' : 'Read the first finished lesson'}<Icon name="right" /></a>
+          : <a class="button" href={url('/roadmap/')}>See the roadmap<Icon name="right" /></a>}
+        <p data-where>{first ? 'Free, and no account needed.' : 'The lessons are being written.'}</p>
+      </div>
+    </div>
+    <LossMap part="map" class="map" />
+    <LossMap part="legend" class="legend-place" />
+  </div>
+
+  <section class="wrap block" aria-labelledby="trail-title" data-pagefind-ignore>
+    <div class="intro">
+      <h2 id="trail-title">The trail: {stops.length} lessons in six legs</h2>
+      <p>
+        About {hours} hours of lessons by our estimate, with the assignments on top. Each lesson leans on the ones before it, so follow the order the first time.
+        {ready.length < stops.length && (ready.length === 0 ? ' The lessons are being written now.' : ` ${inWords(ready.length)} ${ready.length === 1 ? 'lesson is' : 'lessons are'} ready so far.`)}
+      </p>
+    </div>
+    <Legs stops={stops} />
+  </section>
+
+  <section class="land" aria-labelledby="inside-title" data-pagefind-ignore>
+    <div class="wrap block">
+      <div class="intro">
+        <h2 id="inside-title">What you do in a lesson</h2>
+        <p>Every lesson has the same six stops. This is what they are in lesson {example.number}, which explains the map at the top of this page.</p>
+      </div>
+      <dl class="stops">
+        {parts.map(({ verb, what, here, href }) => (
+          <div>
+            <dt>{verb}</dt>
+            <dd>{what}</dd>
+            <dd class="here">{href ? <a href={href}>{here}</a> : here}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="both-title" data-pagefind-ignore>
+    <div class="intro">
+      <h2 id="both-title">Both frameworks, every time</h2>
+      <p>
+        PyTorch hands you the training loop. Keras, the TensorFlow side, runs it for you. Teams use both, so every lab here is written twice, step for step.
+        The code you see is read from a file that was run, and the lines under it are what that run printed.
+      </p>
+    </div>
+    <CodePair title="Training a small network" pytorch={sheets.pytorch.regions.get('train')!} tensorflow={sheets.tensorflow.regions.get('train')!} />
+    <p class="more"><a href={url('/cheatsheet/')}>See the whole cheatsheet</a></p>
+  </section>
+
+  <section class="wrap block supplies" aria-labelledby="supplies-title" data-pagefind-ignore>
+    <h2 id="supplies-title">Also in the pack</h2>
+    <ul role="list">
+      {supplies.map(({ href, name, text }) => <li><a href={url(href)}>{name}</a><p>{text}</p></li>)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { getState, subscribe } from '../lib/progress';
+  import { whatNext, type LessonLink } from '../components/site/next';
+  const hero = document.querySelector<HTMLElement>('[data-home]');
+  const button = hero?.querySelector<HTMLAnchorElement>('[data-continue]');
+  const where = hero?.querySelector<HTMLElement>('[data-where]');
+  if (hero && button && where) {
+    const lessons = JSON.parse(hero.dataset.lessons!) as LessonLink[];
+    const label = button.firstChild!;
+    const original = { label: label.textContent, href: button.href, where: where.textContent };
+    const render = () => {
+      const state = getState();
+      const next = whatNext(lessons, state);
+      const done = lessons.filter(({ id }) => state.lessons[id]).length;
+      const set = (text: string | null, href: string, note: string | null) => {
+        label.textContent = text;
+        button.href = href;
+        where.textContent = note;
+      };
+      if (!next || next.kind === 'start') set(original.label, original.href, original.where);
+      else if (next.kind === 'done') set('Choose a capstone project', hero.dataset.capstones!, `You have finished every lesson that is ready: ${done}.`);
+      else {
+        set(next.kind === 'resume' ? 'Continue where you left off' : 'Go to the next lesson', next.lesson.href, `Lesson ${next.lesson.number}: ${next.lesson.title}`);
+      }
+    };
+    subscribe(render);
+    render();
+  }
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template: "title map" auto "legend map" 1fr / calc(var(--text) + var(--pad)) minmax(0, 1fr);
+    --text: 32rem;
+    --pad: calc(max(0px, (100vw - var(--wide)) / 2 - var(--gutter)) + var(--gutter));
+    min-height: clamp(36rem, 100svh - 4.25rem, 46rem);
+    border-bottom: 1px solid var(--contour);
+  }
+  .title { grid-area: title; display: grid; gap: 1.125rem; align-content: start; justify-items: start; padding: 2.5rem 2.25rem 1.5rem var(--pad); }
+  .title h1 { font-size: 2.875rem; }
+  .lead { font-size: 1.1875rem; line-height: 1.55; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.125rem; }
+  .go p { color: var(--ink-2); line-height: 1.4; }
+  .hero :global(.map) { grid-area: map; border-left: 1px solid var(--contour); }
+  .hero :global(.legend-place) { grid-area: legend; align-self: end; margin-left: var(--pad); padding: 1rem 2.25rem 0.75rem 0; border-top: 1px solid var(--rule); }
+
+  .block { display: grid; gap: 2rem; padding-block: 4.5rem 0; }
+  .intro { display: grid; gap: 0.75rem; max-width: 46rem; }
+
+  .land { margin-top: 4.5rem; background: var(--land); }
+  .land .block { padding-block: 3.5rem; }
+  .stops { display: grid; }
+  .stops > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 22rem); gap: 0.25rem 2rem; align-items: baseline; padding-block: 0.875rem; border-top: 1px solid color-mix(in oklab, var(--contour), transparent 55%); }
+  .stops > div:last-child { border-bottom: 1px solid color-mix(in oklab, var(--contour), transparent 55%); }
+  .stops dt { font: 700 1.5rem/1.2 var(--font-head); }
+  .here { font-weight: 600; }
+
+  .more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .supplies ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.75rem 3rem; padding: 0; list-style: none; }
+  .supplies a { display: inline-flex; align-items: center; min-height: 2.75rem; font: 700 1.1875rem/1.3 var(--font-head); }
+  .supplies p { color: var(--ink-2); line-height: 1.5; }
+
+  @media (min-width: 90rem) { .hero { --text: 36rem; } .title h1 { font-size: 3.375rem; } }
+  @media (max-width: 74rem) { .hero { --text: 28rem; } .title h1 { font-size: 2.625rem; } }
+  /* Between a phone and a laptop there is no room for the legend under the words, and the map would get too narrow. */
+  @media (max-width: 71.99rem) {
+    .hero { grid-template: "title map" minmax(31rem, auto) "legend legend" auto / calc(var(--text) + var(--pad)) minmax(0, 1fr); min-height: 0; }
+    .title { align-content: center; }
+    .hero :global(.legend-place) { margin-right: var(--pad); }
+  }
+  @media (max-width: 59.99rem) {
+    .hero { grid-template: "title" auto "map" auto "legend" auto / minmax(0, 1fr); min-height: 0; }
+    .title { gap: 0.875rem; padding: 1.375rem var(--gutter) 1.25rem; }
+    .title h1 { font-size: clamp(2rem, 1.3rem + 3.2vw, 3rem); }
+    .lead { font-size: 1.0625rem; }
+    .hero :global(.map) { height: clamp(18rem, 46svh, 30rem); border-left: 0; border-block: 1px solid var(--contour); }
+    .hero :global(.legend-place) { margin: 0 var(--gutter); padding: 1.25rem 0 0.75rem; border-top: 0; }
+    .block { padding-top: 3.25rem; gap: 1.5rem; }
+    .land { margin-top: 3.25rem; }
+    .land .block { padding-block: 2.75rem; }
+    .stops > div { grid-template-columns: 5rem minmax(0, 1fr); }
+    .stops dt { font-size: 1.25rem; }
+    .stops .here { grid-column: 2; }
+  }
+</style>

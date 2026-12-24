@@ -1,0 +1,43 @@
+---
+/** The same thing in both frameworks, next to each other, with what each one printed. */
+import CodeBlock from '../code/CodeBlock.astro';
+import { FRAMEWORKS, FRAMEWORK_NAMES } from '../../lib/labs';
+import type { Snippet } from './cheatsheet';
+
+interface Props {
+  title: string;
+  pytorch: Snippet;
+  tensorflow: Snippet;
+  /** Level of the framework names, when they are headings on the page. */
+  output?: boolean;
+}
+const { title, output = true, ...snippets } = Astro.props;
+---
+<div class="pair">
+  {FRAMEWORKS.map((framework) => (
+    <div class="side" data-side={framework}>
+      <p class={framework}>{FRAMEWORK_NAMES[framework]}</p>
+      <div class="card">
+        <CodeBlock code={snippets[framework].code} label={`${title} in ${FRAMEWORK_NAMES[framework]}`} />
+        {output && snippets[framework].output && (
+          <pre class="printed" role="group" tabindex="0" aria-label={`What the ${FRAMEWORK_NAMES[framework]} code printed`}><samp>{snippets[framework].output}</samp></pre>
+        )}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.25rem; align-items: stretch; }
+  .side { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+  .side > p { margin-bottom: 0.25rem; font-weight: 600; }
+  .pytorch { color: var(--pytorch); }
+  .tensorflow { color: var(--tensorflow); }
+  .card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--code-bg); }
+  .card :global(pre) { border: 0; border-radius: 0; background: none; font-size: 0.9375rem; }
+  .card :global(pre.astro-code) { flex: 1; }
+  .card :global(pre:focus-visible) { outline-offset: -3px; }
+  .card .printed { padding-block: 0.625rem; border-top: 1px dashed var(--contour); background: var(--bg); color: var(--ink-2); }
+  .printed samp { font-size: inherit; }
+  @media print { .pair { grid-template-columns: 1fr 1fr; gap: 0.5rem; } .card { break-inside: avoid; } }
+</style>

@@ -1,0 +1,166 @@
+{
+  "id": "00-cheatsheet",
+  "framework": "pytorch",
+  "source": "labs/pytorch/00-cheatsheet.py",
+  "source_sha256": "1082b593adb854d0813aa52e6a37ee76e9d7da3cbf07331c25c682309f32a98e",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6"
+  },
+  "seconds": 1.8,
+  "regions": {
+    "imports": {
+      "stdout": "2.16.0\n",
+      "figures": [],
+      "seconds": 1.01
+    },
+    "seed": {
+      "stdout": "tensor([0.4963, 0.7682])\n",
+      "figures": [],
+      "seconds": 0.04
+    },
+    "device": {
+      "stdout": "torch.Size([2, 1])\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "create": {
+      "stdout": "torch.Size([2, 3]) torch.float32\ntensor([0, 2, 4, 6, 8]) torch.int64\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "reshape": {
+      "stdout": "torch.Size([6])\ntorch.Size([1, 2, 3])\ntorch.Size([3, 2])\ntorch.Size([4, 3])\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "reduce": {
+      "stdout": "tensor([5., 7., 9.])\ntorch.Size([2, 1])\ntensor([1, 2])\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "convert": {
+      "stdout": "torch.float32\n[1. 2. 3.]\n6.0\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "gradient": {
+      "stdout": "tensor(4.)\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "sequential": {
+      "stdout": "torch.Size([2, 3])\n131\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "model-class": {
+      "stdout": "torch.Size([2, 3])\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "batches": {
+      "stdout": "torch.Size([32, 4]) torch.int64 19\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "loss-classes": {
+      "stdout": "0.1698\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "loss-yes-no": {
+      "stdout": "0.3377\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "loss-number": {
+      "stdout": "tensor(2.5000)\ntensor(1.5000)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "train": {
+      "stdout": "1 0.588\n2 0.246\n3 0.18\n4 0.137\n5 0.115\n",
+      "figures": [],
+      "seconds": 0.64
+    },
+    "evaluate": {
+      "stdout": "0.99\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "predict": {
+      "stdout": "True\ntorch.Size([1])\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "dropout": {
+      "stdout": "tensor([0., 0., 2., 0., 0., 0.])\ntensor([1., 1., 1., 1., 1., 1.])\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "weight-decay": {
+      "stdout": "0.01\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "schedule": {
+      "stdout": "0.05\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "clip": {
+      "stdout": "True 1.0\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "early-stopping": {
+      "stdout": "stopped after epoch 4 best 0.7\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "convolution": {
+      "stdout": "torch.Size([2, 8, 16, 16])\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "embedding": {
+      "stdout": "torch.Size([2, 3, 8])\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "lstm": {
+      "stdout": "torch.Size([2, 5, 16]) torch.Size([2, 16])\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "attention": {
+      "stdout": "torch.Size([1, 4, 8]) 0.0\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "save": {
+      "stdout": "True\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "freeze": {
+      "stdout": "99\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "defaults": {
+      "stdout": "Whole numbers: torch.int64\nImage layout: channels first\nStarting bias: random\nBatch size: 1\nShuffling: off\nBatch norm momentum: 0.1\nLayer norm epsilon: 1e-05\nSGD learning rate: 0.001\nAdam epsilon: 1e-08\nAdamW weight decay: 0.01\nLeakyReLU slope: 0.01\nLSTM returns: every step\nStandard deviation of 1, 2, 3, 4: 1.291\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "checks": {
+      "stdout": "",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "7c6319fcdde6b0a1c0a285409ab4ae735df4fbf5c454377e71df4731708187e3"
+}

@@ -1,0 +1,102 @@
+---
+/**
+ * Every term of the course, from A to Z. Each entry's element id is the term's id, because lessons link
+ * to /glossary/#<term id>.
+ */
+import { getCollection } from 'astro:content';
+import Elsewhere from '../components/site/Elsewhere.astro';
+import HubHeader from '../components/site/HubHeader.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const lessons = new Map((await getCollection('lessons')).map((lesson) => [lesson.id, lesson.data.title]));
+const terms = (await getCollection('glossary'))
+  .flatMap((entry) => entry.data.terms.map((term) => ({ ...term, lesson: entry.data.lesson })))
+  .sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base', numeric: true }));
+const letterOf = (term: string) => (/^[a-z]/i.test(term) ? term[0]!.toUpperCase() : '0-9');
+const letters = [...new Set(terms.map(({ term }) => letterOf(term)))];
+---
+<Base title="Glossary" description="Every term the course uses, explained in a sentence or two, with a link to the lesson that introduces it.">
+  <HubHeader
+    title="Glossary"
+    lead={terms.length > 0
+      ? `The ${terms.length} terms this course uses so far, each explained in a sentence or two, with a link to the lesson that introduces it.`
+      : 'The terms appear here as the lessons that introduce them are written.'}
+    seed={91}
+  />
+  <div class="wrap page" data-glossary>
+    {terms.length > 0 && (
+      <div class="find js-only">
+        <label for="term-filter">Find a term</label>
+        <input id="term-filter" type="search" autocomplete="off" spellcheck="false" data-filter />
+        <p role="status" data-found></p>
+      </div>
+    )}
+    {letters.length > 4 && (
+      <nav aria-label="Letters" class="letters no-print" data-pagefind-ignore>
+        <ul role="list">{letters.map((letter) => <li><a href={`#letter-${letter}`} data-jump={letter}>{letter}</a></li>)}</ul>
+      </nav>
+    )}
+
+    {letters.map((letter) => (
+      <section aria-labelledby={`letter-${letter}`} data-letter>
+        <h2 id={`letter-${letter}`}>{letter}</h2>
+        <dl>
+          {terms.filter(({ term }) => letterOf(term) === letter).map(({ id, term, short, also, lesson }) => (
+            <div id={id} data-words={[term, ...also].join(' ').toLowerCase()}>
+              <dt>{term}</dt>
+              <dd>
+                {short}
+                {also.length > 0 && <span class="also">Also called: {also.join(', ')}.</span>}
+                {lessons.has(lesson) && <a href={url(`/lessons/${lesson}/`)}>{lessons.get(lesson)}</a>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+  <Elsewhere />
+</Base>
+
+<script>
+  const page = document.querySelector<HTMLElement>('[data-glossary]');
+  const filter = page?.querySelector<HTMLInputElement>('[data-filter]');
+  if (page && filter) {
+    const entries = [...page.querySelectorAll<HTMLElement>('[data-words]')];
+    const found = page.querySelector<HTMLElement>('[data-found]')!;
+    const apply = () => {
+      const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
+      for (const entry of entries) entry.hidden = !words.every((word) => entry.dataset.words!.includes(word));
+      for (const letter of page.querySelectorAll<HTMLElement>('[data-letter]')) letter.hidden = !letter.querySelector('[data-words]:not([hidden])');
+      for (const jump of page.querySelectorAll<HTMLElement>('[data-jump]')) jump.parentElement!.hidden = document.getElementById(`letter-${jump.dataset.jump}`)!.closest<HTMLElement>('[data-letter]')!.hidden;
+      const count = entries.filter((entry) => !entry.hidden).length;
+      found.textContent = !words.length ? '' : count ? `${count} ${count === 1 ? 'term' : 'terms'}` : 'No term with those letters. Try the search, which reads whole lessons.';
+    };
+    filter.addEventListener('input', apply);
+    // A link to a term must work even when a filter is hiding it.
+    addEventListener('hashchange', () => { filter.value = ''; apply(); document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); });
+    apply(); // the browser may have kept the text after going back
+  }
+</script>
+
+<style>
+  .page { display: grid; gap: 2.25rem; padding-top: 1.5rem; }
+  .page > * { min-width: 0; }
+  .letters { margin-top: -1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--contour); }
+  .letters ul { display: flex; flex-wrap: wrap; margin-inline: -0.75rem; padding: 0; list-style: none; }
+  .letters a { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: var(--radius); font: 700 1.125rem/1 var(--font-head); }
+  .letters a:hover { background: var(--land); }
+  .find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; }
+  .find label { font-weight: 600; }
+  .find input { flex: 0 1 20rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 1px solid var(--ink-2); border-radius: var(--radius); background: var(--bg); }
+  .find p { color: var(--ink-2); }
+  h2 { padding-bottom: 0.25rem; border-bottom: 2px solid var(--contour); scroll-margin-top: 1rem; }
+  dl > div { display: grid; gap: 0 2rem; margin-inline: -0.5rem; padding: 0.875rem 0.5rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+  dl > div:target { background: var(--land); }
+  dt { font: 700 1.125rem/1.5 var(--font-head); }
+  dd { max-width: var(--measure); }
+  .also { display: block; color: var(--ink-2); }
+  dd a { display: flex; align-items: center; width: fit-content; min-height: 2.75rem; }
+  @media (min-width: 48rem) { dl > div { grid-template-columns: 15rem minmax(0, 1fr); } }
+</style>

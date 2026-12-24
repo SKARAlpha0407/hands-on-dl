@@ -1,0 +1,47 @@
+---
+/** Inlines src/diagrams/<id>--<name>.svg, so a diagram uses the site's colours and fonts in both themes. */
+import { inlineSvg } from '../layouts/inline-svg';
+import { lessonIdOf, uniqueId } from '../layouts/page-context';
+
+interface Props {
+  name: string;
+  /** What the diagram shows, for people who cannot see it. */
+  alt: string;
+  caption?: string;
+  /** Lesson the diagram belongs to. Defaults to this lesson. */
+  id?: string;
+}
+const { name, alt, caption, id } = Astro.props;
+const file = `src/diagrams/${lessonIdOf(Astro, id, 'Figure')}--${name}.svg`;
+const files = import.meta.glob<string>('/src/diagrams/*.svg', { query: '?raw', import: 'default' });
+const load = files[`/${file}`];
+if (!load) throw new Error(`<Figure name="${name}"> on ${Astro.url.pathname}: ${file} does not exist.`);
+if (!alt?.trim()) throw new Error(`<Figure name="${name}"> on ${Astro.url.pathname} needs alt text.`);
+const svg = inlineSvg(await load(), uniqueId(Astro.request, `figure-${name}`), alt, file);
+---
+<figure class="figure">
+  {/* Below 7/8 of its drawn size a diagram scrolls sideways: shrinking would make its labels unreadable. */}
+  <div class="canvas" data-scroll="Diagram">
+    <div style={`max-width:${svg.width * 1.2}px;min-width:${svg.width * 0.875}px`} set:html={svg.html} />
+  </div>
+  <p class="hint no-print">Scroll sideways to see the whole diagram.</p>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure { margin-block: 2rem; }
+  .canvas {
+    overflow-x: auto;
+    padding: clamp(0.75rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .canvas > div { margin-inline: auto; }
+  .canvas :global(svg) { display: block; width: 100%; height: auto; font-family: var(--font-body); }
+  /* The script in scroll-regions.ts makes the canvas focusable only while it overflows. */
+  .hint { display: none; margin-top: 0.5rem; color: var(--ink-2); font-size: 0.9375rem; }
+  .canvas[tabindex] + .hint { display: block; }
+  @media print { .canvas { overflow: visible; border: 0; } .canvas > div { min-width: 0 !important; } .hint { display: none !important; } }
+  figcaption { max-width: var(--measure); margin-top: 0.625rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
+</style>

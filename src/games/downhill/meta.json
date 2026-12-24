@@ -1,0 +1,19 @@
+{
+  "slug": "downhill",
+  "title": "Downhill",
+  "lesson": "04-gradient-descent",
+  "blurb": "Walk down three loss surfaces by gradient descent. The slope picks the direction. You pick the learning rate, one step at a time.",
+  "skill": "Choosing a learning rate that neither overshoots nor stalls",
+  "howto": [
+    "The arrow on the map points straight downhill. You cannot steer it.",
+    "Choose a learning rate. Your step will be that rate times the slope, measured in map squares.",
+    "Take the step, then read what it did to your height. Height is the loss.",
+    "Reach the flag, the lowest point, in as few steps as you can. You have 10 steps on each of the 3 maps."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag the learning rate, then press Take the step" },
+    { "input": "Left and right arrows", "action": "Change the learning rate, with the slider selected" },
+    { "input": "Enter", "action": "Take the step" }
+  ],
+  "minutes": 5
+}

@@ -1,0 +1,149 @@
+/* Site-wide foundation. Everything here sits in a cascade layer, so a component's own styles always
+   win without fighting over specificity.
+
+   Shared classes any page may use:
+     .wrap              page-width container with side gutters
+     .button            the one main action on a page (trail-blaze red)
+     .button.quiet      every other action
+     .link-row          a wrapping row of buttons or links
+     .visually-hidden   for screen readers only
+     .js-only           hidden when JavaScript is off
+*/
+@layer base, prose;
+
+/* Paper is always light. Unlayered and important, to outrank the theme rules in tokens.css. */
+@media print { :root { color-scheme: light !important; } }
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(body, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre, fieldset) { margin: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1.0625rem/1.65 var(--font-body);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    accent-color: var(--water);
+  }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: break-word;
+  }
+  main { flex: 1; }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(2.125rem, 1.45rem + 2.7vw, 3.25rem); line-height: 1.08; letter-spacing: -0.012em; }
+  h2 { font-size: clamp(1.5rem, 1.3rem + 0.85vw, 1.9375rem); }
+  h3 { font-size: 1.3125rem; }
+  h4, h5, h6 { font-size: 1.125rem; }
+
+  p, li, dd, figcaption { text-wrap: pretty; }
+
+  a { color: var(--water); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  img, svg, video, canvas { max-width: 100%; }
+  img, video { height: auto; }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary, select, label:has(input), [role="tab"] { touch-action: manipulation; }
+  button:not(:disabled), summary, select, label:has(input:not(:disabled)) { cursor: pointer; }
+
+  code, kbd, samp, pre { font-family: var(--font-code); font-variant-ligatures: none; }
+  code, kbd, samp { font-size: 0.9em; }
+  pre {
+    overflow-x: auto;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    tab-size: 4;
+  }
+  pre code { font-size: inherit; }
+  kbd {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--rule);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  hr { width: 100%; margin: 2.5rem 0; border: 0; border-top: 1px solid var(--rule); }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--land-deep); color: var(--ink); }
+  [hidden] { display: none !important; }
+  :target { scroll-margin-top: 1.5rem; }
+
+  :focus-visible { outline: 3px solid var(--water); outline-offset: 2px; border-radius: 2px; }
+  /* Focus moved here by the skip link or a script; the page itself needs no ring. */
+  main:focus { outline: none; }
+
+  .wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--blaze);
+    border-radius: var(--radius);
+    background: var(--blaze);
+    color: var(--on-blaze);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .button:hover { background: color-mix(in oklab, var(--blaze), var(--ink) 18%); border-color: transparent; }
+  .button.quiet { border-color: var(--ink-2); background: var(--bg); color: var(--ink); }
+  .button.quiet:hover { border-color: var(--ink); background: var(--surface-2); }
+  .button:disabled { border-color: var(--rule); background: var(--surface-2); color: var(--ink-2); }
+  .button svg { flex: none; }
+
+  .link-row { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+  html:not(.js) .js-only { display: none !important; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    html { font-size: 11pt; }
+    pre { white-space: pre-wrap; }
+    .no-print { display: none !important; }
+  }
+}

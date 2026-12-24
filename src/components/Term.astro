@@ -1,0 +1,59 @@
+---
+/** A glossary term: the word opens its definition, which links to the full glossary. */
+import { getCollection } from 'astro:content';
+import { lessonIdOf, uniqueId } from '../layouts/page-context';
+import { url } from '../lib/url';
+
+interface Props { id: string; lesson?: string }
+const { id, lesson } = Astro.props;
+const here = lessonIdOf(Astro, lesson, 'Term');
+const glossary = await getCollection('glossary');
+const find = (terms: (typeof glossary)[number]['data']['terms'] | undefined) => terms?.find((term) => term.id === id);
+// This lesson's own definition first; otherwise the lesson that introduced the term.
+const entry = find(glossary.find((g) => g.data.lesson === here)?.data.terms)
+  ?? glossary.map((g) => find(g.data.terms)).find(Boolean);
+if (!entry) throw new Error(`<Term id="${id}"> on ${Astro.url.pathname}: no glossary file defines "${id}".`);
+const note = uniqueId(Astro.request, `term-${id}`);
+---
+<button type="button" class="term" popovertarget={note} style={`anchor-name:--${note}`}><slot>{entry.term}</slot></button><span class="term-note" id={note} popover style={`position-anchor:--${note}`} data-pagefind-ignore><strong>{entry.term}</strong><span class="short">{entry.short}</span><a href={url(`/glossary/#${entry.id}`)}>See it in the glossary</a></span>
+
+<style>
+  .term {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline dotted var(--contour) 2px;
+    text-underline-offset: 0.2em;
+  }
+  .term:hover { background: var(--land); }
+  .term-note {
+    inset: auto;
+    width: max-content;
+    max-width: 23rem;
+    margin: 0.4rem 0;
+    padding: 0.875rem 1rem 0.375rem;
+    border: 1px solid var(--contour);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1rem/1.5 var(--font-body);
+    text-align: left;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+  .term-note strong, .short { display: block; }
+  .term-note strong { margin-bottom: 0.125rem; font: 700 1.125rem/1.4 var(--font-head); }
+  .term-note a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .term-note::backdrop { background: transparent; }
+  /* On a phone the note sits at the bottom of the screen, clear of the thumb and the sentence. */
+  @media (max-width: 40rem) {
+    .term-note { inset: auto 0.75rem 0.75rem; width: auto; max-width: none; margin: 0; position-area: none; }
+  }
+  @supports not (position-area: block-end) {
+    .term-note { inset: auto auto 1.5rem 50%; margin: 0; transform: translateX(-50%); width: min(23rem, 100vw - 1.5rem); }
+  }
+  @media print { .term { text-decoration: none; } }
+</style>

@@ -1,0 +1,167 @@
+{
+  "id": "00-cheatsheet",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/00-cheatsheet.py",
+  "source_sha256": "bedbd8e7f299ad1d0b02f1b47714221e5e5faa4d2f042f3bb47438bd1b442edd",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "numpy": "2.4.6"
+  },
+  "seconds": 6.1,
+  "regions": {
+    "imports": {
+      "stdout": "2.22.1 3.16.0\n",
+      "figures": [],
+      "seconds": 4.37
+    },
+    "seed": {
+      "stdout": "tf.Tensor([0.29197514 0.20656645], shape=(2,), dtype=float32)\n",
+      "figures": [],
+      "seconds": 0.04
+    },
+    "device": {
+      "stdout": "0 GPUs\n(2, 1)\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "create": {
+      "stdout": "(2, 3) <dtype: 'float32'>\ntf.Tensor([0 2 4 6 8], shape=(5,), dtype=int32)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "reshape": {
+      "stdout": "(6,)\n(1, 2, 3)\n(3, 2)\n(4, 3)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "reduce": {
+      "stdout": "tf.Tensor([5. 7. 9.], shape=(3,), dtype=float32)\n(2, 1)\ntf.Tensor([1 2], shape=(2,), dtype=int64)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "convert": {
+      "stdout": "<dtype: 'float32'>\n[1. 2. 3.]\n6.0\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "gradient": {
+      "stdout": "tf.Tensor(4.0, shape=(), dtype=float32)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "sequential": {
+      "stdout": "(2, 3)\n131\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "model-class": {
+      "stdout": "(2, 3)\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "batches": {
+      "stdout": "(32, 4) <dtype: 'int64'> 19\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "loss-classes": {
+      "stdout": "0.1698\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "loss-yes-no": {
+      "stdout": "0.3377\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "loss-number": {
+      "stdout": "tf.Tensor(2.5, shape=(), dtype=float32)\ntf.Tensor(1.5, shape=(), dtype=float32)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "train": {
+      "stdout": "1 0.698\n2 0.289\n3 0.161\n4 0.12\n5 0.101\n",
+      "figures": [],
+      "seconds": 0.39
+    },
+    "evaluate": {
+      "stdout": "0.98\n",
+      "figures": [],
+      "seconds": 0.09
+    },
+    "predict": {
+      "stdout": "True\n(1,)\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "dropout": {
+      "stdout": "[[2. 0. 2. 0. 0. 0.]]\n[[1. 1. 1. 1. 1. 1.]]\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "weight-decay": {
+      "stdout": "0.01\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "schedule": {
+      "stdout": "0.05\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "clip": {
+      "stdout": "[-0.6] [-0.8]\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "early-stopping": {
+      "stdout": "True\n",
+      "figures": [],
+      "seconds": 0.89
+    },
+    "convolution": {
+      "stdout": "(2, 16, 16, 8)\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "embedding": {
+      "stdout": "(2, 3, 8)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "lstm": {
+      "stdout": "(2, 5, 16) (2, 16)\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "attention": {
+      "stdout": "(1, 4, 8) 0.0\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "save": {
+      "stdout": "True\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "freeze": {
+      "stdout": "99\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "defaults": {
+      "stdout": "Whole numbers: int32\nImage layout: channels last\nStarting bias: zeros\nBatch size: 32\nShuffling: on\nBatch norm momentum: 0.99\nLayer norm epsilon: 0.001\nSGD learning rate: 0.01\nAdam epsilon: 1e-07\nAdamW weight decay: 0.004\nLeakyReLU slope: 0.3\nLSTM returns: the last step\nStandard deviation of 1, 2, 3, 4: 1.118\n",
+      "figures": [],
+      "seconds": 0.15
+    },
+    "checks": {
+      "stdout": "",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "09cd80ceb624ad0eb15ef4561adc99978c9ef6b790f9af2a3a7aa4c8884abf1a"
+}

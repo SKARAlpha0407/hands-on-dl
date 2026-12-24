@@ -1,0 +1,33 @@
+---
+/** The list inside "On this page". Rendered once for wide screens and once for the phone disclosure. */
+export interface TocItem { slug: string; text: string; children: { slug: string; text: string }[] }
+interface Props { items: TocItem[] }
+const { items } = Astro.props;
+---
+<ul role="list" class="toc-list">
+  {items.map((item) => (
+    <li>
+      <a href={`#${item.slug}`}>{item.text}</a>
+      {item.children.length > 0 && (
+        <ul role="list">{item.children.map((child) => <li><a href={`#${child.slug}`}>{child.text}</a></li>)}</ul>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { padding: 0; list-style: none; }
+  ul ul a { padding-left: 1.75rem; font-size: 0.9375rem; }
+  a {
+    display: block;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius);
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  a:hover { background: var(--surface-2); color: var(--ink); }
+  a[aria-current] { background: var(--land); color: var(--ink); font-weight: 600; }
+  @media (pointer: coarse) { a { display: flex; align-items: center; min-height: 2.75rem; } }
+</style>

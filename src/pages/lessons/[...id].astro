@@ -1,0 +1,23 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { components } from '../../components/mdx';
+import Quiz from '../../components/quiz/Quiz.astro';
+import Lesson from '../../layouts/Lesson.astro';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  return lessons.map((lesson) => ({ params: { id: lesson.id }, props: { lesson } }));
+}
+
+interface Props { lesson: CollectionEntry<'lessons'> }
+const { lesson } = Astro.props;
+if (lesson.data.id !== lesson.id) {
+  throw new Error(`src/content/lessons/${lesson.id}.mdx says id: ${lesson.data.id}. The id must match the file name.`);
+}
+const { Content, headings } = await render(lesson);
+const quiz = (await getCollection('quizzes')).find((entry) => entry.data.lesson === lesson.id);
+---
+<Lesson lesson={lesson} headings={headings}>
+  <Content components={components} />
+  {quiz && <Quiz slot="quiz" id={lesson.id} />}
+</Lesson>

@@ -1,0 +1,30 @@
+---
+/** One fun fact, always with the source it came from. */
+import { getCollection } from 'astro:content';
+import { lessonIdOf, uniqueId } from '../layouts/page-context';
+import Icon from './Icon.astro';
+
+interface Props { id: string; lesson?: string }
+const { id, lesson } = Astro.props;
+const here = lessonIdOf(Astro, lesson, 'Fact');
+const facts = (await getCollection('facts')).find((entry) => entry.data.lesson === here)?.data.facts ?? [];
+const fact = facts.find((entry) => entry.id === id);
+if (!fact) {
+  throw new Error(`<Fact id="${id}"> on ${Astro.url.pathname}: src/content/facts/${here}.json has ${facts.length ? `only ${facts.map((f) => f.id).join(', ')}` : 'no facts, or does not exist'}.`);
+}
+const title = uniqueId(Astro.request, `fact-${id}`);
+---
+<div class="fact" role="note" aria-labelledby={title}>
+  <p class="kind">Fun fact</p>
+  <p class="title" id={title}>{fact.title}</p>
+  <p>{fact.body}</p>
+  <p class="source">Source: <a href={fact.source.url}>{fact.source.title}<Icon name="external" size={16} /></a></p>
+</div>
+
+<style>
+  .fact { max-width: calc(var(--measure) + 5rem); padding: 1.25rem 1.5rem; border: 1px solid var(--contour); border-radius: var(--radius); }
+  .kind { color: var(--contour); font-weight: 600; }
+  .title { margin-bottom: 0.375rem; font: 700 1.25rem/1.35 var(--font-head); }
+  .source { margin-top: 0.75rem; color: var(--ink-2); font-size: 0.9375rem; }
+  .source :global(svg) { margin-left: 0.25rem; vertical-align: -0.15em; }
+</style>

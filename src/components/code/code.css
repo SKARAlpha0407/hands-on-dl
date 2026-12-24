@@ -1,0 +1,40 @@
+/* Shared by LabCode, LabOutput, PyRunner and the CodeMirror editor. */
+
+:root {
+  --code-keyword: var(--blaze);
+  --code-string: var(--good);
+  --code-constant: var(--contour);
+  --code-function: var(--water);
+  --code-comment: var(--ink-2);
+
+  /* The names Astro gives to the colours of Shiki's "css-variables" theme. */
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: var(--code-bg);
+  --astro-code-token-keyword: var(--code-keyword);
+  --astro-code-token-string: var(--code-string);
+  --astro-code-token-string-expression: var(--code-string);
+  --astro-code-token-constant: var(--code-constant);
+  --astro-code-token-function: var(--code-function);
+  --astro-code-token-comment: var(--code-comment);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-punctuation: var(--ink);
+  --astro-code-token-link: var(--water);
+}
+
+/* Panels that follow the framework chosen for the whole site; see framework.ts. */
+html[data-framework="pytorch"] [data-framework-panel="tensorflow"],
+html[data-framework="tensorflow"] [data-framework-panel="pytorch"] { display: none; }
+
+.code-card {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
+.code-card pre.astro-code { border: 0; border-radius: 0; }
+/* The card clips its corners, so rings of the things inside it are drawn inwards. */
+.code-card pre:focus-visible { outline-offset: -3px; }
+
+/* Output belongs to the code above it. Astro puts the script of a component behind its first use on a page. */
+.prose > :is(lab-code, lab-code + script) + .lab-output { margin-top: 0.625rem; }

@@ -1,0 +1,117 @@
+---
+/** One region of this lesson's labs, in PyTorch and TensorFlow tabs. The code is the code that ran. */
+import { lessonIdOf, uniqueId } from '../../layouts/page-context';
+import { FRAMEWORKS, FRAMEWORK_NAMES, getRegion, type Framework } from '../../lib/labs';
+import Icon from '../Icon.astro';
+import CodeBlock from './CodeBlock.astro';
+import FrameworkInit from './FrameworkInit.astro';
+
+interface Props {
+  region: string;
+  id?: string;
+  only?: Framework;
+}
+const { region, id, only } = Astro.props;
+if (only && !FRAMEWORKS.includes(only)) {
+  throw new Error(`<LabCode only="${only}"> on ${Astro.url.pathname}: use ${FRAMEWORKS.join(' or ')}.`);
+}
+const lesson = lessonIdOf(Astro, id, 'LabCode');
+const files = import.meta.glob<string>('/labs/{pytorch,tensorflow}/*.py', { query: '?url&no-inline', import: 'default' });
+const base = uniqueId(Astro.request, `lab-${lesson}-${region}`);
+
+const labs = await Promise.all(
+  (only ? [only] : FRAMEWORKS).map(async (framework) => ({
+    framework,
+    name: FRAMEWORK_NAMES[framework],
+    code: getRegion(framework, lesson, region),
+    href: await files[`/labs/${framework}/${lesson}.py`]!(),
+    file: `${lesson}-${framework}.py`,
+    tab: `${base}-${framework}-tab`,
+    panel: `${base}-${framework}`,
+  })),
+);
+const tabbed = labs.length > 1;
+---
+<lab-code class:list={['code-card', { tabbed }]}>
+  {tabbed && <FrameworkInit />}
+  <div class="bar" data-pagefind-ignore>
+    {tabbed ? (
+      <div class="tabs" role="tablist" aria-label="Framework">
+        {labs.map(({ framework, name, tab, panel }, index) => (
+          <button
+            type="button" role="tab" id={tab} class={framework} data-framework={framework}
+            aria-controls={panel} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}
+          >{name}</button>
+        ))}
+      </div>
+    ) : <p class:list={['name', labs[0]!.framework]}>{labs[0]!.name}</p>}
+    <button type="button" class="copy js-only" data-copy>Copy</button>
+    <span class="visually-hidden" role="status" data-copied></span>
+  </div>
+  {labs.map(({ framework, name, code, href, file, tab, panel }) => (
+    <div
+      class="panel" id={panel}
+      {...(tabbed ? { role: 'tabpanel', 'aria-labelledby': tab, 'data-framework-panel': framework } : {})}
+    >
+      {tabbed && <p class:list={['name', 'no-script', framework]}>{name}</p>}
+      <CodeBlock code={code} label={`${name} code`} />
+      <p class="full" data-pagefind-ignore>
+        One part of the {name} lab.
+        <a href={href} download={file}><Icon name="download" size={18} />Download the full file</a>
+      </p>
+    </div>
+  ))}
+</lab-code>
+
+<script>
+  import './lab-code';
+</script>
+
+<style>
+  .bar { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.375rem 0.375rem 0; border-bottom: 1px solid var(--rule); background: var(--surface-2); }
+  .tabs { display: flex; gap: 0.25rem; }
+  [role="tab"] {
+    position: relative;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: none;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  [role="tab"]:hover { color: var(--ink); background: var(--surface); }
+  /* The page-wide choice picks the tab, so the right one is drawn before any script has run. */
+  :global(html[data-framework="pytorch"]) [role="tab"].pytorch,
+  :global(html[data-framework="tensorflow"]) [role="tab"].tensorflow {
+    margin-bottom: -1px;
+    padding-bottom: calc(0.5rem + 1px);
+    border-color: var(--rule);
+    background: var(--code-bg);
+  }
+  :global(html[data-framework="pytorch"]) [role="tab"].pytorch, .name.pytorch { color: var(--pytorch); }
+  :global(html[data-framework="tensorflow"]) [role="tab"].tensorflow, .name.tensorflow { color: var(--tensorflow); }
+  .name { padding: 0.625rem 0.75rem; font-weight: 600; line-height: 1.5; }
+
+  .copy {
+    min-width: 5.25rem;
+    min-height: 2.75rem;
+    margin: 0 0 0.25rem auto;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+  }
+  .copy:hover { border-color: var(--rule); background: var(--bg); }
+
+  .full { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; padding: 0.375rem 1.125rem 0.125rem; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
+  .full a { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; }
+
+  /* Without scripts there is no choice to follow: both versions are shown, each under its name. */
+  .no-script { padding-inline: 1.125rem; }
+  :global(html[data-framework]) .no-script, :global(html:not([data-framework])) .tabs { display: none; }
+  @media print { .bar, .full { display: none; } }
+</style>

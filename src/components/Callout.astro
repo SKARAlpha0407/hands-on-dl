@@ -1,0 +1,51 @@
+---
+/** A short aside: a tip, a common mistake, the maths, some history, or a debugging habit. */
+import { uniqueId } from '../layouts/page-context';
+import Icon from './Icon.astro';
+
+const kinds = {
+  tip: 'Tip',
+  pitfall: 'Watch out',
+  math: 'The maths',
+  history: 'Where it came from',
+  debug: 'When it goes wrong',
+} as const;
+
+interface Props { type?: keyof typeof kinds; title?: string }
+const { type = 'tip', title } = Astro.props;
+if (!(type in kinds)) {
+  throw new Error(`<Callout type="${type}"> on ${Astro.url.pathname}: use one of ${Object.keys(kinds).join(', ')}.`);
+}
+const id = uniqueId(Astro.request, 'callout');
+---
+<div class:list={['callout', type]} role="note" aria-labelledby={id}>
+  <Icon name={type} size={26} class="icon" />
+  <div class="flow">
+    <p class="title" id={id}>{title ?? kinds[type]}</p>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .callout {
+    --tone: var(--water);
+    --tint: var(--water-soft);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    max-width: calc(var(--measure) + 5rem);
+    padding: 1.125rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--tint);
+  }
+  .tip { --tone: var(--good); --tint: var(--good-soft); }
+  .pitfall { --tone: var(--warn); --tint: var(--warn-soft); }
+  .history { --tone: var(--contour); --tint: var(--surface-2); }
+  .debug { --tone: var(--bad); --tint: var(--bad-soft); }
+  .icon { margin-top: 0.05rem; color: var(--tone); }
+  .title { color: var(--ink); font: 700 1.125rem/1.4 var(--font-head); }
+  .flow > :global(.title + *) { margin-top: 0.25rem; }
+  @media (max-width: 30rem) {
+    .callout { grid-template-columns: minmax(0, 1fr); gap: 0.375rem; padding: 1rem; }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+/** One question in the middle of a lesson, from the `checks` of the lesson's quiz file. */
+import { getCollection } from 'astro:content';
+import { lessonIdOf } from '../../layouts/page-context';
+import { url } from '../../lib/url';
+import Question from './Question.astro';
+
+interface Props { id: string; lesson?: string }
+const { id, lesson } = Astro.props;
+const here = lessonIdOf(Astro, lesson, 'QuickCheck');
+const checks = (await getCollection('quizzes')).find((entry) => entry.data.lesson === here)?.data.checks ?? [];
+const question = checks.find((entry) => entry.id === id);
+if (!question) {
+  throw new Error(`<QuickCheck id="${id}"> on ${Astro.url.pathname}: src/content/quizzes/${here}.json has ${checks.length ? `only the checks ${checks.map((entry) => entry.id).join(', ')}` : 'no checks, or does not exist'}.`);
+}
+---
+<div class="quiz-panel quick-check" role="group" aria-label="Quick check" data-quick-check data-review-url={url('/review/')}>
+  <p class="panel-title">Quick check</p>
+  <Question question={question} lesson={here} />
+</div>
+
+<script>
+  import { initQuickChecks } from './quick-check';
+  initQuickChecks();
+</script>

@@ -1,0 +1,95 @@
+---
+/** Search over the finished site, with the index that Pagefind writes after a build. */
+import { getCollection } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import type { Term } from '../components/site/search';
+import { getStops } from '../components/site/syllabus';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const glossary = await getCollection('glossary');
+const terms: Term[] = glossary.flatMap((entry) => entry.data.terms.map(({ id, term, also }) => ({ term, also, href: url(`/glossary/#${id}`) })));
+const ready = (await getStops()).filter((stop) => stop.href);
+/** Something to begin with: the first term of a few lessons that are written. */
+const ideas = [...new Set(ready.map((stop) => glossary.find((entry) => entry.data.lesson === stop.id)?.data.terms[0]?.term).filter((term) => term !== undefined))].slice(0, 8);
+const places = [['/lessons/', 'All lessons'], ['/roadmap/', 'Roadmap'], ['/glossary/', 'Glossary from A to Z'], ['/cheatsheet/', 'Cheatsheet'], ['/setup/', 'Set up your computer']] as const;
+---
+<Base title="Search" description="Search every lesson, assignment and term of the course." hidden>
+  <div class="wrap page" data-search-page data-index={url('/pagefind/pagefind.js')}>
+    <h1>Search</h1>
+    <form role="search" class="js-only" action={url('/search/')}>
+      <label for="search-words">What are you looking for?</label>
+      <div class="box"><Icon name="search" size={24} /><input id="search-words" name="q" type="search" autocomplete="off" spellcheck="false" /></div>
+      <fieldset>
+        <legend class="visually-hidden">Search in</legend>
+        {([['', 'Everything'], ['lessons', 'Lessons'], ['assignments', 'Assignments'], ['games', 'Games'], ['reference', 'Reference']] as const).map(([value, label]) => (
+          <label><input class="visually-hidden" type="radio" name="in" value={value} checked={value === ''} />{label}</label>
+        ))}
+      </fieldset>
+    </form>
+    <noscript><p>Searching happens in your browser and needs JavaScript. The <a href={url('/lessons/')}>list of lessons</a> and the <a href={url('/glossary/')}>glossary</a> work without it.</p></noscript>
+
+    <div class="start js-only" data-start>
+      {ideas.length > 0 && (
+        <div>
+          <h2>Try one of these</h2>
+          <p class="ideas">{ideas.map((idea) => <button type="button" class="button quiet">{idea}</button>)}</p>
+        </div>
+      )}
+      <div>
+        <h2>Or look around</h2>
+        <ul role="list">{places.map(([href, name]) => <li><a href={url(href)}>{name}</a></li>)}</ul>
+      </div>
+    </div>
+
+    <p class="count" role="status" data-count></p>
+    <div class="terms" data-terms hidden>
+      <p id="terms-title">In the glossary</p>
+      <ul role="list" aria-labelledby="terms-title"></ul>
+    </div>
+    <ol role="list" data-results></ol>
+    <button type="button" class="button quiet more" data-more hidden>Show more</button>
+    <script type="application/json" id="search-terms" is:inline set:html={JSON.stringify(terms).replaceAll('<', '\\u003c')} />
+  </div>
+</Base>
+
+<script>
+  import { initSearch } from '../components/site/search';
+  initSearch();
+</script>
+
+<style>
+  .page { display: grid; gap: 1.5rem; justify-items: start; padding-top: 2.5rem; }
+  .page > :global(*) { min-width: 0; }
+  form { display: grid; gap: 0.75rem; width: 100%; max-width: 44rem; }
+  form > label { font-size: 1.1875rem; }
+  .box { position: relative; }
+  .box :global(svg) { position: absolute; left: 1rem; top: 1rem; color: var(--contour); pointer-events: none; }
+  .box input { width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem 0.5rem 3.25rem; border: 2px solid var(--contour); border-radius: var(--radius); background: var(--bg); font-size: 1.25rem; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.375rem; min-width: 0; padding: 0; border: 0; }
+  fieldset label { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.25rem 0.875rem; border: 1px solid var(--rule); border-radius: var(--radius); }
+  fieldset label:hover { background: var(--surface-2); }
+  fieldset label:has(:checked) { border-color: var(--land-deep); background: var(--land-deep); font-weight: 600; }
+  fieldset label:has(:focus-visible) { outline: 3px solid var(--water); outline-offset: 2px; }
+
+  .start { display: grid; gap: 1.75rem; padding-top: 0.5rem; }
+  .start h2 { font-size: 1.1875rem; }
+  .ideas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+  .ideas .button { border-color: var(--rule); font-weight: 400; }
+  .start ul, .terms ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0; list-style: none; }
+  .start a, .terms :global(a) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+  .count { color: var(--ink-2); }
+  .count:empty { position: absolute; }
+  .terms { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; width: 100%; max-width: 44rem; padding: 0.375rem 1rem; border-radius: var(--radius); background: var(--land); }
+  .terms p { font-weight: 600; }
+  ol { display: grid; gap: 1.75rem; max-width: var(--measure); padding: 0; list-style: none; }
+  ol:empty { display: none; }
+  /* Written by search.ts. */
+  ol :global(.kind) { color: var(--contour); font-weight: 600; line-height: 1.3; }
+  ol :global(h2) { font-size: 1.3125rem; }
+  ol :global(h2 a) { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0.25rem; }
+  ol :global(ul) { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0; list-style: none; }
+  ol :global(ul a) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  ol :global(mark) { border-radius: 2px; background: var(--warn-soft); color: inherit; font-weight: 600; }
+</style>

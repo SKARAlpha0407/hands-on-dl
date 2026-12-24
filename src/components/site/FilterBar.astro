@@ -1,0 +1,73 @@
+---
+/** The filters above a list. The behaviour, and what the list has to provide, is in filter.ts. */
+import { PARTS } from '../../lib/curriculum';
+import Icon from '../Icon.astro';
+
+interface Props {
+  /** What is listed, in the plural: "lessons". */
+  what: string;
+  /** Label of the text field. */
+  find?: string;
+  /** Values of "show" and their names. "Everything" is always there. */
+  show?: readonly (readonly ['ready' | 'todo' | 'done', string])[];
+  parts?: boolean;
+}
+const { what, find = 'Find', show = [], parts = true } = Astro.props;
+---
+<form class="filters js-only no-print" data-filter aria-label={`Filter the ${what}`} data-pagefind-ignore>
+  <div class="field words">
+    <label for="filter-words">{find}</label>
+    <div class="box"><Icon name="search" /><input id="filter-words" name="q" type="search" autocomplete="off" spellcheck="false" /></div>
+  </div>
+  {parts && (
+    <div class="field">
+      <label for="filter-part">Part</label>
+      <select id="filter-part" name="part">
+        <option value="">All parts</option>
+        {PARTS.map((part) => <option value={part.id}>{part.title}</option>)}
+      </select>
+    </div>
+  )}
+  {show.length > 0 && (
+    <fieldset>
+      <legend>Show</legend>
+      <div class="choices">
+        {[['', 'Everything'] as const, ...show].map(([value, label]) => (
+          <label><input type="radio" name="show" value={value} checked={value === ''} class="visually-hidden" />{label}</label>
+        ))}
+      </div>
+    </fieldset>
+  )}
+  <p role="status" data-count></p>
+</form>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; padding-block: 1.25rem; border-bottom: 1px solid var(--contour); }
+  .field { display: grid; gap: 0.25rem; min-width: 0; }
+  .words { flex: 0 1 20rem; }
+  label, legend { font-weight: 600; line-height: 1.4; }
+  fieldset { min-width: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 0.25rem; }
+  .box { position: relative; }
+  .box :global(svg) { position: absolute; left: 0.75rem; top: 0.75rem; color: var(--ink-2); pointer-events: none; }
+  input[type="search"], select { width: 100%; min-height: 2.75rem; border: 1px solid var(--ink-2); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
+  input[type="search"] { padding: 0.375rem 0.5rem 0.375rem 2.5rem; }
+  select { padding: 0.375rem 0.75rem; }
+  .choices { display: flex; flex-wrap: wrap; border: 1px solid var(--ink-2); border-radius: var(--radius); }
+  .choices label { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; min-height: calc(2.75rem - 2px); min-width: 2.75rem; padding: 0.25rem 0.875rem; font-weight: 400; border-radius: calc(var(--radius) - 1px); }
+  .choices label:hover { background: var(--surface-2); }
+  .choices label:has(:checked) { background: var(--land-deep); font-weight: 600; }
+  .choices label:has(:focus-visible) { outline: 3px solid var(--water); outline-offset: 2px; }
+  [data-count] { display: flex; align-items: center; min-height: 2.75rem; margin-left: auto; color: var(--ink-2); }
+  @media (max-width: 40rem) {
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 0.875rem; padding-block: 1rem; }
+    fieldset, .words:has(+ fieldset), .words:has(+ [data-count]) { grid-column: 1 / -1; }
+    .choices label { min-width: 0; padding-inline: 0.5rem; }
+    [data-count] { grid-column: 1 / -1; min-height: 0; margin-left: 0; }
+  }
+</style>
+
+<script>
+  import { initFilter } from './filter';
+  initFilter();
+</script>

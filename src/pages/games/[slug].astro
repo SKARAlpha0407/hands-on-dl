@@ -1,0 +1,32 @@
+---
+/** One mini game on a page of its own. */
+import { getCollection } from 'astro:content';
+import Game from '../../components/game/Game.astro';
+import { games } from '../../components/game/meta';
+import Base from '../../layouts/Base.astro';
+import type { GameMeta } from '../../lib/schemas';
+import { url } from '../../lib/url';
+
+export const getStaticPaths = () => games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+
+interface Props { game: GameMeta }
+const { game } = Astro.props;
+const lesson = (await getCollection('lessons')).find((entry) => entry.id === game.lesson);
+---
+<Base title={`${game.title}, a mini game`} description={game.blurb}>
+  <div class="wrap page">
+    <header>
+      <nav aria-label="Breadcrumb"><a href={url('/games/')}>All games</a></nav>
+      <h1>{game.title}</h1>
+      {lesson && <p>This game belongs to the lesson <a href={url(`/lessons/${lesson.id}/`)}>{lesson.data.title}</a>, which explains the idea behind it.</p>}
+    </header>
+    <Game slug={game.slug} level={2} />
+  </div>
+</Base>
+
+<style>
+  .page { display: grid; gap: 1.75rem; max-width: calc(60rem + 2 * var(--gutter)); padding-top: 1.75rem; }
+  .page > :global(*) { min-width: 0; }
+  nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  h1 + p { margin-top: 0.75rem; }
+</style>

@@ -1,0 +1,49 @@
+---
+/** The larger projects at the end of the course. Briefs and milestones come from the syllabus. */
+import Elsewhere from '../components/site/Elsewhere.astro';
+import HubHeader from '../components/site/HubHeader.astro';
+import { capstones, getStops, inWords } from '../components/site/syllabus';
+import Base from '../layouts/Base.astro';
+
+const stops = await getStops();
+const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base title="Capstones" description="Five larger projects that use several lessons at once: repair a broken project, port a model, classify photos, warn about failing pumps, and release a small GPT.">
+  <HubHeader title="Capstones" lead={`${inWords(capstones.length)} larger projects, each using several lessons at once. There is no single right answer: the milestones say what to show, and you decide how.`} seed={29}>
+    <p>The briefs below are complete. The data and tests that come with some of them are still in progress.</p>
+  </HubHeader>
+  <div class="wrap page">
+    <ol role="list" data-capstones>
+      {capstones.map((project, i) => {
+        const after = stops[project.after]!;
+        return (
+          <li>
+            <header>
+              <h2 id={slug(project.title)}>{project.title}</h2>
+              <p class="after">After lesson {project.after}: {after.href ? <a href={after.href}>{after.title}</a> : after.title}</p>
+            </header>
+            <div class="brief">
+              <p>{project.brief}</p>
+              <h3 id={`milestones-${i}`}>Milestones</h3>
+              <ol aria-labelledby={`milestones-${i}`}>{project.milestones.map((step) => <li>{step}</li>)}</ol>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+  <Elsewhere />
+</Base>
+
+<style>
+  .page > ol { padding: 0; list-style: none; }
+  .page > ol > li { display: grid; gap: 1rem 3.5rem; padding-block: 2.5rem; border-bottom: 1px solid var(--rule); }
+  .after { margin-top: 0.625rem; color: var(--ink-2); line-height: 1.5; }
+  .brief { max-width: var(--measure); }
+  h3 { margin-top: 1.5rem; font-size: 1.125rem; }
+  .brief ol { position: relative; display: grid; gap: 0.75rem; margin-top: 0.75rem; padding: 0; list-style: none; counter-reset: milestone; }
+  .brief ol li { position: relative; padding-left: 2.75rem; counter-increment: milestone; }
+  .brief ol li::before { content: counter(milestone); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--bg); color: var(--contour); font: 700 0.9375rem/1 var(--font-head); }
+  .brief ol li:not(:last-child)::after { content: ""; position: absolute; left: calc(0.875rem - 1px); top: 1.75rem; bottom: -0.75rem; border-left: 2px solid var(--contour); }
+  @media (min-width: 60rem) { .page > ol > li { grid-template-columns: 21rem minmax(0, 1fr); } .page header { position: sticky; top: 1.25rem; align-self: start; } }
+</style>

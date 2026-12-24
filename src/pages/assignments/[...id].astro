@@ -1,0 +1,103 @@
+---
+/** One assignment: the brief, the starter files, the command that runs the tests, and "mark as done". */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { components } from '../../components/mdx';
+import CodeBlock from '../../components/code/CodeBlock.astro';
+import Finish from '../../components/Finish.astro';
+import Icon from '../../components/Icon.astro';
+import Base from '../../layouts/Base.astro';
+import { FRAMEWORKS, FRAMEWORK_NAMES } from '../../lib/labs';
+import { url } from '../../lib/url';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  return (await getCollection('assignments')).map((assignment) => ({ params: { id: assignment.id }, props: { assignment } }));
+}
+
+interface Props { assignment: CollectionEntry<'assignments'> }
+const { id, data } = Astro.props.assignment;
+if (data.id !== id) throw new Error(`src/content/assignments/${id}.mdx says id: ${data.id}. The id must match the file name.`);
+const { Content } = await render(Astro.props.assignment);
+const lesson = (await getCollection('lessons')).find((entry) => entry.id === id);
+
+const files = import.meta.glob<string>('/assignments/*/starter_*.py', { query: '?url&no-inline', import: 'default' });
+const starters = !data.hasCode ? [] : await Promise.all(FRAMEWORKS.map(async (framework) => {
+  const path = `assignments/${id}/starter_${framework}.py`;
+  if (!existsSync(join(process.cwd(), path))) throw new Error(`src/content/assignments/${id}.mdx says hasCode, but ${path} does not exist.`);
+  return { framework, name: FRAMEWORK_NAMES[framework], path, href: await files[`/${path}`]!() };
+}));
+const repo = import.meta.env.PUBLIC_GITHUB_REPO;
+---
+<Base title={data.title} description={data.summary}>
+  <article class="wrap page" data-assignment={id}>
+    <header>
+      <nav aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href={url('/assignments/')}>Assignments</a></li>
+          {lesson && <li><a href={url(`/lessons/${id}/`)}>{lesson.data.title}</a></li>}
+        </ol>
+      </nav>
+      <h1>{data.title}</h1>
+      <p class="lead">{data.summary}</p>
+      <p class="facts">
+        <span><Icon name="clock" />About {data.minutes} minutes</span>
+        <span class="done" data-done-badge hidden><Icon name="check" />Done</span>
+      </p>
+    </header>
+
+    <div class="prose" data-prose><Content components={components} /></div>
+
+    {starters.length > 0 && (
+      <section aria-labelledby="run-title" data-pagefind-ignore>
+        <h2 id="run-title">Write it and test it</h2>
+        <p class="text">
+          The code runs on your own computer, because PyTorch and TensorFlow do not run in a browser. You need{' '}
+          {repo ? <a href={`https://github.com/${repo}`}>the course files</a> : 'the course files'}, which hold the tests, and Python 3.11. <a href={url('/setup/')}>Set up your computer</a> first, if you have not yet.
+          Pick one framework, fill in its starter file, then run its command in the folder of the course. On Windows, write <code>.venv\Scripts\pytest</code> in place of <code>.venv/bin/pytest</code>.
+        </p>
+        <ul role="list" class="starters">
+          {starters.map(({ framework, name, path, href }) => (
+            <li>
+              <h3 class={framework}>{name}</h3>
+              <p class="file"><code>{path}</code> <a href={href} download={path.split('/').at(-1)}><Icon name="download" size={18} />Download<span class="visually-hidden"> the {name} starter</span></a></p>
+              <CodeBlock code={`.venv/bin/pytest assignments/${id} --framework ${framework}`} lang="bash" label={`Command that tests the ${name} version`} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <Finish kind="assignment" title="Finished this assignment?" />
+  </article>
+</Base>
+
+<script>
+  import { initFinish } from '../../layouts/finish';
+  const id = document.querySelector<HTMLElement>('[data-assignment]')?.dataset.assignment;
+  if (id) initFinish('assignment', id);
+</script>
+
+<style>
+  .page { padding-top: 1.75rem; }
+  .page > :global(*) { max-width: 54rem; }
+  .page > header { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--rule); }
+  ol { display: flex; flex-wrap: wrap; align-items: center; padding: 0; list-style: none; }
+  ol a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  ol li + li::before { content: "/"; margin-inline: 0.6rem; color: var(--contour); }
+  h1 { margin-top: 0.25rem; }
+  .lead { max-width: 40rem; margin-top: 1rem; font-size: 1.1875rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1rem; font-weight: 600; }
+  .facts span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .done { color: var(--good); }
+  section { margin-top: 3.25rem; }
+  .text { max-width: var(--measure); margin-top: 0.75rem; }
+  .starters { display: grid; gap: 1.75rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+  .starters li { min-width: 0; }
+  .starters h3 { font-size: 1.125rem; }
+  .pytorch { color: var(--pytorch); }
+  .tensorflow { color: var(--tensorflow); }
+  .file { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; overflow-wrap: anywhere; }
+  .file a { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; }
+</style>

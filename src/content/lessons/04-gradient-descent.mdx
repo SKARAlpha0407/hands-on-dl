@@ -1,0 +1,289 @@
+---
+id: 04-gradient-descent
+order: 4
+part: first-descent
+title: "Gradient descent: walk downhill"
+summary: "Let the model improve itself: measure the slope of the loss, take a small step the other way, and repeat until it settles."
+minutes: 80
+objectives:
+  - Write the update rule and apply it by hand for two steps
+  - Recognise a learning rate that is too small, workable or too large from the loss curve
+  - Work out the largest stable learning rate for a one-weight bowl
+  - Explain why training uses small random batches
+  - Explain why features on different scales slow training, and fix it
+# The syllabus lists 02-maths-you-need and 03-linear-regression. Put them back when both exist:
+# until then src/layouts/Lesson.astro refuses to show a page whose prerequisite is not written.
+prerequisites: []
+game: downhill
+hasLab: true
+sources:
+  - title: "Claude Lemaréchal: Cauchy and the Gradient Method (2012)"
+    url: https://ems.press/content/book-chapter-files/27368?nt=1
+  - title: "Robbins and Monro: A Stochastic Approximation Method (1951)"
+    url: https://www.columbia.edu/~ww2040/8100F16/RM51.pdf
+  - title: "Dauphin and others: Identifying and attacking the saddle point problem (2014)"
+    url: https://arxiv.org/abs/1406.2572
+  - title: "PyTorch documentation: torch.optim.SGD"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.optim.SGD.html
+  - title: "Keras documentation: SGD"
+    url: https://keras.io/api/optimizers/sgd/
+  - title: "scikit-learn user guide: the diabetes data set"
+    url: https://scikit-learn.org/stable/datasets/toy_dataset.html
+---
+
+## A first try that blows up
+
+A clinic gives you the records of 442 people with diabetes. Each record holds ten measurements, such as age, blood pressure and cholesterol. It also holds one target: how far the disease had moved on a year later. You want a line that predicts the target from the measurements.
+
+In [lesson 3](/lessons/03-linear-regression/) a formula found the best line in one go. Most models have no such formula. So you try something that works for any model: start with every weight at 0, and improve them a little at a time. You need a number that says how far to move in each step, and 0.01 sounds careful. Here is the loss at the start and after each step:
+
+```text
+start    2.9e+04
+step 1   5.1e+10
+step 2   1.1e+17
+step 3   2.4e+23
+step 4   5.2e+29
+step 5   inf
+```
+
+Python writes `5.1e+10` for 5.1 with the point moved ten places to the right: 51 billion. By step 5 the loss is larger than any number this kind of variable can hold, so it prints `inf`, for infinity. The model was meant to get better, and every step made its loss about two million times worse.
+
+The records are fine, and the method is sound. Two choices were wrong, and at the end of this lesson you will come back and fix both. The method is called <Term id="gradient-descent">gradient descent</Term> and you will use it, or something built on it, to train every network in this course.
+
+## One step downhill
+
+Imagine a hillside in thick fog. You want to reach the lowest point, but you can see only the ground at your feet. There is still something you can do: feel which way the ground slopes, take a step down, and feel again.
+
+For a model, the place where you stand is the current value of its weights, and your height is the loss. The slope tells you what happens to the loss if you raise a weight a little. A positive slope means that the loss would rise, so you lower the weight. A negative slope means that it would fall, so you raise the weight. In both cases you move against the slope:
+
+$$
+w_{\text{new}} = w - \eta \times \text{slope}
+$$
+
+The letter $\eta$ is a Greek "eta". It stands for the <Term id="learning-rate">learning rate</Term> of the run, a number which you multiply by the slope to get the length of a <Term id="step">step</Term> downhill. The model does not learn this number. You choose it before training, and a <Term id="hyperparameter">hyperparameter</Term> is the name for any setting like that. When a model has many weights, each one has its own slope, and they all move at the same time.
+
+<Figure
+  name="downhill-path"
+  alt="A map with oval contour lines. From the start, a path of straight steps crosses the contour lines towards a flag at the lowest loss. The first steps, on steep ground, are long. The last ones, on gentle ground, are short."
+  caption="Every step uses the same learning rate. The steps get shorter because the ground gets flatter."
+/>
+
+Look at the length of those steps. Nobody turned the learning rate down on the way. A step is the rate times the slope, and near the bottom the slope shrinks. So the walk slows down by itself, right where it needs to be careful.
+
+<KeyIdea>
+Move every weight a little against its slope, measure the slopes again, and repeat.
+</KeyIdea>
+
+### Two steps by hand
+
+Take two walks on a mountain path. One was 1 km long and took 12 minutes, and the other was 2 km and took 24. The model says that time is $w \times$ distance, with no bias for now. You can see that the best weight is 12 minutes per km. Let us find out whether the method sees it too.
+
+The loss is the mean squared error from lesson 3. Its slope is twice the average of miss times input, where a miss is the prediction minus the target:
+
+$$
+\frac{\partial L}{\partial w} = \frac{2}{n} \sum_{i=1}^{n} (w x_i - y_i)\, x_i
+$$
+
+Start at $w = 0$, with a learning rate of 0.1. The model predicts 0 minutes for both walks, so the misses are −12 and −24. The slope is 2 × (−12 × 1 − 24 × 2) ÷ 2 = −60. The new weight is 0 − 0.1 × (−60) = 6. Now do the same again from there:
+
+| Weight | Misses | Slope | Step | New weight |
+|---|---|---|---|---|
+| 0 | −12, −24 | −60 | +6 | 6 |
+| 6 | −6, −12 | −30 | +3 | 9 |
+
+The loss goes from 360 to 90 to 22.5. Each step halves the distance to 12. Keep that in mind, because it will tell you a lot in a moment. Here is the same sum in code:
+
+<LabCode region="update_rule" />
+
+<LabOutput region="update_rule" />
+
+The last line comes from the framework. Its optimiser is called SGD in both libraries, and it takes exactly the step that you worked out. From lesson 8 on, you will leave the step to it. For now you write the rule yourself, so that you know what it does.
+
+<QuickCheck id="q-direction" />
+
+Now it is your turn, with a bias as well. The bias has a slope of its own, which is twice the average miss.
+
+<PyRunner exercise="one-step" />
+
+<Fact id="cauchy-orbits" />
+
+## Walk until the ground is flat
+
+One step is not training. Put the step in a loop, and it is.
+
+The data for this is the log book of a mountain hut: 2,000 walks of up to 3 km each. We made it up, so we know the truth behind it. People need 12 minutes for each km, everybody stops 30 minutes for tea, and some walk a little faster or slower than others. A good model should discover a weight near 12 and a bias near 30, and nobody tells it so.
+
+<Details summary="Show how the data is made">
+<LabCode region="data" />
+</Details>
+
+<LabCode region="descend" />
+
+<LabOutput region="descend" />
+
+The map shows the loss for every pair of weight and bias, and the path reads like a story. In the first two steps the weight jumps to about 20. The model explains all the time by distance, as if everybody walked slowly. That already cuts the loss from 2,554 to 79. Then come 198 steps in which it slowly finds out about the tea. The bias climbs from 12 to almost 30, and the weight sinks back to about 12.
+
+The loss ends at 16, not at 0. The walkers in our log book differ by about 4 minutes, 4 squared is 16, and no line can predict who dawdles. More steps would hardly change anything. This is called <Term id="convergence">convergence</Term> in the books, and people say that the run has converged.
+
+<PyRunner exercise="descent-loop" />
+
+<Fact id="adaline-knobs" />
+
+## How long should a step be?
+
+Draw the loss after every step, and you have the <Term id="loss-curve">loss curve</Term> of the run. It is the first thing to look at in any training run, because its shape tells you whether the learning rate fits.
+
+<Figure
+  name="three-rates"
+  alt="Three small charts of loss against steps. Too small: the curve sinks slowly. Workable: it drops fast and levels off near zero. Too large: it climbs out of the chart after two steps."
+  caption="The three shapes to know, worked out for the two walks above."
+/>
+
+On the log book of the hut, three rates give the same three shapes:
+
+<LabCode region="learning_rates" />
+
+<LabOutput region="learning_rates" />
+
+Compare the two ways to be wrong. A rate of 0.002 is 50 times smaller than 0.1, and after 100 steps it is still far behind, but it is on its way. A rate of 0.25 is only 2.5 times larger than 0.1, and it ends with a loss above 200 million. Too small costs you time. Too large costs you everything.
+
+That gives you a way to search, which people use on real networks too:
+
+<Steps>
+1. Start with a rate that is surely too small, such as 0.0001, and take a few steps.
+2. If the loss falls smoothly, go back to the start and try a rate about three times larger.
+3. When the loss climbs or jumps about, you have gone too far. Use a rate about three times smaller than that one.
+</Steps>
+
+Try it here. The code draws the path as well as the loss, so you can see what a bad rate does.
+
+<PyRunner exercise="learning-rate-explorer" />
+
+At 0.24 the path bounces from wall to wall and still closes in. At 0.25 each bounce lands a little higher than the last. The word for this is <Term id="divergence">divergence</Term> and at a much larger rate it is what you saw in the clinic.
+
+<Callout type="debug" title="The loss prints nan">
+`nan` means "not a number". It is what is left when a computer has to subtract infinity from infinity. A weight that is `nan` stays `nan`, so more training cannot repair the run. Start again with a rate ten times smaller. If that only delays the explosion, look at the size of the numbers in your columns. The last part of this lesson shows why.
+</Callout>
+
+<QuickCheck id="q-curve" />
+
+## Where the limit comes from
+
+On the two walks, how large can the rate get before the loss climbs? You do not have to guess. For a bowl you can work it out.
+
+A bowl is curved: its slope changes as you walk. The <Term id="curvature">curvature</Term> $h$ says how much the slope changes when the weight moves by 1. In the table above, the slope went from −60 to −30 while the weight went from 0 to 6. That is a change of 30 over a distance of 6, so $h = 5$. For a model with one weight and mean squared error you can also get it from the inputs, as twice the average of $x^2$. Here that is 2 × (1 + 4) ÷ 2 = 5.
+
+Call the distance to the best weight the gap. In a bowl the slope is $h$ times the gap, and a step is the rate times that. So one step changes the gap like this:
+
+$$
+\text{new gap} = (1 - \eta h) \times \text{gap}
+$$
+
+Everything depends on the number in brackets. With a rate of 0.1 it is 1 − 0.1 × 5 = 0.5, which is why each step by hand halved the distance.
+
+<Figure
+  name="step-multiplier"
+  alt="Four number lines from the starting weight 0 to the best weight 12. At rate 0.1 the hops halve the gap each time. At rate 0.2 one hop lands on 12. At rate 0.3 the hops cross over and get closer. At rate 0.41 they cross over and end further away each time."
+  caption="Four learning rates on the same bowl, with curvature 5."
+/>
+
+Two rates stand out:
+
+- A rate of $1/h$, here 0.2, makes the number 0. One step lands on the lowest point.
+- A rate of $2/h$, here 0.4, makes it −1. You would hop between two equally high places for ever. Above that, every step ends further away than it began.
+
+The lab checks both, first for two walks and then for all 2,000:
+
+<LabCode region="divergence_limit" />
+
+<LabOutput region="divergence_limit" />
+
+With a weight and a bias, the ground curves differently in every direction, and the sharpest direction sets the limit. For the log book that is 0.243. Two percent below it, the run settles. Two percent above it, the loss ends in the trillions.
+
+The loss of a real network is not a neat bowl, so in practice people search for the limit, as you did above. But the picture of a sharp direction and a gentle one still explains much of what you will see.
+
+<KeyIdea>
+The sharpest direction decides how large the learning rate can be. The gentlest one decides how long the walk takes.
+</KeyIdea>
+
+<QuickCheck id="q-limit" />
+
+## Take the walk yourself
+
+In this game you choose the learning rate again before every step. Think about the product, rate times slope. On the third map, keep an eye on where you end up.
+
+<Game slug="downhill" />
+
+The third map has two valleys, and small steps lead into the wrong one. At its bottom the slope is 0, so the step is 0 as well, whatever the rate. The name <Term id="local-minimum">local minimum</Term> stands for such a place: lowest nearby, but not lowest overall.
+
+<Figure
+  name="two-valleys"
+  alt="A curve with a shallow valley on the left and a deeper one on the right. The walk starts on the left slope and ends at the bottom of the shallow valley, where the slope is 0. A flag marks the deeper valley, which the walk never reaches."
+  caption="The walk only knows the ground under its feet, so it cannot tell that there is a deeper valley."
+/>
+
+A line scored by squared error has only one valley, so this cannot happen there. Networks with hidden layers, which start in lesson 6, can have many. In large networks it seems to matter less than you might fear. [A study from 2014](https://arxiv.org/abs/1406.2572) argued that places which are flat, but rise in some directions and fall in others, are the greater obstacle.
+
+## Read a few rows, then step
+
+So far, every step read all 2,000 walks. Imagine 50 million rows instead: you would read them all, move the weights once, and read them all again.
+
+Do you need every row to know which way is down? The first part of this output takes random groups of walks and compares their slope with the slope from all of them. The second part trains with groups of 20.
+
+<LabCode region="mini_batches" />
+
+<LabOutput region="mini_batches" />
+
+The slope from all the walks is −176. A slope from 100 random walks is typically off by 11, and it needs a twentieth of the reading. Even 10 walks nearly always point the right way.
+
+People use the word <Term id="mini-batch">mini-batch</Term> for a small random group like this. In the chart, both runs read the whole log book three times. One took 3 exact steps and ended at a loss of 72.5. The other took 300 rough steps and ended at 16.5. Rough steps win, because there are so many more of them.
+
+Training with random groups is called <Term id="stochastic-gradient-descent">stochastic gradient descent</Term> (SGD). *Stochastic* means "involving chance". The chance matters. If the log book were sorted by distance, the first batches would hold only short walks, and they would all pull the weights the same wrong way. So shuffle the rows again before every pass.
+
+The chart also shows the price: the blue line never lies still. Near the bottom, the noise in each slope is as large as the slope itself. A steady learning rate keeps the walk wandering around the lowest point.
+
+<QuickCheck id="q-batch" />
+
+<Fact id="robbins-monro" />
+
+## Give every column the same scale
+
+Back to the clinic. You know now that 0.01 was too large. The lab works out the limit for those records, and it is 0.000014. The first attempt was about 700 times above it.
+
+Why so low? The fifth column is total cholesterol, with values up to 301. The second codes the patient's sex as 1 or 2. Curvature grows with the square of the input, so the ground is extremely sharp in the direction of the cholesterol weight, and almost flat in the direction of the other. One learning rate has to serve both. If it is safe for the first, the second hardly moves.
+
+<Figure
+  name="round-and-stretched"
+  alt="Two maps. On the left, for raw columns, the contour lines form a long narrow valley; the path bounces between its walls and is still on the way after 12 steps. On the right, for scaled columns, the contour lines are nearly round and the path reaches the flag in 3 steps."
+  caption="The same kind of walk on two shapes of ground. The sharp walls on the left force short steps."
+/>
+
+The cure is called <Term id="feature-scaling">feature scaling</Term> and takes two sums. For each column, subtract its average, then divide by its <Term id="standard-deviation">standard deviation</Term> or "spread", which is the typical distance from that average. Take six patients aged 59, 48, 72, 24, 50 and 23. Their average is 46 and their standard deviation is 17.7. So 59 becomes (59 − 46) ÷ 17.7 = 0.73, and 23 becomes (23 − 46) ÷ 17.7 = −1.30. After this, every column has an average of 0 and a spread of 1, whether it held years or grams.
+
+<LabCode region="scaling" />
+
+<LabOutput region="scaling" />
+
+Both runs used 80% of their own limit, so each had a fair chance. After 100 steps the raw run is at 4,433. The scaled run is at 2,871, less than half a percent above the best possible 2,860.
+
+Look at the last number on each line as well. The best possible loss is the same with and without scaling. Each weight can make up for the new units of its column, so the best line makes the same predictions. Scaling does not improve the destination. It makes the road shorter.
+
+<Callout type="pitfall" title="Keep the averages and the spreads">
+A new patient has to be scaled with the averages and spreads of the patients you trained on. Those numbers are part of your model now, so save them together with the weights. Never work them out again from new data.
+</Callout>
+
+<PyRunner exercise="standardise-features" />
+
+<QuickCheck id="q-scale" />
+
+<Fact id="scaled-for-you" />
+
+## What you can do now, and what is still open
+
+You can train a model without a formula: measure the slopes, step against them, repeat. And you can explain what went wrong at the start of this lesson. The columns had very different scales, and the learning rate was far above the limit that this caused. With both fixed, the same few lines of code reach the best line.
+
+Before a training run, ask yourself three things. Are the columns on a similar scale? Are the rows shuffled for every pass? Which loss curve would tell me that the rate is wrong?
+
+Two problems are left. Scaling made the clinic's valley rounder, not round. Two of the ten columns are both kinds of cholesterol, and they rise and fall together, which still leaves a long narrow floor to walk along. And with mini-batches, a fixed learning rate never quite settles. [Lesson 12](/lessons/12-optimisers-and-schedules/) solves both, with momentum and with learning rates that change over time.
+
+The next lesson keeps the walk and changes the question: not "how much?", but "which one?".

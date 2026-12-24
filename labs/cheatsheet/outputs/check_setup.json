@@ -1,0 +1,4 @@
+{
+  "source_sha256": "7466a891a429f95a4bb13d1d1efb62307e138124df19a759dc856cdab126802e",
+  "stdout": "Python      3.11.16  ok\nNumPy       2.4.6  ok\nPyTorch     2.16.0  ok\nTensorFlow  2.22.1  ok\nEverything works. Lesson 0 is waiting for you.\n"
+}

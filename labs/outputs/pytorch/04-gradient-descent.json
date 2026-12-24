@@ -1,0 +1,82 @@
+{
+  "id": "04-gradient-descent",
+  "framework": "pytorch",
+  "source": "labs/pytorch/04-gradient-descent.py",
+  "source_sha256": "2d9bf02a0e4992a5d050fc16a6c4c3ab6fb6aabef777bd00c75f37f5c65c7ec2",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 3.3,
+  "regions": {
+    "data": {
+      "stdout": "walks: 2000 rows x 1, average target 49.4\npatients: 442 rows x 10, average target 152.1\n",
+      "figures": [],
+      "seconds": 1.95
+    },
+    "update_rule": {
+      "stdout": "step 0: w  0.00, loss 360.00, slope -60.0\nstep 1: w  6.00, loss  90.00, slope -30.0\nstep 2: w  9.00, loss  22.50, slope -15.0\nstep 3: w 10.50, loss   5.62, slope  -7.5\nIts own slope is -60.0, and its step ends at 6.0\n",
+      "figures": [],
+      "seconds": 0.66
+    },
+    "descend": {
+      "stdout": "step   0: w  0.00, b  0.00, loss 2553.61\nstep   1: w 17.59, b  9.88, loss  157.35\nstep   2: w 20.46, b 12.09, loss   78.65\nstep   5: w 20.30, b 14.04, loss   65.56\nstep  20: w 17.17, b 20.07, loss   34.67\nstep  50: w 14.08, b 26.04, loss   18.68\nstep 100: w 12.57, b 28.93, loss   16.15\nstep 200: w 12.22, b 29.61, loss   16.05\n",
+      "figures": [
+        {
+          "file": "descend-1.png",
+          "alt": "The path takes two long steps down the steep side of an oval valley, then many short ones along its floor to the star. Two long steps, then a slow walk along the floor. Horizontal axis: weight w (minutes per km), vertical axis: bias b (minutes).",
+          "sha256": "7adbe398d77184c0acf8407106d785220469cd58cd0226ff1de1f673d4b54083"
+        }
+      ],
+      "seconds": 0.2
+    },
+    "learning_rates": {
+      "stdout": "after step           0           1           2          10         100\nrate 0.002      2553.6      2472.9      2394.8      1855.1       165.6\nrate 0.1        2553.6       157.3        78.7        51.8        16.2\nrate 0.25       2553.6      2839.8      3163.3      7710.4 209785312.0\n",
+      "figures": [
+        {
+          "file": "learning_rates-1.png",
+          "alt": "At rate 0.1 the loss drops at once, at 0.002 it sinks slowly, and at 0.25 it grows. One rate crawls, one gets there, one climbs. Horizontal axis: step, vertical axis: loss (each mark is 10 times the last).",
+          "sha256": "b347b7fb7ae94b67309c35babf2b8cba8dcb404c47e33f83487c95e9eae7e49b"
+        }
+      ],
+      "seconds": 0.22
+    },
+    "divergence_limit": {
+      "stdout": "two walks: curvature h = 5, so the limit is 2 / 5 = 0.4\n  rate 0.10: w goes 0 ->   6.00   9.00  10.50  11.25  11.62\n  rate 0.20: w goes 0 ->  12.00  12.00  12.00  12.00  12.00\n  rate 0.30: w goes 0 ->  18.00   9.00  13.50  11.25  12.38\n  rate 0.41: w goes 0 ->  24.60  -1.23  25.89  -2.59  27.32\nall walks: the limit is 0.243, and the loss starts at 2554\n  2% below the limit, after 300 steps: 16.05\n  2% above the limit, after 300 steps: 4.1e+13\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "mini_batches": {
+      "stdout": "slope from all 2000 walks: -176\n  from   1 walks at random: typically off by 114\n  from  10 walks at random: typically off by 37\n  from 100 walks at random: typically off by 11\nafter 3 passes: all at once 72.5, batches of 20 16.5\n",
+      "figures": [
+        {
+          "file": "mini_batches-1.png",
+          "alt": "Batches of 20 reach a low loss within one pass. Full batches stay higher. The same reading, a hundred times more steps. Horizontal axis: passes over the data, vertical axis: loss on all walks.",
+          "sha256": "1d70580c06412466ce59069c9fd7fd571642e13c54421fc8e6ad6e86fa55ff66"
+        }
+      ],
+      "seconds": 0.19
+    },
+    "scaling": {
+      "stdout": "raw columns, rate 0.01: 2.9e+04 5.1e+10 1.1e+17 2.4e+23 5.2e+29 inf inf\nlargest value in each column: 79 2 42 133 301 242 99 9 6 124\nraw    limit 1.4e-05, after 100 steps 4433, best 2860\nscaled limit 2.5e-01, after 100 steps 2871, best 2860\n",
+      "figures": [
+        {
+          "file": "scaling-1.png",
+          "alt": "After 100 steps the scaled run lies on the best possible loss, far below the raw one. Scaled columns reach the best loss, raw ones crawl. Horizontal axis: step, vertical axis: loss (grey line: best possible).",
+          "sha256": "cbd56699f3fb2e5ed922ec30569a7ab0fa0941fd54a028ddcfdcc5fbc8bdab06"
+        }
+      ],
+      "seconds": 0.07
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "6c215372b2ab0f579bf17e8cdc3f77ef0c0d602a6e3c3747936a3840e4ba0e3c"
+}

@@ -1,0 +1,142 @@
+---
+/**
+ * One question, complete: prompt, options, answer key and explanation. Every place that asks questions
+ * (quick checks, the lesson quiz, the review page) shows this markup and runs it with question.ts.
+ *
+ * The review page reads these forms out of the lesson pages, so a form carries all it needs.
+ * Without JavaScript the question can still be read, and "Show the answer" opens the key.
+ */
+import { uniqueId } from '../../layouts/page-context';
+import type { Question } from '../../lib/schemas';
+import { answerKey } from '../../lib/quiz/grade';
+import { plainText, richText } from '../../lib/quiz/rich-text';
+import { optionOrder } from '../../lib/quiz/shuffle';
+import CodeBlock from '../code/CodeBlock.astro';
+import Icon from '../Icon.astro';
+import './quiz.css';
+
+interface Props {
+  question: Question;
+  lesson: string;
+  /** Hidden until the quiz asks it. */
+  waiting?: boolean;
+}
+const { question, lesson, waiting = false } = Astro.props;
+
+function check<T>(build: () => T): T {
+  try {
+    return build();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`src/content/quizzes/${lesson}.json, question "${question.id}": ${reason}`);
+  }
+}
+const key = check(() => answerKey(question));
+const html = (text: string) => check(() => richText(text));
+const number = (value: number) => {
+  const clean = Number(value.toPrecision(10));
+  return Math.abs(clean) >= 10_000 && Math.abs(clean) < 1e15 ? clean.toLocaleString('en') : String(clean).replace('-', '−');
+};
+
+const id = uniqueId(Astro.request, `q-${lesson}-${question.id}`);
+const order = key.type === 'numeric' ? [] : optionOrder(lesson, question.id, '0', key.count, key.type === 'order');
+const options = question.type === 'single' || question.type === 'multi' ? question.options : [];
+const items = question.type === 'order' ? question.items : [];
+const unit = question.type === 'numeric' ? question.unit : undefined;
+---
+<form
+  class="question"
+  id={id}
+  data-question={question.id}
+  data-lesson={lesson}
+  data-objective={question.objective}
+  data-key={JSON.stringify(key)}
+  data-waiting={waiting ? '' : undefined}
+  autocomplete="off"
+  novalidate
+  data-pagefind-ignore
+>
+  <fieldset aria-describedby={`${id}-how`}>
+    <legend class="prompt" tabindex="-1" set:html={html(question.prompt)} />
+    {question.code && <CodeBlock code={question.code} label="Code for this question" />}
+    <p class="how" id={`${id}-how`}>
+      {question.type === 'single' && 'Choose one.'}
+      {question.type === 'multi' && 'Choose every answer that is right.'}
+      {question.type === 'numeric' && 'A decimal, a fraction such as 1/3, or 1e-3 all work.'}
+      {question.type === 'order' && 'Put these in order, with the first at the top. Drag an item by its handle, or use its arrow buttons.'}
+      {question.difficulty === 'stretch' && ' This is a stretch question, harder than the rest.'}
+    </p>
+
+    {options.length > 0 && (
+      <ul class="options" role="list" data-choices>
+        {order.map((index) => (
+          <li class="option" data-index={index}>
+            <label>
+              <input type={question.type === 'multi' ? 'checkbox' : 'radio'} name="answer" value={index} />
+              <span class="choice-text" data-text set:html={html(options[index]!.text)} />
+            </label>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {items.length > 0 && (
+      <ol class="items" role="list" data-choices>
+        {order.map((index) => (
+          <li class="item" data-index={index} data-label={plainText(items[index]!)}>
+            <span class="grip js-only" data-grip aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M7 4h3v3H7zM14 4h3v3h-3zM7 10.5h3v3H7zM14 10.5h3v3h-3zM7 17h3v3H7zM14 17h3v3h-3z" /></svg>
+            </span>
+            <span class="choice-text" data-text set:html={html(items[index]!)} />
+            <span class="moves js-only" data-moves>
+              <button type="button" data-move="up" aria-label={`Move up: ${plainText(items[index]!)}`}><Icon name="down" class="up" /></button>
+              <button type="button" data-move="down" aria-label={`Move down: ${plainText(items[index]!)}`}><Icon name="down" /></button>
+            </span>
+          </li>
+        ))}
+      </ol>
+    )}
+
+    {question.type === 'numeric' && (
+      <p class="number js-only">
+        <label for={`${id}-number`}>Your answer</label>
+        <span class="number-row">
+          <input id={`${id}-number`} name="answer" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby={`${id}-how ${id}-problem`} />
+          {unit && <span class="unit">{unit}</span>}
+        </span>
+      </p>
+    )}
+  </fieldset>
+
+  <p class="problem" id={`${id}-problem`} role="alert" data-problem></p>
+  <p class="visually-hidden" role="status" data-moved></p>
+  <div class="feedback" role="status" data-feedback></div>
+  <p class="actions js-only">
+    <button class="button quiet" type="submit" data-check>Check answer</button>
+    <button class="button quiet" type="button" data-next hidden></button>
+  </p>
+
+  <details class="answer-key">
+    <summary>Show the answer</summary>
+    {question.type === 'numeric' && (
+      <p data-solution>The answer is <strong>{number(question.answer)}{unit && (unit === '%' ? '%' : ` ${unit}`)}</strong>. Anything within {number(question.tolerance)} of it counts.</p>
+    )}
+    {items.length > 0 && (
+      <div data-solution>
+        <p>The right order:</p>
+        <ol class="solution">{items.map((item) => <li set:html={html(item)} />)}</ol>
+      </div>
+    )}
+    {options.length > 0 && (
+      <ul class="whys">
+        {options.map((option, index) => (
+          <li>
+            <p><strong set:html={html(option.text)} /> {option.correct ? '(right)' : '(wrong)'}</p>
+            <p data-why={index} set:html={html(option.why)} />
+          </li>
+        ))}
+      </ul>
+    )}
+    <p class="explanation" data-explanation set:html={html(question.explanation)} />
+  </details>
+</form>

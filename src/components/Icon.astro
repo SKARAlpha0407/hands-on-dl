@@ -1,0 +1,31 @@
+---
+/** Small stroke icons on a 24-unit grid. Always decorative: put the meaning in text next to it. */
+const shapes = {
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  close: 'm6 6 12 12M18 6 6 18',
+  search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20',
+  system: 'M4 5h16v11H4zM9 20h6M12 16v4',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  moon: 'M20 14.2A8 8 0 1 1 9.8 4a6.5 6.5 0 0 0 10.2 10.2Z',
+  check: 'm5 12.5 4.5 4.5L19 7.5',
+  left: 'M19 12H5M11 6l-6 6 6 6',
+  right: 'M5 12h14M13 6l6 6-6 6',
+  down: 'm6 9.5 6 6 6-6',
+  download: 'M12 4v11M7 10.5l5 5 5-5M5 20h14',
+  external: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-8.5 8.5',
+  clock: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 7.5V12l3 2',
+  // Callouts, drawn as things you meet on a trail.
+  tip: 'M12 21V4M12 5h6.5l2 2.5-2 2.5H12M12 11H5.5l-2 2.5 2 2.5H12',
+  pitfall: 'M12 4 2.8 20h18.4L12 4ZM12 10v5M12 17.4v.2',
+  math: 'M4 20h16L4 4v16ZM8 16h3.8L8 12.2V16Z',
+  history: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3Z',
+  debug: 'M3 21h18M5 21l4-9M19 21l-4-9M9 12h6M12 12V8.5M7 8.5l9-4.5 1.5 3-9 4.5L7 8.5Z',
+  key: 'M12 21s6.5-6.4 6.5-11.2a6.5 6.5 0 0 0-13 0C5.5 14.6 12 21 12 21ZM12 12.2a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z',
+} as const;
+
+export type IconName = keyof typeof shapes;
+interface Props { name: IconName; size?: number; class?: string }
+// `rest` carries the parent's scoped-style attribute, so a parent can style its own icon.
+const { name, size = 20, class: className, ...rest } = Astro.props;
+---
+<svg {...rest} class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={shapes[name]}></path></svg>

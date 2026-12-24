@@ -1,0 +1,41 @@
+{
+  "lesson": "04-gradient-descent",
+  "facts": [
+    {
+      "id": "cauchy-orbits",
+      "title": "A method from 1847, with the follow-up still missing",
+      "body": "Augustin-Louis Cauchy described this method on 18 October 1847. He wanted to work out the orbit of a heavenly body, which came down to six unknown numbers. He promised the details in a later paper. Claude Lemaréchal, who traced the history, reports that this paper does not seem to exist, and bets that Cauchy had underestimated the difficulty.",
+      "source": {
+        "title": "Claude Lemaréchal, Cauchy and the Gradient Method (Documenta Mathematica, 2012)",
+        "url": "https://ems.press/content/book-chapter-files/27368?nt=1"
+      }
+    },
+    {
+      "id": "adaline-knobs",
+      "title": "Weights you could turn by hand",
+      "body": "Soon after he came to Stanford in 1959, Bernard Widrow and his first graduate student, Ted Hoff, invented a rule that corrects a model a little after each error. Widrow used it to train ADALINE, a single artificial neuron in a black box the size of a shoebox, with an array of knobs and switches. The same rule still tunes filters in telephone modems.",
+      "source": {
+        "title": "Stanford Magazine, Trailblazer of Computers That Learn",
+        "url": "https://stanfordmag.org/contents/trailblazer-of-computers-that-learn"
+      }
+    },
+    {
+      "id": "robbins-monro",
+      "title": "Noisy steps came with a proof in 1951",
+      "body": "Herbert Robbins and Sutton Monro studied experiments whose results are partly luck. They proved that you can still home in on a target if you correct a little after each result and let the corrections shrink in the right way. They added that it can be convenient to average a group of results before each correction, much like a mini-batch today.",
+      "source": {
+        "title": "Robbins and Monro, A Stochastic Approximation Method (1951), pages 400 to 407",
+        "url": "https://www.columbia.edu/~ww2040/8100F16/RM51.pdf"
+      }
+    },
+    {
+      "id": "scaled-for-you",
+      "title": "Somebody usually does this for you",
+      "body": "Ask scikit-learn for these 442 patients and, unless you say otherwise, the ten columns arrive already centred and scaled, so the trouble in this lesson stays hidden. The option that returns the original units, scaled=False, came with version 1.1. Data that you collect yourself arrives raw.",
+      "source": {
+        "title": "scikit-learn documentation, load_diabetes",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_diabetes.html"
+      }
+    }
+  ]
+}

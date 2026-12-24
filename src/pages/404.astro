@@ -1,0 +1,27 @@
+---
+import Contours from '../components/Contours.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found" description="This address does not lead anywhere on Hands on DL." hidden>
+  <div class="off-map">
+    <div class="map"><Contours seed={4} width={1200} height={460} trail={false} count={17} /></div>
+    <div class="wrap">
+      <div class="sign">
+        <h1>This path is not on the map</h1>
+        <p>The page may have moved, or the address may have a typo in it.</p>
+        <div class="link-row">
+          <a class="button" href={url('/lessons/')}>See all lessons</a>
+          <a class="button quiet" href={url('/search/')}>Search the course</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .off-map { position: relative; display: grid; align-items: center; min-height: max(30rem, 100dvh - 19rem); overflow: hidden; background: var(--land); }
+  .map { position: absolute; inset: 0; }
+  .wrap { position: relative; padding-block: 4rem; }
+  .sign { display: grid; gap: 1.25rem; max-width: 34rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 2px solid var(--contour); border-radius: var(--radius); background: var(--bg); }
+</style>

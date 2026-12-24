@@ -1,0 +1,59 @@
+---
+/** The prerequisite graph of the whole course. */
+import Elsewhere from '../components/site/Elsewhere.astro';
+import HubHeader from '../components/site/HubHeader.astro';
+import PrereqMap from '../components/site/PrereqMap.astro';
+import { firstFork } from '../components/site/graph';
+import { byLeg, getStops } from '../components/site/syllabus';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const stops = await getStops();
+const fork = firstFork(stops.map((stop) => ({ id: stop.id, needs: stop.prerequisites })));
+const byId = new Map(stops.map((stop) => [stop.id, stop]));
+const forkStop = fork && byId.get(fork.at)!;
+const numbers = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format((fork?.to ?? []).map((id) => String(byId.get(id)!.number)));
+---
+<Base title="Roadmap" description="A map of which lesson needs which, so that you can see where you may branch off and what to read before a topic you want.">
+  <HubHeader title="Roadmap" lead={forkStop ? `Up to lesson ${forkStop.number} there is one trail, and each lesson uses the ones before it. There it forks: go on with ${numbers}, whichever you are here for.` : 'Each lesson uses the ones before it.'} seed={7} />
+  <div class="wrap page" data-pagefind-ignore>
+    <PrereqMap stops={stops} />
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">The same map in words</h2>
+      <p>If you know some of this already, find the topic you want, and check that you know what it needs. The <a href={url('/quizzes/')}>quizzes</a> tell you quickly.</p>
+      <div class="table" tabindex="0" role="group" aria-label="Lessons and what they need">
+        <table>
+          <thead><tr><th scope="col">Lesson</th><th scope="col">Uses directly</th><th scope="col">About</th></tr></thead>
+          {byLeg(stops).map((leg) => (
+            <tbody>
+              <tr class="part"><th colspan="3" scope="colgroup">{leg.title}</th></tr>
+              {leg.stops.map((stop) => (
+                <tr>
+                  <th scope="row">{stop.number}. {stop.href ? <a href={stop.href}>{stop.title}</a> : stop.title}</th>
+                  <td>{stop.prerequisites.length ? stop.prerequisites.map((id) => byId.get(id)!.number).join(', ') : 'A little Python'}</td>
+                  <td>{stop.minutes} minutes</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </section>
+  </div>
+  <Elsewhere />
+</Base>
+
+<style>
+  .page { padding-top: 2rem; }
+  section { display: grid; gap: 0.75rem; margin-top: 2.25rem; }
+  section > p { max-width: var(--measure); }
+  .table { overflow-x: auto; }
+  table { width: 100%; max-width: 60rem; line-height: 1.45; }
+  th, td { padding: 0.625rem 1.25rem 0.625rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  thead th { border-bottom-color: var(--ink-2); }
+  tbody th { font-weight: 400; }
+  tbody .part th { padding-top: 1.5rem; font: 700 1.125rem/1.4 var(--font-head); }
+  td { color: var(--ink-2); }
+  td:last-child { white-space: nowrap; }
+  @media (max-width: 40rem) { td:last-child, thead th:last-child { display: none; } }
+</style>

@@ -1,0 +1,93 @@
+---
+/**
+ * The course as a trail: one leg for each part, with its lessons as stops on the way down. A lesson that
+ * is not written yet is drawn as an open marker and is not a link.
+ */
+import { byLeg, type Stop } from './syllabus';
+
+interface Props { stops: readonly Stop[] }
+const legs = byLeg(Astro.props.stops);
+const ready = Astro.props.stops.filter((stop) => stop.href).length;
+
+/** Height of the trail over a leg, 0 at the top and 100 at the bottom, for t from 0 to 1. */
+const fall = (t: number, leg: number) => 16 + 58 * t + 11 * Math.sin((t * 1.5 + leg * 0.37) * 2 * Math.PI) * (1 - 0.35 * t);
+const line = (leg: number) => `M${Array.from({ length: 49 }, (_, i) => `${((i / 48) * 100).toFixed(1)} ${fall(i / 48, leg).toFixed(1)}`).join('L')}`;
+---
+<div class="legs" data-legs>
+  {legs.map((leg, l) => (
+    <section class="leg" aria-labelledby={`leg-${leg.id}`}>
+      <header>
+        <h3 id={`leg-${leg.id}`}>{leg.title}</h3>
+        <p>{leg.blurb}</p>
+      </header>
+      <div class="way" style={`--stops: ${leg.stops.length}`}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={line(l)} /></svg>
+        <ol role="list">
+          {leg.stops.map((stop, i) => (
+            <li class:list={{ open: !stop.href }} data-stop={stop.id} style={`--y: ${fall((i + 0.02) / leg.stops.length, l).toFixed(1)}`}>
+              <span class="marker" aria-hidden="true"><span>{stop.number}</span></span>
+              <span class="name">{stop.href
+                ? <a href={stop.href}>{stop.title}</a>
+                : <Fragment>{stop.title}<span class="visually-hidden">, in progress</span></Fragment>}<span class="visually-hidden" data-stop-done></span></span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ))}
+  <ul class="key" role="list" aria-hidden="true">
+    {ready > 0 && <li><span class="marker"></span>Ready to read</li>}
+    {ready < Astro.props.stops.length && <li class="open"><span class="marker"></span>In progress</li>}
+    <li class="done js-only"><span class="marker"></span>Done by you</li>
+  </ul>
+</div>
+
+<script>
+  import { getState, subscribe } from '../../lib/progress';
+  const render = () => {
+    const { lessons } = getState();
+    for (const stop of document.querySelectorAll<HTMLElement>('[data-legs] [data-stop]')) {
+      const done = Boolean(lessons[stop.dataset.stop!]);
+      stop.classList.toggle('done', done);
+      stop.querySelector('[data-stop-done]')!.textContent = done ? ', done' : '';
+    }
+  };
+  subscribe(render);
+  render();
+</script>
+
+<style>
+  .legs { display: grid; }
+  .leg { display: grid; gap: 1.25rem 3rem; padding-block: 1.75rem; border-top: 1px solid var(--rule); }
+  .leg header p { max-width: 34rem; margin-top: 0.375rem; color: var(--ink-2); line-height: 1.5; }
+  ol, .key { margin: 0; padding: 0; list-style: none; }
+
+  .marker { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--contour); color: var(--bg); font: 700 1.0625rem/1 var(--font-head); font-variant-numeric: tabular-nums; }
+  .open .marker { border-style: dashed; background: var(--bg); color: var(--contour); }
+  .done .marker { border-color: var(--good); background: var(--good); }
+  .name { line-height: 1.35; text-wrap: balance; }
+  .name a { font-weight: 700; }
+  .open .name { color: var(--ink-2); }
+
+  .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--ink-2); }
+  .key li { display: flex; align-items: center; gap: 0.5rem; }
+  .key .marker { width: 1.25rem; height: 1.25rem; }
+
+  /* On a narrow screen the trail runs down the page. */
+  @media (max-width: 63.99rem) {
+    .way svg { display: none; }
+    .leg li { position: relative; display: flex; align-items: center; gap: 0.875rem; min-height: 3.25rem; padding-block: 0.375rem; }
+    .leg li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.125rem - 1px); top: calc(50% + 1.25rem); bottom: calc(-50% + 1.25rem); border-left: 2px solid var(--contour); }
+    .leg .name { flex: 1; }
+    .leg .name a { display: flex; align-items: center; min-height: 2.75rem; }
+  }
+  @media (min-width: 64rem) {
+    .leg { grid-template-columns: 17rem minmax(0, 1fr); align-items: start; }
+    .way { position: relative; }
+    .way svg { position: absolute; inset: 0 0 auto; width: 100%; height: 5rem; overflow: visible; }
+    .way path { fill: none; stroke: var(--contour); stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .leg ol { display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); }
+    .leg li { position: relative; padding: 6.25rem 1.25rem 0 0; }
+    .leg li .marker { position: absolute; top: calc(5rem * var(--y) / 100 - 1.125rem); left: 0; }
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+id: 04-gradient-descent
+title: Descent from scratch
+summary: "Write mini-batch gradient descent with nothing but tensors, and make it tell you honestly how the run ended: still running, converged or diverged."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. Each one takes a few minutes.
+
+### 1. Two weights at once
+
+One walk is 2 km long and takes 10 units of time. The model is $w x + b$, and the loss is the squared error on this one walk. Start at $w = 0$ and $b = 0$ with a learning rate of 0.05. Take two steps by hand. What happens to the loss?
+
+<Details summary="Show answer">
+The prediction is 0, so the miss is −10 and the loss is 100. The slope for $w$ is 2 × (−10) × 2 = −40, and the slope for $b$ is 2 × (−10) = −20. So $w$ becomes 0 + 0.05 × 40 = 2, and $b$ becomes 0 + 0.05 × 20 = 1. The second step works in the same way:
+
+| Miss | Slopes | New w | New b | Loss |
+|---|---|---|---|---|
+| −10 | −40, −20 | 2 | 1 | 25 |
+| −5 | −20, −10 | 3 | 1.5 | 6.25 |
+
+Each step halves the miss, so it divides the loss by 4. Notice that the walk heads for $w = 4$ and $b = 2$, although $w = 5$ with $b = 0$ would fit this walk as well. One row cannot tell the two apart. Where you start decides which answer you get.
+</Details>
+
+### 2. A change of units
+
+A model has one weight and no bias, and it is scored by mean squared error. Its input column holds the values 3, 4 and 5. What is the largest learning rate that does not diverge? A colleague now records the same column in units ten times larger, so it holds 0.3, 0.4 and 0.5. What happens to the limit?
+
+<Details summary="Show answer">
+The curvature is twice the average of $x^2$: 2 × (9 + 16 + 25) ÷ 3 = 33.3. The limit is 2 ÷ 33.3 = 0.06.
+
+In the new units every $x^2$ is 100 times smaller, so the curvature is 0.333 and the limit is 6. Dividing a column by 10 makes the largest safe rate 100 times larger. A learning rate means nothing until you know the scale of the data it was used on.
+</Details>
+
+### 3. Read this run
+
+A run with batches of 8 falls quickly for five passes. After that the loss jumps up and down between 0.30 and 0.38, and it does so for fifty more passes. A colleague says that the learning rate is too large and the run is diverging. Do you agree? Name two changes that would bring the loss lower.
+
+<Details summary="Show answer">
+It is not diverging, because the loss does not keep growing. The run is wandering around a low point. With 8 rows, each slope is a rough guess, and near the bottom the noise in the guess is larger than the slope itself.
+
+A smaller learning rate makes the wandering narrower. So does a larger batch, because its slopes are steadier. The best of both is to start with a large rate and lower it later, which is the subject of lesson 12.
+</Details>
+
+### 4. Is bigger always better?
+
+A slope from 100 random rows is typically off by some amount. How much steadier is a slope from 400 rows? If you may read 40,000 rows in total, what do you gain and what do you lose by using batches of 400?
+
+<Details summary="Show answer">
+The typical error shrinks with the square root of the batch size. Four times as many rows cut it to a half, not to a quarter.
+
+With 40,000 rows to read, batches of 100 give you 400 steps, and batches of 400 give you 100. You get slopes that are twice as steady, and a quarter of the steps. Early in training, when even a rough slope points the right way, more steps are usually worth more.
+</Details>
+
+### 5. Scaled on their own
+
+You trained on columns that you scaled with the averages and spreads of your training patients. Ten new patients arrive. Someone scales them with the average and spread of those ten. Why is that a mistake, even though the code runs without an error?
+
+<Details summary="Show answer">
+A weight means "this much for each training spread away from the training average". If the ten new patients are all much older than usual, scaling them by their own average turns them into people of average age, and the model never learns that they are old. With only one new patient it gets worse: the spread is 0, and you divide by 0.
+
+Keep the training averages and spreads with the weights, and use them for every new patient.
+</Details>
+
+## Your task
+
+Write two functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+
+- `minibatches(X, y, size, seed)` returns one pass over the data, in random order, cut into batches.
+- `train(X, y, lr, batch_size, epochs, seed)` returns the best weight and bias it saw, the history of the loss, and a status.
+
+An epoch is one pass over the data. The status is the part that most first attempts leave out. A run that quietly returns `nan` wastes somebody's afternoon. Yours will say `running`, `converged` or `diverged`.
+
+### It is finished when
+
+- every row is used once in each pass, together with its own target, and the last batch may be shorter
+- the same seed gives the same order, and every epoch gets a new one
+- one step matches a sum that was done by hand
+- on the scaled diabetes data, the loss ends within 1% of the best possible one
+- on made-up data, it finds the weights that made the data
+- a learning rate that is too large ends in `diverged`, and the weights you return still hold ordinary numbers
+- there is no built-in optimiser in your file
+
+Our own answer ends between 0.4% and 0.7% above the best possible loss. We tried twelve seeds in each framework, so 1% leaves you some room.
+
+### If you get stuck
+
+Write `minibatches` first, because its tests do not need `train`. For `train`, get one step right before you think about the status. The test called `test_two_steps_match_the_sum_by_hand` uses two equal rows and shows its sum in a comment.
+
+## Go further
+
+1. **Let the computer search for the rate.** Write `find_rate(X, y, batch_size)`. Start at a tiny rate, train for two epochs, and triple the rate until the status is `diverged`. Return a third of the last rate that worked. Try it on the raw diabetes columns and on the scaled ones, and compare the two answers.
+2. **Measure the wandering.** Train on the scaled data with batches of 4, 16 and 64, at the same learning rate of 0.01, for 150 epochs. Chart the loss over the last 50 epochs of each run. You will have to switch off the early stop for this. How does the height of the band change with the batch size?

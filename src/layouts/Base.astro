@@ -1,0 +1,230 @@
+---
+/**
+ * The page shell: head, skip link, header, <main id="main">, footer.
+ *
+ *   <Base title="Games" description="...">page content</Base>
+ *
+ * Content sits directly in <main>; use class="wrap" for the page width.
+ * Slot "head" adds elements to <head>.
+ */
+import '@fontsource-variable/national-park/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import headFont from '@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Leave the page out of site search and search engines (404, search itself). */
+  hidden?: boolean;
+  /** Extra class on <main>. */
+  class?: string;
+}
+const { title, description, hidden = false, class: className } = Astro.props;
+
+const site = 'Hands on DL';
+const fullTitle = title === site ? site : `${title} | ${site}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const repo = import.meta.env.PUBLIC_GITHUB_REPO;
+
+const nav = [
+  { href: '/lessons/', label: 'Lessons' },
+  { href: '/playground/', label: 'Playground' },
+  { href: '/games/', label: 'Games' },
+  { href: '/assignments/', label: 'Assignments' },
+  { href: '/glossary/', label: 'Glossary' },
+  { href: '/progress/', label: 'Progress' },
+];
+const here = Astro.url.pathname;
+const current = (href: string) => {
+  const target = url(href);
+  return here === target ? 'page' : here.startsWith(target) ? 'true' : undefined;
+};
+const themes = [
+  { value: 'system', label: 'System', icon: 'system' },
+  { value: 'light', label: 'Light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', icon: 'moon' },
+] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    {/* Runs before the first paint, so a saved theme never flashes. Keep it before any stylesheet. */}
+    <script is:inline>
+      (function (root) {
+        root.classList.add('js');
+        try {
+          var theme = localStorage.getItem('hodl:theme');
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        } catch (e) { /* storage is blocked: follow the system */ }
+      })(document.documentElement);
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
+    {canonical && !hidden && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header no-print" data-pagefind-ignore>
+      <div class="wrap bar">
+        <a class="brand" href={url('/')} aria-current={here === url('/') ? 'page' : undefined}>
+          <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true" focusable="false">
+            <path class="ring" stroke-width="1.8" d="M16.4 2.6c7.3 0 13 5.1 13 12.6 0 8-5.9 14.2-14 14.2C7.9 29.4 2.6 24 2.6 16.6 2.6 8.7 8.6 2.6 16.4 2.6Z" />
+            <path class="ring" stroke-width="1.8" d="M17.3 8.3c4.3-.1 7.3 3.1 7.2 7.4-.1 4.9-3.6 8.5-8.3 8.5-4.5 0-7.9-3-7.9-7.4 0-4.9 4.1-8.4 9-8.5Z" />
+            <path stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m4.5 6.5 5.8 3.2-.4 4.8 6.6 2" />
+            <circle cx="17.2" cy="16.7" r="2.6" fill="currentColor" stroke="none" />
+          </svg>
+          {site}
+        </a>
+        <a class="search" href={url('/search/')} aria-current={current('/search/')}><Icon name="search" /><span>Search</span></a>
+        <button class="menu js-only" type="button" aria-expanded="false" aria-controls="site-menu">
+          <Icon name="menu" class="open-icon" /><Icon name="close" class="close-icon" />Menu
+        </button>
+        <div class="panel" id="site-menu">
+          <nav aria-label="Main">
+            <ul role="list">
+              {nav.map(({ href, label }) => <li><a href={url(href)} aria-current={current(href)}>{label}</a></li>)}
+            </ul>
+          </nav>
+          <fieldset class="theme js-only">
+            <legend class="visually-hidden">Colour theme</legend>
+            {themes.map(({ value, label, icon }) => (
+              <label title={`${label} theme`}>
+                <input class="visually-hidden" type="radio" name="theme" value={value} checked={value === 'system'} />
+                <Icon name={icon} /><span class="theme-name">{label}</span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class={className} {...(hidden ? {} : { 'data-pagefind-body': '' })}>
+      <slot />
+    </main>
+
+    <footer class="site-footer no-print" data-pagefind-ignore>
+      <div class="wrap">
+        <p><strong>Hands on DL</strong> teaches deep learning in PyTorch and TensorFlow, side by side. No account and no tracking: your progress stays in this browser.</p>
+        <ul role="list">
+          <li><a href={url('/lessons/')}>All lessons</a></li>
+          <li><a href={url('/progress/')}>Your progress</a></li>
+          <li><a href={url('/review/')}>Review what you missed</a></li>
+          <li><a href={url('/glossary/')}>Glossary</a></li>
+          {repo && <li><a href={`https://github.com/${repo}`}>Source code</a></li>}
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  import { initHeader } from './header';
+  import { initScrollRegions } from './scroll-regions';
+  initHeader();
+  initScrollRegions();
+</script>
+
+<style>
+  .skip-link {
+    position: absolute;
+    z-index: 10;
+    top: 0.5rem;
+    left: var(--gutter);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--bg);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: none; }
+
+  .site-header { border-bottom: 1px solid var(--rule); background: var(--bg); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; min-height: 4rem; }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    margin-right: auto;
+    color: var(--ink);
+    font: 700 1.25rem/1 var(--font-head);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand .ring { stroke: var(--contour); }
+
+  .search, .menu, nav a, .theme label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .search:hover, .menu:hover, nav a:hover, .theme label:hover { background: var(--surface-2); }
+  nav ul { display: flex; flex-wrap: wrap; padding: 0; list-style: none; }
+  nav a[aria-current], .search[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-color: var(--contour); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
+
+  .theme { display: flex; min-width: 0; padding: 0; border: 1px solid var(--rule); border-radius: var(--radius); }
+  .theme label { flex: 1; justify-content: center; min-width: 2.75rem; }
+  .theme label:has(:checked) { background: var(--land); }
+  .theme label:has(:focus-visible) { outline: 3px solid var(--water); outline-offset: 2px; }
+
+  .close-icon, [aria-expanded="true"] .open-icon { display: none; }
+  [aria-expanded="true"] .close-icon { display: block; }
+
+  @media (min-width: 73rem) {
+    .bar { flex-wrap: nowrap; }
+    .menu { display: none; }
+    .panel { display: contents; }
+    .brand { margin-right: 1rem; }
+    .search { order: 2; margin-left: auto; }
+    .theme { order: 3; margin-left: 0.5rem; }
+    .theme label { padding: 0 0.5rem; }
+    .theme-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (max-width: 72.99rem) {
+    .panel { flex-basis: 100%; display: grid; gap: 1rem; padding-block: 0.5rem 1.25rem; }
+    :global(html.js) .menu:not([aria-expanded="true"]) + .panel { display: none; }
+    nav ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin-inline: -0.75rem; }
+    nav a { display: flex; min-height: 3rem; }
+  }
+  @media (max-width: 25rem) {
+    .brand { gap: 0.45rem; font-size: 1.125rem; }
+    .search, .menu { padding-inline: 0.6rem; }
+    .search span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+
+  @media (max-width: 20.5rem) { .brand svg { display: none; } }
+
+  .site-footer { margin-top: 5rem; border-top: 1px solid var(--rule); background: var(--surface); }
+  .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding-block: 2rem; }
+  .site-footer p { max-width: 56ch; color: var(--ink-2); }
+  .site-footer strong { color: var(--ink); }
+  .site-footer ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding: 0; list-style: none; }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+</style>

@@ -1,0 +1,61 @@
+---
+/** Every assignment, in the order of the lessons. */
+import Icon from '../../components/Icon.astro';
+import Elsewhere from '../../components/site/Elsewhere.astro';
+import FilterBar from '../../components/site/FilterBar.astro';
+import HubHeader from '../../components/site/HubHeader.astro';
+import NoMatch from '../../components/site/NoMatch.astro';
+import State from '../../components/site/State.astro';
+import { getStops } from '../../components/site/syllabus';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const stops = await getStops();
+---
+<Base title="Assignments" description="One assignment for each lesson: theory questions with worked answers, then a program you write and test on your own computer.">
+  <HubHeader title="Assignments" lead="Each one starts with a few theory questions, then asks for a program. You write it on your own computer, in PyTorch or TensorFlow, and the tests tell you how far you are." seed={45}>
+    <p>Bigger projects are on the <a href={url('/capstones/')}>capstones</a> page.</p>
+  </HubHeader>
+  <div class="wrap" data-done-list="assignments" data-pagefind-ignore>
+    <FilterBar what="assignments" find="Find an assignment" show={[['ready', 'Ready'], ['todo', 'To do'], ['done', 'Done']]} />
+    <ul role="list" data-list="assignments">
+      {stops.map(({ id, number, title, part, assignment }) => (
+        <li class:list={{ open: !assignment.href }} data-entry data-item={id} data-key={id} data-part={part.id} data-ready={assignment.href ? '' : undefined} data-words={`${number} ${assignment.title} ${assignment.summary ?? ''} ${title}`}>
+          <div>
+            <h2>{assignment.href ? <a href={assignment.href}>{assignment.title}</a> : assignment.title}</h2>
+            {assignment.summary && <p>{assignment.summary}</p>}
+          </div>
+          <p class="facts">
+            {assignment.minutes ? <span><Icon name="clock" size={18} />About {assignment.minutes} minutes</span> : <State />}
+            <span>After lesson {number}: {title}</span>
+            <span class="done" data-done hidden><Icon name="check" size={18} />Done</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+    <NoMatch what="assignments" />
+  </div>
+  <Elsewhere />
+</Base>
+
+<script>
+  import { initDoneList } from '../../layouts/done-list';
+  initDoneList();
+</script>
+
+<style>
+  ul { padding: 0; list-style: none; }
+  li { display: grid; gap: 0.375rem 3rem; padding-block: 1.125rem; border-bottom: 1px solid var(--rule); }
+  h2 { font-size: 1.3125rem; }
+  h2 a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0.25rem; }
+  .open h2 { padding-block: 0.25rem; color: var(--ink-2); }
+  li p { max-width: var(--measure); }
+  .facts { display: flex; flex-wrap: wrap; align-content: start; gap: 0.25rem 1.25rem; color: var(--ink-2); line-height: 1.5; }
+  .facts > span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .facts .done { color: var(--good); font-weight: 600; }
+  @media (min-width: 64rem) {
+    li { grid-template-columns: minmax(0, 1fr) 24rem; }
+    .facts { flex-direction: column; padding-top: 0.625rem; }
+    .open .facts { padding-top: 0; }
+  }
+</style>

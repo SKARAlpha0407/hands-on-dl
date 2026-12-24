@@ -1,0 +1,24 @@
+---
+/** "Mark as done", for a lesson or an assignment. The behaviour is in src/layouts/finish.ts. */
+interface Props {
+  /** What is marked. */
+  kind: 'lesson' | 'assignment';
+  title: string;
+}
+const { kind, title } = Astro.props;
+---
+<section class="finish no-print" aria-labelledby="finish-title" data-finish-kind={kind} data-pagefind-ignore>
+  <div>
+    <h2 id="finish-title" data-finish-title>{title}</h2>
+    <p data-finish-text>Mark it as done to keep track of where you are. You can undo this at any time.</p>
+  </div>
+  <button class="button js-only" type="button" data-finish>Mark as done</button>
+  <p class="visually-hidden" role="status" data-finish-status></p>
+</section>
+
+<style>
+  .finish { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 4.5rem; padding: 1.5rem; border-radius: var(--radius); background: var(--land); }
+  .finish > div { flex: 1 1 20rem; }
+  .finish h2 { font-size: 1.375rem; }
+  @media print { .finish { margin-top: 2.5rem; } }
+</style>

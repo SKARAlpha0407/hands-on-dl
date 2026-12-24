@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .line { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .path { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.25; }
+</style>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<clipPath id="frame"><rect x="1" y="1" width="718" height="398" rx="6"/></clipPath>
+<g clip-path="url(#frame)">
+<rect width="720" height="400" fill="var(--bg)"/>
+<ellipse class="line" style="fill:var(--surface)" cx="440" cy="205" rx="557" ry="311.4" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--surface)" cx="440" cy="205" rx="526.5" ry="294.3" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--surface-2)" cx="440" cy="205" rx="494.1" ry="276.2" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--surface-2)" cx="440" cy="205" rx="459.4" ry="256.8" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--land)" cx="440" cy="205" rx="421.9" ry="235.9" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--land)" cx="440" cy="205" rx="380.7" ry="212.8" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--land)" cx="440" cy="205" rx="334.5" ry="187" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--land)" cx="440" cy="205" rx="280.8" ry="157" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--land-deep)" cx="440" cy="205" rx="214" ry="119.6" transform="rotate(-18 440 205)"/>
+<ellipse class="line" style="fill:var(--land-deep)" cx="440" cy="205" rx="112.8" ry="63" transform="rotate(-18 440 205)"/>
+</g>
+<line class="path" x1="112" y1="96" x2="205.5" y2="203.6" marker-end="url(#tip)"/>
+<line class="path" x1="205.5" y1="203.6" x2="262.4" y2="234.8" marker-end="url(#tip)"/>
+<line class="path" x1="262.4" y1="234.8" x2="301.5" y2="239.9" marker-end="url(#tip)"/>
+<line class="path" x1="301.5" y1="239.9" x2="330.5" y2="236.9"/>
+<line class="path" x1="330.5" y1="236.9" x2="352.9" y2="232"/>
+<line class="path" x1="352.9" y1="232" x2="370.5" y2="227.1"/>
+<line class="path" x1="370.5" y1="227.1" x2="384.5" y2="222.9"/>
+<line class="path" x1="384.5" y1="222.9" x2="395.6" y2="219.4"/>
+<line class="path" x1="395.6" y1="219.4" x2="404.5" y2="216.5"/>
+<circle class="dot" cx="112" cy="96" r="7"/>
+<circle class="dot" cx="301.5" cy="239.9" r="4"/>
+<circle class="dot" cx="330.5" cy="236.9" r="4"/>
+<circle class="dot" cx="352.9" cy="232" r="4"/>
+<circle class="dot" cx="370.5" cy="227.1" r="4"/>
+<circle class="dot" cx="384.5" cy="222.9" r="4"/>
+<circle class="dot" cx="395.6" cy="219.4" r="4"/>
+<circle class="dot" cx="404.5" cy="216.5" r="4"/>
+<path d="M440 205v-34" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+<path d="M440 171l22 7-22 8z" fill="var(--water)"/>
+<rect x="83.8" y="53" width="56.5" height="27" rx="4" fill="var(--bg)"/>
+<text x="112" y="72" class="strong" text-anchor="middle">start</text>
+<rect x="189" y="127" width="226.5" height="27" rx="4" fill="var(--bg)"/>
+<text x="196" y="146">steep ground: a long step</text>
+<path class="lead" d="M352 296 350 246"/>
+<rect x="255" y="295" width="235" height="27" rx="4" fill="var(--bg)"/>
+<text x="262" y="314">gentle ground: short steps</text>
+<rect x="465" y="187" width="107.5" height="27" rx="4" fill="var(--bg)"/>
+<text x="472" y="206">lowest loss</text>
+
+</svg>

@@ -1,0 +1,426 @@
+{
+  "lesson": "04-gradient-descent",
+  "checks": [
+    {
+      "id": "q-direction",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "The weight is $3$, the slope of the loss there is $-8$, and the learning rate is $0.5$. Where is the weight after one step?",
+      "verify": "3 - 0.5 * (-8) == 7",
+      "options": [
+        {
+          "text": "At $7$",
+          "correct": true,
+          "why": "Right. Subtracting a negative number adds, so the weight goes up by 4."
+        },
+        {
+          "text": "At $-1$",
+          "correct": false,
+          "why": "This adds rate times slope. That walks uphill, because it goes along the slope instead of against it."
+        },
+        {
+          "text": "At $11$",
+          "correct": false,
+          "why": "This subtracts the whole slope. The learning rate has to shrink it first."
+        },
+        {
+          "text": "At $-5$",
+          "correct": false,
+          "why": "This adds the slope and leaves out the learning rate, so it makes two mistakes at once."
+        }
+      ],
+      "explanation": "The rule is old weight minus rate times slope: $3 - 0.5 \\times (-8) = 3 + 4 = 7$. A negative slope means that the loss falls when the weight grows, so the weight grows."
+    },
+    {
+      "id": "q-curve",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "After 200 steps your loss has gone from $2.300$ to $2.291$, a little lower at every step. What do you try first?",
+      "options": [
+        {
+          "text": "Raise the learning rate about three times",
+          "correct": true,
+          "why": "Right. A smooth, slow fall is the sign of a rate that is too small."
+        },
+        {
+          "text": "Lower the learning rate about three times",
+          "correct": false,
+          "why": "That is the cure for a loss that climbs or jumps. Here it would make a slow run slower."
+        },
+        {
+          "text": "Stop, because the loss has converged",
+          "correct": false,
+          "why": "It is still falling at every step. Slow is not the same as finished."
+        },
+        {
+          "text": "Add more rows to the data set",
+          "correct": false,
+          "why": "More data does not change the length of a step, and that is what holds this run back."
+        }
+      ],
+      "explanation": "The loss falls smoothly, so the direction is right and the steps are too short. A larger learning rate gives longer steps for the same work. If the loss starts to climb, you have found the limit, and you go back a little."
+    },
+    {
+      "id": "q-limit",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A model has one weight, and its loss is a bowl with curvature $8$. Above which learning rate does the loss grow instead of fall?",
+      "answer": 0.25,
+      "tolerance": 0.001,
+      "verify": "2 / 8",
+      "explanation": "Each step multiplies the gap to the best weight by $1 - \\eta h$. Its size passes 1 when $\\eta$ passes $2 / h$, and $2 / 8 = 0.25$. Half of that, $1 / 8 = 0.125$, would land on the lowest point in one step."
+    },
+    {
+      "id": "q-batch",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Why does training usually read 32 or 256 random rows for each step, and not the whole data set?",
+      "options": [
+        {
+          "text": "Many rough steps get further than a few exact ones",
+          "correct": true,
+          "why": "Right. In the lab, 300 rough steps beat 3 exact ones after the same amount of reading."
+        },
+        {
+          "text": "The slope from a few rows is more accurate",
+          "correct": false,
+          "why": "It is less accurate. The gain is that it costs so much less to work out."
+        },
+        {
+          "text": "The model only has to learn from part of the data",
+          "correct": false,
+          "why": "Every row still gets its turn. One pass goes through all the batches."
+        },
+        {
+          "text": "Small batches make the loss surface rounder",
+          "correct": false,
+          "why": "The surface stays as it is. Scaling the columns is what changes its shape."
+        }
+      ],
+      "explanation": "A slope from a random group of rows is roughly right and costs a small share of the reading. In the time that one exact step takes, you can take a hundred rough ones, and they carry you further."
+    },
+    {
+      "id": "q-scale",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "One column holds ages up to 80, and another holds salaries up to 90,000. You train on the raw columns. What goes wrong?",
+      "options": [
+        {
+          "text": "The rate must be tiny for salaries, so the age weight crawls",
+          "correct": true,
+          "why": "Right. One learning rate has to serve both columns, and the larger one decides."
+        },
+        {
+          "text": "The model ignores salaries, because the numbers are too large",
+          "correct": false,
+          "why": "The opposite: large inputs give large slopes, so they rule the training."
+        },
+        {
+          "text": "The best possible line gets worse than on scaled columns",
+          "correct": false,
+          "why": "The best line predicts the same in both cases. Only the walk towards it differs."
+        },
+        {
+          "text": "The rate must be large for salaries, so the age weight explodes",
+          "correct": false,
+          "why": "Large inputs give steep slopes, and steep slopes need a small rate, not a large one."
+        }
+      ],
+      "explanation": "The loss is very sharply curved in the direction of the salary weight, and the sharpest direction sets the limit for the learning rate. At a rate that is safe for salaries, the age weight and the bias hardly move."
+    }
+  ],
+  "questions": [
+    {
+      "id": "two-steps",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "The loss is $L(w) = (w - 5)^2$, so its slope is $2(w - 5)$. Start at $w = 1$ with a learning rate of $0.25$. Where is $w$ after two steps?",
+      "answer": 4,
+      "tolerance": 0.01,
+      "verify": "(1 - 0.25 * 2 * (1 - 5)) - 0.25 * 2 * ((1 - 0.25 * 2 * (1 - 5)) - 5)",
+      "explanation": "The first slope is $2(1 - 5) = -8$, so $w$ becomes $1 + 2 = 3$. The second slope is $2(3 - 5) = -4$, so $w$ becomes $3 + 1 = 4$. The slope has to be worked out again before the second step."
+    },
+    {
+      "id": "loop-order",
+      "type": "order",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "Put one step of gradient descent with mini-batches in order.",
+      "items": [
+        "Pick the next random group of rows",
+        "Predict their targets with the current weights",
+        "Subtract the targets to get the misses",
+        "Work out the slope for every weight",
+        "Move every weight against its slope"
+      ],
+      "explanation": "You need predictions to know the misses, the misses to know the slopes, and the slopes to know the step. The new weights are then used for the next batch."
+    },
+    {
+      "id": "shorter-steps",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "The learning rate stays at $0.1$ for the whole run, but the steps get shorter and shorter. Why?",
+      "options": [
+        {
+          "text": "The ground gets flatter, so the slope shrinks",
+          "correct": true,
+          "why": "Right. The rate is fixed, and the other factor in the product goes to 0."
+        },
+        {
+          "text": "The optimiser lowers the rate as the loss falls",
+          "correct": false,
+          "why": "Plain gradient descent never touches the rate. Schedules that do so come in lesson 12."
+        },
+        {
+          "text": "The weights get larger, so they are harder to move",
+          "correct": false,
+          "why": "The step does not depend on the size of the weight, only on the rate and the slope."
+        },
+        {
+          "text": "The loss is averaged over more rows near the end",
+          "correct": false,
+          "why": "Every step averages over the same number of rows, from the first to the last."
+        }
+      ],
+      "explanation": "The length of a step is the rate times the slope. In a bowl the ground gets flatter as you come closer to the bottom, so the slope shrinks, and the steps shrink with it."
+    },
+    {
+      "id": "four-curves",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "Four runs start from the same weights and differ only in the learning rate. Here is the loss at the start and after 10, 20 and 30 steps. Which run has a workable rate?",
+      "options": [
+        {
+          "text": "`50, 12, 4.1, 3.6`",
+          "correct": true,
+          "why": "Right. It drops fast at first, then levels off, with no jumps."
+        },
+        {
+          "text": "`50, 49.8, 49.6, 49.4`",
+          "correct": false,
+          "why": "This one sinks smoothly but barely moves, so the rate is too small."
+        },
+        {
+          "text": "`50, 71, 102, 146`",
+          "correct": false,
+          "why": "This one climbs from the start. Every step overshoots by more than the last."
+        },
+        {
+          "text": "`50, 22, 61, 35`",
+          "correct": false,
+          "why": "This one jumps up and down. Some steps help and others throw it back, so the rate is too large."
+        }
+      ],
+      "explanation": "A workable rate gives a steep fall that flattens out. A flat, smooth line asks for a larger rate, and a line that climbs or jumps asks for a smaller one."
+    },
+    {
+      "id": "nan-loss",
+      "type": "multi",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "The first losses of a run are `12.0`, `340.0`, `91000.0`, `inf` and `nan`. Which of these are sensible things to try?",
+      "options": [
+        {
+          "text": "Start again with a rate ten times smaller",
+          "correct": true,
+          "why": "Right. Shorter steps stop the overshooting."
+        },
+        {
+          "text": "Check whether some column holds very large numbers",
+          "correct": true,
+          "why": "Right. Such a column lowers the largest safe rate, as the clinic data showed."
+        },
+        {
+          "text": "Let it train for longer, until it recovers",
+          "correct": false,
+          "why": "Weights that are `nan` stay `nan`, whatever you add or subtract."
+        },
+        {
+          "text": "Raise the rate, so that it gets past the peak",
+          "correct": false,
+          "why": "The steps are already too long. Longer ones make it explode sooner."
+        }
+      ],
+      "explanation": "A loss that climbs from the first step means that every step overshoots. Either the rate is too large, or a column with large numbers makes the surface so sharp that a normal rate is too large for it. Once a weight is `nan`, no further step can repair it."
+    },
+    {
+      "id": "one-step-rate",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A loss is a bowl in one weight, with curvature $4$. Which learning rate lands on the lowest point in a single step?",
+      "answer": 0.25,
+      "tolerance": 0.001,
+      "verify": "1 / 4",
+      "explanation": "The gap to the best weight is multiplied by $1 - \\eta h$. It becomes 0 when $\\eta = 1 / h$, which is $1 / 4 = 0.25$ here. Check: $1 - 0.25 \\times 4 = 0$."
+    },
+    {
+      "id": "gap-after-step",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A bowl has curvature $5$, and the weight is $10$ below the best one. You take one step at a rate of $0.3$. Where do you land?",
+      "verify": "(1 - 0.3 * 5) * -10 == 5",
+      "options": [
+        {
+          "text": "$5$ above the best weight",
+          "correct": true,
+          "why": "Right. You crossed over and halved the distance."
+        },
+        {
+          "text": "$5$ below the best weight",
+          "correct": false,
+          "why": "The distance is right, but the multiplier is negative, so you change sides."
+        },
+        {
+          "text": "$15$ above the best weight",
+          "correct": false,
+          "why": "That is the length of the step. You started 10 below, so 5 of it lies beyond the best weight."
+        },
+        {
+          "text": "$7$ below the best weight",
+          "correct": false,
+          "why": "This takes away 0.3 of the gap and forgets the curvature."
+        }
+      ],
+      "explanation": "The multiplier is $1 - 0.3 \\times 5 = -0.5$. The minus sign means that you cross to the other side, and the $0.5$ means that the gap is half of what it was. So you end 5 above the best weight."
+    },
+    {
+      "id": "limit-from-data",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "A model predicts $w \\times x$ and is scored by mean squared error. The data has two rows, with $x = 1$ and $x = 3$. What is the largest learning rate that does not diverge?",
+      "answer": 0.2,
+      "tolerance": 0.001,
+      "verify": "2 / (2 * (1**2 + 3**2) / 2)",
+      "explanation": "The curvature is twice the average of $x^2$: $2 \\times (1 + 9) / 2 = 10$. The limit is $2 / 10 = 0.2$. The targets play no part. They decide where the lowest point is, not how sharply the bowl curves."
+    },
+    {
+      "id": "steps-per-pass",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "warmup",
+      "prompt": "You have $500$ rows and use batches of $40$. The last batch may be smaller. How many steps does one pass over the data take?",
+      "answer": 13,
+      "tolerance": 0.01,
+      "verify": "-(-500 // 40)",
+      "explanation": "Twelve full batches use 480 rows. The 20 rows that are left make one shorter batch, so there are 13 steps. If you forget the last batch, some rows are never used in that pass."
+    },
+    {
+      "id": "quieter-slope",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "A slope from $25$ random rows is typically off by $12$. About how far off is a slope from $100$ random rows?",
+      "verify": "12 / (100 / 25) ** 0.5 == 6",
+      "options": [
+        {
+          "text": "About $6$",
+          "correct": true,
+          "why": "Right. Four times the rows, half the error."
+        },
+        {
+          "text": "About $3$",
+          "correct": false,
+          "why": "This divides by 4. The error shrinks with the square root of the rows, which is slower."
+        },
+        {
+          "text": "About $12$",
+          "correct": false,
+          "why": "More rows do help, because lucky and unlucky rows cancel each other out."
+        },
+        {
+          "text": "About $0$",
+          "correct": false,
+          "why": "Only reading every row gives the exact slope."
+        }
+      ],
+      "explanation": "The typical error shrinks with the square root of the number of rows. Four times as many rows cut it to a half, so about 6. That is why large batches give less and less for their cost."
+    },
+    {
+      "id": "scale-by-hand",
+      "type": "numeric",
+      "objective": 4,
+      "difficulty": "warmup",
+      "prompt": "A column of ages has an average of $46$ and a standard deviation of $18$. What does an age of $82$ become after standardising?",
+      "answer": 2,
+      "tolerance": 0.01,
+      "verify": "(82 - 46) / 18",
+      "explanation": "Subtract the average, then divide by the standard deviation: $(82 - 46) / 18 = 36 / 18 = 2$. This person is two typical distances above the average."
+    },
+    {
+      "id": "scaling-facts",
+      "type": "multi",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "You standardise every column and train a linear model again. What is true?",
+      "options": [
+        {
+          "text": "The lowest possible loss stays the same",
+          "correct": true,
+          "why": "Right. Each weight can undo the scaling of its own column."
+        },
+        {
+          "text": "New rows need the averages and spreads of the training rows",
+          "correct": true,
+          "why": "Right. Otherwise the same patient would get another number than during training."
+        },
+        {
+          "text": "A larger learning rate becomes safe",
+          "correct": true,
+          "why": "Right. In the lab the limit went from 0.000014 to 0.25."
+        },
+        {
+          "text": "The weights keep the values they had before",
+          "correct": false,
+          "why": "They change, because each one now belongs to a column in other units."
+        },
+        {
+          "text": "The valley becomes perfectly round",
+          "correct": false,
+          "why": "It becomes rounder. Columns that move together still leave a long, narrow direction."
+        }
+      ],
+      "explanation": "Scaling changes the shape of the loss surface and so the walk, not the destination. The model has to see new rows on the same scale, so the averages and standard deviations of the training rows belong to the model."
+    },
+    {
+      "id": "flat-ground",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A run on a network with hidden layers has stopped, because every slope is close to $0$. What do you know for certain?",
+      "options": [
+        {
+          "text": "The ground here is flat, and steps lead nowhere",
+          "correct": true,
+          "why": "Right. That is all a slope can tell you."
+        },
+        {
+          "text": "The weights here give the lowest loss there is",
+          "correct": false,
+          "why": "This holds for a single bowl. A network with hidden layers can have many valleys."
+        },
+        {
+          "text": "The learning rate was too large for this run",
+          "correct": false,
+          "why": "A rate that is too large makes the loss climb. It does not flatten the ground."
+        },
+        {
+          "text": "The loss at this place has to be close to 0",
+          "correct": false,
+          "why": "Flat says nothing about height. In the lab the walk ended at a loss of 16."
+        }
+      ],
+      "explanation": "A slope of 0 gives a step of 0, wherever you are. That happens at the lowest point, but also at the bottom of a smaller valley. Only the ground near you has been measured."
+    }
+  ]
+}

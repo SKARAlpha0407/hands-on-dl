@@ -1,0 +1,18 @@
+---
+/** The one sentence to remember. One or two per lesson. */
+import { uniqueId } from '../layouts/page-context';
+import Icon from './Icon.astro';
+const id = uniqueId(Astro.request, 'key-idea');
+---
+<div class="key-idea" role="note" aria-labelledby={id}>
+  <p class="label" id={id}><Icon name="key" size={22} />Key idea</p>
+  <div class="flow idea"><slot /></div>
+</div>
+
+<style>
+  .key-idea { max-width: calc(var(--measure) + 5rem); margin-block: 2rem; padding: 1.375rem 1.5rem 1.5rem; border-radius: var(--radius); background: var(--land); }
+  .label { display: flex; align-items: center; gap: 0.4rem; margin-left: -0.15rem; font-weight: 600; }
+  .label :global(svg) { color: var(--contour); }
+  .idea { margin-top: 0.375rem; font: 600 1.375rem/1.4 var(--font-head); }
+  .idea :global(.katex) { font-size: 1em; }
+</style>

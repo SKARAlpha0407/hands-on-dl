@@ -1,0 +1,47 @@
+---
+/**
+ * The topographic motif: contour lines of a made-up loss surface, with the trail that gradient
+ * descent takes down it. Decorative, so it is hidden from assistive technology.
+ * The same seed always draws the same map. See src/layouts/contours.ts for the maths.
+ */
+import { contourMap } from '../layouts/contours';
+
+interface Props {
+  seed: number;
+  width?: number;
+  height?: number;
+  /** Number of contour levels. */
+  count?: number;
+  /** Draw the descent on top of the map. */
+  trail?: boolean;
+  class?: string;
+}
+const { seed, width = 760, height = 330, count = 13, trail = true, class: className, ...rest } = Astro.props;
+const map = contourMap(seed, width, height, count);
+const at = (p: { x: number; y: number }) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+const start = map.trail[0];
+const end = map.trail.at(-1);
+const steps = map.trail.slice(1, -1);
+---
+<svg {...rest} class:list={['contours', className]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {map.levels.map((level) => <path class:list={['level', { index: level.index }]} d={level.d} />)}
+  {trail && start && end && (
+    <g class="trail">
+      <path d={`M${map.trail.map(at).join('L')}`} />
+      <path class="steps" d={steps.map((p) => `M${at(p)}h0`).join('')} />
+      <circle class="start" cx={start.x.toFixed(1)} cy={start.y.toFixed(1)} r="6" />
+      <path class="flag" d={`M${at(end)}v-26l17 6.5-17 6.5`} />
+    </g>
+  )}
+</svg>
+
+<style>
+  .contours { display: block; width: 100%; height: 100%; }
+  .level { fill: var(--land-deep); fill-opacity: 0.13; stroke: var(--contour); stroke-width: 0.9; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; }
+  .level.index { stroke-width: 1.8; stroke-opacity: 0.75; }
+  .trail { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .trail > path:first-child { vector-effect: non-scaling-stroke; }
+  .steps { stroke-width: 7; }
+  .start { fill: var(--bg); stroke-width: 2.5; }
+  .flag { fill: var(--ink); }
+</style>

@@ -1,0 +1,105 @@
+---
+/**
+ * Missed questions, brought back on a Leitner schedule (src/lib/quiz/leitner.ts). The questions are read
+ * out of the lesson pages when they are needed, so this page stays small however long the course gets.
+ */
+import { getCollection } from 'astro:content';
+import '../components/code/code.css';
+import '../components/quiz/quiz.css';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { LEARNED, WAITS } from '../lib/quiz/leitner';
+import { url } from '../lib/url';
+import '../styles/prose.css';
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+const titles = Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.data.title]));
+---
+<Base title="Review" description="Questions you missed come back here, one day, three days, a week and three weeks later, until you know them.">
+  <div class="wrap page" data-review-page data-titles={JSON.stringify(titles)} data-lessons-url={url('/lessons/')}>
+    <header>
+      <h1>Review what you missed</h1>
+      <p class="lead">Questions you got wrong come back here after a break. Recalling an answer after some time has passed helps you keep it.</p>
+    </header>
+
+    <noscript><p>Your missed questions are kept in this browser, and reading them takes JavaScript. Turn it on to use this page.</p></noscript>
+
+    <section class="quiz-panel js-only" aria-labelledby="now-title" data-now>
+      <h2 id="now-title" tabindex="-1" data-title>Looking up your questions</h2>
+      <p data-body></p>
+      <p class="link-row" data-buttons>
+        <button class="button" type="button" data-start hidden></button>
+        <button class="button quiet" type="button" data-early hidden>Practise early</button>
+        <a class="button" href={url('/lessons/')} data-browse hidden>Go to the lessons</a>
+        <a class="button quiet" href={url('/progress/')} data-progress-link hidden>See your progress</a>
+      </p>
+    </section>
+
+    <section class="quiz-panel" aria-label="Review question" data-run hidden>
+      <div class="quiz-head">
+        <p class="count" data-count></p>
+        <p>From <a data-from></a></p>
+      </div>
+      <div data-stage></div>
+    </section>
+
+    <section class="how-it-works" aria-labelledby="how-title">
+      <h2 id="how-title">How a question finds its way out</h2>
+      <p class="text">Each missed question sits in one of four boxes. The further down the hill, the longer it waits before it comes back.</p>
+      <ol class="boxes" role="list">
+        {WAITS.map((days, index) => (
+          <li style={`--step: ${index}`}>
+            <strong>Box {index + 1}</strong>
+            <span>{days === 1 ? 'Back the next day' : `Back after ${days} days`}</span>
+            <span class="held js-only" data-box={index + 1}></span>
+          </li>
+        ))}
+        <li class="learned" style={`--step: ${LEARNED - 1}`}>
+          <strong><Icon name="check" />Learned</strong>
+          <span>Off your list</span>
+          <span class="held js-only" data-box={LEARNED}></span>
+        </li>
+      </ol>
+      <ul class="rules">
+        <li>A question you miss starts in box 1.</li>
+        <li>Answer it right on its day, or later, and it moves down one box.</li>
+        <li>Miss it again and it climbs back to box 1. That is normal, and it is the schedule doing its work.</li>
+        <li>You can practise early. A right answer before the day does not move the question, because it does not show yet that the memory lasts.</li>
+      </ul>
+      <p class="text">This way of studying is called the Leitner system. It spends your time on what you find hard, and little on what you know.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { initReview } from '../components/quiz/review-page';
+  initReview();
+</script>
+
+<style>
+  .page { display: grid; gap: 2.5rem; padding-block: 2.5rem 0; }
+  .page > * { min-width: 0; }
+  .lead { max-width: 40rem; margin-top: 1rem; font-size: 1.1875rem; }
+  [data-now] { display: grid; gap: 0.75rem; }
+  [data-now] h2:focus { outline: none; }
+  [data-now] p { max-width: var(--measure); }
+  [data-now] .link-row { margin-top: 0.5rem; }
+  [data-run] .quiz-head { align-items: baseline; }
+  [data-from] { display: inline-block; padding-block: 0.25rem; }
+
+  .how-it-works { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+  .text, .rules { max-width: var(--measure); }
+  .rules { display: grid; gap: 0.5rem; padding-left: 1.5rem; }
+  .rules li::marker { color: var(--contour); }
+
+  /* A flight of steps down the hill: each box a little lower than the one before. */
+  .boxes { display: grid; gap: 0.375rem; padding: 0; list-style: none; }
+  .boxes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.875rem; margin-left: calc(var(--step) * 0.625rem); padding: 0.75rem 1rem; border-top: 2px solid var(--contour); background: var(--land); }
+  .boxes strong { display: inline-flex; align-items: center; gap: 0.35rem; font: 700 1.125rem/1.4 var(--font-head); }
+  .boxes .learned { background: var(--land-deep); }
+  .held { font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (min-width: 48rem) {
+    .boxes { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 0; }
+    .boxes li { display: grid; align-content: start; gap: 0.125rem; min-height: calc(13.5rem - var(--step) * 1.625rem); margin: 0; padding: 0.875rem 1rem; }
+  }
+</style>

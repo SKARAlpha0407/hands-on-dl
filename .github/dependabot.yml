@@ -1,0 +1,42 @@
+version: 2
+
+# A week of waiting gives a bad release time to be found and withdrawn. Security updates do not wait.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: tuesday }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      site:
+        patterns: ['astro', '@astrojs/*', 'katex', 'pagefind', 'satteri', 'vite']
+      editor:
+        patterns: ['@codemirror/*', '@lezer/*']
+      tests:
+        patterns: ['vitest', 'happy-dom', '@playwright/*', '@axe-core/*', 'typescript']
+
+  # A new framework version changes what the labs print. Run the labs again before merging:
+  # .venv/bin/python tools/run_labs.py. Until then, CI says which outputs are out of date.
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5
+    groups:
+      pytorch:
+        patterns: ['torch', 'torchvision']
+      tensorflow:
+        patterns: ['tensorflow', 'keras', 'ai-edge-litert']
+      onnx:
+        patterns: ['onnx', 'onnxruntime', 'onnxscript']
+      tools:
+        patterns: ['*']
+        exclude-patterns: ['torch', 'torchvision', 'tensorflow', 'keras', 'ai-edge-litert', 'onnx', 'onnxruntime', 'onnxscript']
+
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule: { interval: weekly, day: tuesday }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        patterns: ['*']

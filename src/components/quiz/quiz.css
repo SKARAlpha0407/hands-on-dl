@@ -1,0 +1,125 @@
+/* Questions, wherever they are asked: quick checks, the lesson quiz and the review page.
+   Plain CSS rather than scoped styles, because the review page moves questions in from lesson pages. */
+
+.quiz-panel { max-width: calc(var(--measure) + 5rem); padding: 1.5rem; border-radius: var(--radius); background: var(--surface); }
+.quiz-panel .panel-title { margin-bottom: 0.75rem; color: var(--contour); font: 700 1.125rem/1.3 var(--font-head); }
+
+html.js .question[data-waiting], html.js .question .answer-key { display: none; }
+
+.question fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.question .prompt { display: block; width: 100%; padding: 0; font-size: 1.1875rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+.question .prompt:focus { outline: none; }
+.question fieldset > pre { margin-block: 0.75rem; }
+.question .how { margin-top: 0.25rem; color: var(--ink-2); }
+.question :not(pre) > code { padding: 0.1em 0.32em; border-radius: 4px; background: var(--surface-2); overflow-wrap: anywhere; }
+.question .katex { font-size: 1.08em; }
+
+/* ---------- Options and items ---------- */
+
+.question :is(.options, .items) { display: grid; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.question .option label,
+.question .item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.question .option input { width: 1.25rem; height: 1.25rem; margin: 0; }
+.question .option label:has(:enabled):hover { border-color: var(--ink-2); }
+.question .option label:has(:enabled:checked) { border-color: var(--water); background: var(--water-soft); box-shadow: inset 0 0 0 1px var(--water); }
+.question .option label:has(:focus-visible) { outline: 3px solid var(--water); outline-offset: 2px; }
+.question .option input:focus-visible { outline: none; }
+.question .choice-text { overflow-wrap: anywhere; }
+.question .option :disabled { opacity: 1; }
+
+.question .item { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0.25rem 0.25rem 0.25rem 0; user-select: none; }
+:is(.question[data-result], html:not(.js) .question) .item { grid-template-columns: minmax(0, 1fr); padding: 0.5rem 0.875rem; user-select: auto; }
+.question .grip { display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; margin-right: -0.75rem; color: var(--ink-2); cursor: grab; touch-action: none; }
+.question[data-result] .grip { display: none; }
+.question .item[data-dragging] { position: relative; z-index: 1; border-color: var(--water); background: var(--water-soft); cursor: grabbing; }
+.question .item[data-dragging] .grip { cursor: grabbing; }
+.question .moves { display: flex; gap: 0.25rem; }
+.question .moves button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--ink); }
+.question .moves button:hover { background: var(--surface-2); }
+.question .moves button[aria-disabled="true"] { color: var(--rule); cursor: default; }
+.question .moves button[aria-disabled="true"]:hover { background: none; }
+.question .moves .up { transform: rotate(180deg); }
+
+.question .tag { grid-column: 2 / -1; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+.question .item .tag { grid-column: 1 / -1; }
+.question .tag svg { flex: none; }
+.question [data-state="good"] .tag { color: var(--good); }
+.question [data-state="bad"] .tag { color: var(--bad); }
+.question .option[data-state="good"] label, .question .item[data-state="good"] { border-color: var(--good); background: var(--good-soft); }
+.question .option[data-state="bad"] label, .question .item[data-state="bad"] { border-color: var(--bad); background: var(--bad-soft); }
+
+/* ---------- Numbers ---------- */
+
+.question .number { margin-top: 1rem; }
+.question .number label { display: block; margin-bottom: 0.25rem; font-weight: 600; }
+.question .number-row { display: flex; align-items: center; gap: 0.625rem; }
+.question .number input { width: 100%; max-width: 14rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--ink-2); border-radius: var(--radius); background: var(--bg); color: var(--ink); font-family: var(--font-code); }
+.question .number input[aria-invalid] { border-color: var(--bad); }
+.question .number input:disabled { border-color: var(--rule); opacity: 1; -webkit-text-fill-color: var(--ink); }
+
+/* ---------- Checking and feedback ---------- */
+
+.question .problem { color: var(--bad); font-weight: 600; }
+.question .problem:not(:empty) { margin-top: 0.75rem; }
+.question .actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.25rem; }
+.question .feedback > * + * { margin-top: 0.625rem; }
+.question .feedback > :first-child { margin-top: 1.25rem; }
+.question .verdict { display: flex; align-items: center; gap: 0.5rem; font: 700 1.25rem/1.3 var(--font-head); }
+.question .verdict svg { flex: none; box-sizing: content-box; padding: 0.2rem; border-radius: 50%; }
+.question .verdict[data-tone="good"] { color: var(--good); }
+.question .verdict[data-tone="good"] svg { background: var(--good-soft); }
+.question .verdict[data-tone="partly"] { color: var(--warn); }
+.question .verdict[data-tone="partly"] svg { background: var(--warn-soft); }
+.question .verdict[data-tone="bad"] { color: var(--bad); }
+.question .verdict[data-tone="bad"] svg { background: var(--bad-soft); }
+.question :is(.whys, .solution) { display: grid; gap: 0.625rem; padding-left: 1.5rem; }
+.question :is(.whys, .solution) li::marker { color: var(--contour); font-weight: 600; }
+/* Beats the paragraph spacing a lesson gives to lists written in Markdown. */
+.question .whys p + p { margin-top: 0; }
+.question .aside { color: var(--ink-2); }
+.question .aside a { display: inline-block; padding-block: 0.25rem; }
+
+/* Without JavaScript every question is on show, one under the other. */
+.question .answer-key > * + * { margin-top: 0.625rem; }
+.question .answer-key summary { min-height: 2.75rem; padding-block: 0.5rem; font-weight: 600; }
+html:not(.js) .quiz .question + .question { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+
+/* ---------- The lesson quiz ---------- */
+
+.quiz-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; margin-bottom: 1.5rem; color: var(--ink-2); }
+.quiz-head .count { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.quiz-head .trail { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; height: 1.5rem; margin: 0.25rem 0 0; padding: 0; background: linear-gradient(var(--contour), var(--contour)) center / 100% 1.5px no-repeat; list-style: none; }
+.trail li { flex: none; width: 0.75rem; height: 0.75rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--surface); }
+.trail li[data-state="right"] { border-color: var(--good); background: var(--good); }
+.trail li[data-state="wrong"] { border-color: var(--bad); border-radius: 1px; background: var(--surface); transform: rotate(45deg); }
+.trail li[data-here] { width: 1.25rem; height: 1.25rem; border-width: 3px; }
+.trail li[data-here][data-state="wrong"] { width: 1rem; height: 1rem; }
+.trail li[data-here][data-state="ahead"] { border-color: var(--ink); }
+
+.quiz .summary > * + * { margin-top: 1rem; }
+.quiz .summary h3:focus { outline: none; }
+.quiz .summary h4 { font-size: 1.125rem; }
+.quiz .summary ul { display: grid; gap: 0.375rem; margin-top: 0.5rem; padding-left: 1.5rem; }
+.quiz .summary li::marker { color: var(--contour); }
+.quiz .summary p { max-width: var(--measure); }
+
+@media (max-width: 30rem) {
+  .quiz-panel { padding: 1.125rem 1rem; }
+  .question .moves { flex-direction: column; gap: 0; }
+  .question .actions .button, .quiz .summary .button { flex: 1 1 100%; }
+}
+@media (forced-colors: active) {
+  .question :is([data-state="good"], [data-state="bad"]) { outline: 2px solid; }
+  .trail li[data-state="right"] { background: CanvasText; }
+}
+@media print { .question .actions, .question .grip, .question .moves, .quiz-head { display: none; } }

@@ -1,0 +1,16 @@
+---
+/** Source code, highlighted at build time with the site's own colours (see code.css). */
+import { Code } from 'astro:components';
+import './code.css';
+
+interface Props {
+  code: string;
+  /** Names the block for screen readers. It can be focused, so that the keyboard can scroll it. */
+  label: string;
+  /** Python, unless it is a command for the terminal. */
+  lang?: 'python' | 'bash';
+  class?: string;
+}
+const { code, label, lang = 'python', class: className } = Astro.props;
+---
+<Code code={code} lang={lang} theme="css-variables" role="group" aria-label={label} class={className} />

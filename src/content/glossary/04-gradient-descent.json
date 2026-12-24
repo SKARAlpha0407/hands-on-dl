@@ -1,0 +1,83 @@
+{
+  "lesson": "04-gradient-descent",
+  "terms": [
+    {
+      "id": "gradient-descent",
+      "term": "Gradient descent",
+      "short": "A way to improve a model: measure the slope of the loss for every weight, move each weight a little against its slope, and repeat.",
+      "also": ["steepest descent"]
+    },
+    {
+      "id": "learning-rate",
+      "term": "Learning rate",
+      "short": "The number that turns a slope into a step. The step is the learning rate times the slope. You choose it; the model does not learn it.",
+      "also": ["step size", "lr", "eta"]
+    },
+    {
+      "id": "hyperparameter",
+      "term": "Hyperparameter",
+      "short": "A setting you choose before training, such as the learning rate or the batch size. Training changes the weights, but not the hyperparameters.",
+      "also": []
+    },
+    {
+      "id": "step",
+      "term": "Step",
+      "short": "One update of all the weights: measure the slopes, then move. A pass over the data can hold one step or thousands, depending on the batch size.",
+      "also": ["iteration", "update"]
+    },
+    {
+      "id": "loss-curve",
+      "term": "Loss curve",
+      "short": "A chart of the loss after every step or every pass over the data. Its shape tells you whether the learning rate is too small, workable or too large.",
+      "also": ["training curve"]
+    },
+    {
+      "id": "convergence",
+      "term": "Convergence",
+      "short": "The point where more steps hardly change the loss any more. It means that the walk has stopped, not that the model is good.",
+      "also": ["converge"]
+    },
+    {
+      "id": "divergence",
+      "term": "Divergence",
+      "short": "Training that gets worse with every step, because each step lands further from the lowest point than the last one. The loss climbs until it prints inf or nan.",
+      "also": ["diverge", "blowing up"]
+    },
+    {
+      "id": "curvature",
+      "term": "Curvature",
+      "short": "How much the slope changes when a weight moves by 1. Sharply curved ground needs a small learning rate. In a bowl with curvature h, the limit is 2 / h.",
+      "also": ["second derivative"]
+    },
+    {
+      "id": "local-minimum",
+      "term": "Local minimum",
+      "short": "The bottom of a valley that is not the deepest one. The slope there is 0, so gradient descent stops, although a lower loss exists elsewhere.",
+      "also": ["local optimum"]
+    },
+    {
+      "id": "mini-batch",
+      "term": "Mini-batch",
+      "short": "A small random group of rows, often 32 to 256, used to estimate the slope for one step instead of reading the whole data set.",
+      "also": ["minibatch"]
+    },
+    {
+      "id": "stochastic-gradient-descent",
+      "term": "Stochastic gradient descent",
+      "short": "Gradient descent with slopes estimated from random rows. Strictly it means one row for each step, but in practice the name covers mini-batches too.",
+      "also": ["SGD"]
+    },
+    {
+      "id": "feature-scaling",
+      "term": "Feature scaling",
+      "short": "Bringing all input columns to a similar size before training. Standardising is the usual way: subtract the average of a column, then divide by its standard deviation.",
+      "also": ["standardising", "standardisation", "normalisation"]
+    },
+    {
+      "id": "standard-deviation",
+      "term": "Standard deviation",
+      "short": "The typical distance of the values in a column from their average. It is in the units of the column: years for ages, minutes for times.",
+      "also": ["spread", "std"]
+    }
+  ]
+}

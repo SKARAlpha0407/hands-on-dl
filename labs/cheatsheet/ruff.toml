@@ -1,0 +1,6 @@
+# The cheatsheet shows two snippets next to each other, so code is wrapped earlier here.
+extend = "../../pyproject.toml"
+line-length = 58
+
+[lint.pycodestyle]
+max-line-length = 88

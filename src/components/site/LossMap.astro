@@ -1,0 +1,192 @@
+---
+/**
+ * The picture on the home page: a loss surface drawn as a topographic map. The visitor drops a marker
+ * and gradient descent walks it downhill. Everything here is drawn at build time, so the map and the
+ * first walk are there without JavaScript. The behaviour is in loss-map.ts, the maths in terrain.ts.
+ *
+ * Two parts, so that the page can place them apart: <LossMap part="map" /> and <LossMap part="legend" />.
+ */
+import { rings, toPath, type Point } from '../../layouts/contours';
+import Icon from '../Icon.astro';
+import { hillshade } from './hillshade';
+import { pace, PROFILE, profile, SCALE, trail } from './loss-map-draw';
+import { descend, describe, FIRST_START, HEIGHT, HILLTOPS, HOLLOWS, loss, RATE, WIDTH } from './terrain';
+
+interface Props { part: 'map' | 'legend'; class?: string }
+const { part, class: className } = Astro.props;
+
+const first = descend(FIRST_START);
+const width = WIDTH * SCALE;
+const height = HEIGHT * SCALE;
+const terrain = {
+  width,
+  height,
+  loss: (p: Point) => loss({ x: p.x / SCALE, y: p.y / SCALE }),
+  gradient: () => ({ x: 0, y: 0 }),
+};
+const INTERVAL = 0.2;
+const TOP = 4.4;
+const values = Array.from({ length: Math.round(TOP / INTERVAL) }, (_, i) => TOP - i * INTERVAL);
+const levels = values.map((value, i) => ({
+  value,
+  loops: rings(terrain, value, 9),
+  index: Math.round(value / INTERVAL) % 5 === 0,
+  depth: Math.round((100 * i) / (values.length - 1)),
+}));
+
+/** The ring around a hollow at a little above its floor: the water that has gathered there. */
+const lakes = HOLLOWS.map((hollow, i) => {
+  const ring = rings(terrain, loss(hollow) + [0.13, 0.1, 0.08][i]!, 6)
+    .map((loop) => ({ loop, away: Math.hypot(loop.reduce((s, p) => s + p.x, 0) / loop.length - hollow.x * SCALE, loop.reduce((s, p) => s + p.y, 0) / loop.length - hollow.y * SCALE) }))
+    .sort((a, b) => a.away - b.away)[0]!.loop;
+  return { d: toPath(ring), x: hollow.x * SCALE, y: Math.max(...ring.map((p) => p.y)), depth: loss(hollow).toFixed(2) };
+});
+
+/** Numbers on the thick contour lines, turned along the line. `near` is where on the map each one should sit. */
+const numbers = [
+  { value: 1, near: { x: 610, y: 560 } }, { value: 1, near: { x: 290, y: 175 } }, { value: 2, near: { x: 640, y: 690 } },
+  { value: 2, near: { x: 560, y: 345 } }, { value: 3, near: { x: 235, y: 90 } }, { value: 3, near: { x: 160, y: 600 } }, { value: 3, near: { x: 880, y: 90 } },
+].flatMap(({ value, near }) => {
+  const loops = levels.find((level) => Math.abs(level.value - value) < 1e-6)!.loops;
+  let best: { p: Point; a: Point; b: Point; away: number } | undefined;
+  for (const loop of loops) loop.forEach((p, i) => {
+    const away = Math.hypot(p.x - near.x, p.y - near.y);
+    if (!best || away < best.away) best = { p, a: loop.at(i - 3)!, b: loop[(i + 3) % loop.length]!, away };
+  });
+  if (!best || best.away > 90) return [];
+  let turn = (Math.atan2(best.b.y - best.a.y, best.b.x - best.a.x) * 180) / Math.PI;
+  if (turn > 90) turn -= 180;
+  if (turn < -90) turn += 180;
+  return [{ value, x: best.p.x, y: best.p.y, turn: Math.round(turn), depth: Math.round((100 * (TOP - value)) / (TOP - INTERVAL)) }];
+});
+const tone = (depth: number) => `--depth: ${depth}%`;
+---
+{part === 'map' && (
+  <div class:list={['loss-map', className]} data-loss-map>
+    <div class="surface" data-surface role="img" aria-label={`A map of a loss surface with three hollows. A walk downhill is drawn on it. ${describe(first)}`}>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" style={`--pace: ${pace(first.length)}ms`} data-drawing>
+        {levels.map((level) => <path class:list={['level', { index: level.index }]} style={tone(level.depth)} d={level.loops.map(toPath).join('')} />)}
+        {(['shadow', 'light'] as const).map((side) => (
+          <Fragment>
+            <mask id={`relief-${side}`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><image href={hillshade(side)} width={width} height={height} preserveAspectRatio="none" /></mask>
+            <rect class={side} width={width} height={height} mask={`url(#relief-${side})`} />
+          </Fragment>
+        ))}
+        {levels.filter((level) => level.index).map((level) => <path class="over" d={level.loops.map(toPath).join('')} />)}
+        {lakes.map((lake) => <path class="lake" d={lake.d} />)}
+        {numbers.map((number) => <text class="number" style={tone(number.depth)} transform={`translate(${number.x.toFixed(1)} ${number.y.toFixed(1)}) rotate(${number.turn})`} dy="0.35em">{number.value}</text>)}
+        {HILLTOPS.map((top) => (
+          <g class="top" transform={`translate(${(top.x * SCALE).toFixed(1)} ${(top.y * SCALE).toFixed(1)})`}>
+            <path d="M0-8 8 6H-8Z" /><text y="29">{loss(top).toFixed(1)}</text>
+          </g>
+        ))}
+        {lakes.map((lake) => <text class="depth" x={lake.x.toFixed(1)} y={(lake.y + 25).toFixed(1)}>{lake.depth}</text>)}
+        <g data-old></g>
+        <g class="trail" data-trail set:html={trail(first)} />
+        <g class="cross" data-cross data-off><path d="M-22 0h14M8 0h14M0-22v14M0 8v14" /><circle r="3" /></g>
+      </svg>
+    </div>
+    <p class="hint js-only" data-hint aria-hidden="true"><Icon name="key" size={18} /><span class="mouse">Click anywhere to drop a marker</span><span class="touch">Tap anywhere to drop a marker</span></p>
+  </div>
+)}
+
+{part === 'legend' && (
+  <div class:list={['legend', className]} data-loss-legend>
+    <figure>
+      <svg viewBox={`0 0 ${PROFILE.width} ${PROFILE.height}`} aria-hidden="true" focusable="false" style={`--pace: ${pace(first.length)}ms`} data-profile-drawing>
+        <path class="axis" d={`M${PROFILE.left} ${PROFILE.top}V${PROFILE.height - PROFILE.bottom}H${PROFILE.width - PROFILE.right}`} />
+        <g data-profile set:html={profile(first)} />
+        <text x={PROFILE.left + 6} y={PROFILE.top + 11}>loss</text>
+        <text class="end" x={PROFILE.width - PROFILE.right} y={PROFILE.height - 6} data-profile-steps>{first.length - 1} steps</text>
+        <text class="end" x={PROFILE.left - 6} y={PROFILE.height - PROFILE.bottom + 4}>0</text>
+      </svg>
+    </figure>
+    <div>
+      <p data-say>This walk began on a hill and got stuck in a hollow at loss {loss(first.at(-1)!).toFixed(2)}. There is a deeper one. Where would you start to reach it?</p>
+      <button type="button" class="button quiet js-only" data-random>Drop one at random</button>
+    </div>
+    <p class="visually-hidden" role="status" data-live></p>
+    <p class="visually-hidden" id="map-keys">Move the marker with the arrow keys, or hold Shift for larger moves. Press Enter to drop it.</p>
+    <details>
+      <summary><Icon name="down" size={18} class="chevron" />What this map shows</summary>
+      <p>
+        Every spot on the map stands for one choice of two weights, the numbers a model learns. The height is the loss: how wrong the
+        model is with those weights. The marker cannot see the map. It feels the slope under its feet and steps downhill, {RATE} times the
+        slope each time. That is gradient descent, and it trains networks with millions of weights in the same way. The hills are
+        made up. The walk is computed as you watch.
+      </p>
+    </details>
+  </div>
+)}
+
+<style>
+  .loss-map { position: relative; min-height: 0; overflow: hidden; background: var(--bg); }
+  .surface { position: absolute; inset: 0; }
+  .surface:focus-visible { outline-offset: -3px; }
+  :global(html.js) .surface { cursor: crosshair; touch-action: manipulation; }
+  .surface svg { display: block; width: 100%; height: 100%; }
+
+  .level { fill: color-mix(in oklab, var(--bg), var(--land-deep) var(--depth)); stroke: var(--contour); stroke-width: 0.9; stroke-opacity: 0.6; vector-effect: non-scaling-stroke; }
+  .over { fill: none; stroke: var(--contour); stroke-width: 1.9; stroke-opacity: 0.85; vector-effect: non-scaling-stroke; }
+  .shadow { fill: light-dark(color-mix(in oklab, var(--land-deep), var(--good) 45%), var(--bg)); opacity: 0.62; }
+  .light { fill: light-dark(var(--bg), var(--land-deep)); opacity: 0.6; }
+  .lake { fill: var(--water-soft); stroke: var(--water); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  text { font: 600 19px/1 var(--font-body); }
+  .number, .depth, .top text { text-anchor: middle; paint-order: stroke; stroke-linejoin: round; }
+  .number { fill: var(--contour); stroke: color-mix(in oklab, var(--bg), var(--land-deep) var(--depth)); stroke-width: 9; }
+  .depth { fill: var(--water); stroke: var(--land-deep); stroke-width: 5; font-style: italic; }
+  .top path { fill: var(--contour); }
+  .top text { fill: var(--contour); stroke: var(--bg); stroke-width: 5; }
+
+  .loss-map :global(.trail path), .loss-map :global(.old path) { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .loss-map :global(.trail circle) { fill: var(--ink); }
+  .loss-map :global(.trail .start) { fill: var(--bg); stroke: var(--ink); stroke-width: 3.5; }
+  .loss-map :global(.trail .flag path) { fill: var(--ink); }
+  .loss-map :global(.old path) { stroke-width: 1.8; stroke-dasharray: 2 6; opacity: 0.75; }
+  .cross path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .cross circle { fill: var(--ink); }
+  .cross[data-off] { display: none; }
+
+  .hint { position: absolute; left: 50%; bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; width: max-content; max-width: calc(100% - 2rem); padding: 0.375rem 0.75rem; border: 1px solid var(--contour); border-radius: var(--radius); background: var(--bg); font-weight: 600; font-size: 1rem; line-height: 1.4; pointer-events: none; transform: translateX(-50%); }
+  .hint :global(svg) { color: var(--contour); }
+  .hint .touch { display: none; }
+
+  .legend { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.75rem 1.25rem; align-items: start; }
+  .legend figure svg { display: block; width: 100%; height: auto; }
+  .legend text { fill: var(--ink-2); font-size: 14px; font-weight: 400; }
+  .legend .end { text-anchor: end; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+  .legend :global(.ground) { fill: var(--land); stroke: var(--land); stroke-width: 0.7; }
+  .legend :global(.line) { fill: none; stroke: var(--contour); stroke-width: 2.4; stroke-linecap: round; }
+  .legend p { line-height: 1.5; }
+  .legend [data-say] { min-height: 4.5em; }
+  .legend .button { margin-top: 0.625rem; }
+  details { grid-column: 1 / -1; }
+  summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; color: var(--ink-2); font-weight: 600; list-style: none; }
+  summary:hover { color: var(--ink); }
+  summary::-webkit-details-marker { display: none; }
+  details[open] .chevron { transform: rotate(180deg); }
+  details p { max-width: var(--measure); padding-bottom: 0.5rem; }
+
+  /* The walk: every step appears in its turn. Without motion the whole trail is there at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .loss-map :global(.step), .legend :global(.step) { animation: map-arrive 0.12s calc(var(--i) * var(--pace)) both; }
+    @keyframes map-arrive { from { opacity: 0; } }
+    .loss-map :global(.start) { animation: map-land 0.35s cubic-bezier(0.2, 1.4, 0.5, 1) both; transform-box: fill-box; transform-origin: center; }
+    @keyframes map-land { from { opacity: 0; transform: translateY(-34px) scale(1.5); } }
+  }
+  @media (hover: none) {
+    .hint .mouse { display: none; }
+    .hint .touch { display: inline; }
+  }
+  @media (max-width: 59.99rem) {
+    /* The drawing is smaller here, so its numbers are larger. */
+    .loss-map text { font-size: 27px; }
+    .loss-map .number { stroke-width: 12; }
+  }
+  @media (max-width: 30rem) { .legend { grid-template-columns: minmax(0, 1fr); } .legend figure { max-width: 20rem; } .legend [data-say] { min-height: 0; } }
+</style>
+
+<script>
+  import './loss-map';
+</script>

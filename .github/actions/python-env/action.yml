@@ -1,0 +1,42 @@
+name: Python and packages
+description: Installs Python 3.11 and the pinned packages, with the deep learning frameworks a job needs
+
+inputs:
+  framework:
+    description: pytorch, tensorflow, all or none. Each job only downloads what it uses.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The +cpu builds of PyTorch save more than 2 GB: the default ones for Linux bring CUDA along.
+    # The list is written first, because its contents are the key of the pip cache.
+    - name: Choose packages
+      shell: bash
+      env:
+        FRAMEWORK: ${{ inputs.framework }}
+      run: |
+        case "$FRAMEWORK" in
+          pytorch) skip='tensorflow|keras|ai-edge-litert' ;;
+          tensorflow) skip='torch|torchvision|onnxscript' ;;
+          all) skip='' ;;
+          none) skip='torch|torchvision|tensorflow|keras|ai-edge-litert|onnx|onnxruntime|onnxscript' ;;
+          *) echo "::error::framework is pytorch, tensorflow, all or none, not \"$FRAMEWORK\""; exit 1 ;;
+        esac
+        cat requirements.txt requirements-dev.txt \
+          | grep -vE "^(-r |#|$)" \
+          | grep -vE "^($skip)==" \
+          | sed -E 's/^(torch|torchvision)==([0-9.]+)$/\1==\2+cpu/' > .ci-requirements.txt
+        cat .ci-requirements.txt
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.11'
+        cache: pip
+        cache-dependency-path: .ci-requirements.txt
+    - name: Install packages
+      shell: bash
+      run: |
+        python -m pip install --disable-pip-version-check --quiet \
+          --extra-index-url https://download.pytorch.org/whl/cpu -r .ci-requirements.txt
+        rm .ci-requirements.txt
+        python -m pip list --disable-pip-version-check

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .line { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .path { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.25; }
+</style>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<path class="lead" stroke-dasharray="5 5" d="M462.4 40V414"/>
+<text x="462.4" y="26" class="strong" text-anchor="middle">best weight: 12</text>
+<text x="268" y="26" text-anchor="middle">start: 0</text>
+<path class="axis" d="M235.6 92H705.4"/>
+<text x="1" y="70" class="strong">rate 0.1</text>
+<text x="1" y="92" class="soft">gap × 0.5</text>
+<text x="1" y="114">closer each time</text>
+<path class="path" d="M268 87Q316.6 41.6 365.2 84" marker-end="url(#tip)"/>
+<path class="path" d="M365.2 87Q389.5 54.8 413.8 84" marker-end="url(#tip)"/>
+<path class="path" d="M413.8 87Q425.9 61.4 438.1 84" marker-end="url(#tip)"/>
+<circle class="dot" cx="268" cy="92" r="5"/>
+<circle class="dot" cx="365.2" cy="92" r="5"/>
+<circle class="dot" cx="413.8" cy="92" r="5"/>
+<circle class="dot" cx="438.1" cy="92" r="5"/>
+<circle class="dot" cx="450.2" cy="92" r="5"/>
+<path class="axis" d="M235.6 184H705.4"/>
+<text x="1" y="162" class="strong">rate 0.2</text>
+<text x="1" y="184" class="soft">gap × 0</text>
+<text x="1" y="206">there in one step</text>
+<path class="path" d="M268 179Q365.2 116 462.4 176" marker-end="url(#tip)"/>
+<circle class="dot" cx="268" cy="184" r="5"/>
+<circle class="dot" cx="462.4" cy="184" r="5"/>
+<path class="axis" d="M235.6 276H705.4"/>
+<text x="1" y="254" class="strong">rate 0.3</text>
+<text x="1" y="276" class="soft">gap × −0.5</text>
+<text x="1" y="298">crosses, still closer</text>
+<path class="path" d="M268 271Q413.8 208 559.6 268" marker-end="url(#tip)"/>
+<path class="path" d="M559.6 281Q486.7 339.6 413.8 284" marker-end="url(#tip)"/>
+<path class="path" d="M413.8 271Q450.2 232.2 486.7 268" marker-end="url(#tip)"/>
+<path class="path" d="M486.7 281Q468.5 309.9 450.2 284" marker-end="url(#tip)"/>
+<circle class="dot" cx="268" cy="276" r="5"/>
+<circle class="dot" cx="559.6" cy="276" r="5"/>
+<circle class="dot" cx="413.8" cy="276" r="5"/>
+<circle class="dot" cx="486.7" cy="276" r="5"/>
+<circle class="dot" cx="450.2" cy="276" r="5"/>
+<path class="axis" d="M235.6 368H705.4"/>
+<text x="1" y="346" class="strong">rate 0.41</text>
+<text x="1" y="368" class="soft">gap × −1.05</text>
+<text x="1" y="390">crosses, further off</text>
+<path class="path" d="M268 363Q467.3 300 666.5 360" marker-end="url(#tip)"/>
+<path class="path" d="M666.5 373Q457.3 436 248.1 376" marker-end="url(#tip)"/>
+<path class="path" d="M248.1 363Q467.8 300 687.4 360" marker-end="url(#tip)"/>
+<path class="path" d="M687.4 373Q456.8 436 226.1 376" marker-end="url(#tip)"/>
+<circle class="dot" cx="268" cy="368" r="5"/>
+<circle class="dot" cx="666.5" cy="368" r="5"/>
+<circle class="dot" cx="248.1" cy="368" r="5"/>
+<circle class="dot" cx="687.4" cy="368" r="5"/>
+<circle class="dot" cx="226.1" cy="368" r="5"/>
+
+</svg>

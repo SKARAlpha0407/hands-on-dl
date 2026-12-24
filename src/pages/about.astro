@@ -1,0 +1,81 @@
+---
+/** What the course is, how it is checked, and what it leaves out. */
+import { getCollection } from 'astro:content';
+import Elsewhere from '../components/site/Elsewhere.astro';
+import HubHeader from '../components/site/HubHeader.astro';
+import { getSheets } from '../components/site/cheatsheet';
+import { getStops, plural } from '../components/site/syllabus';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const repo = import.meta.env.PUBLIC_GITHUB_REPO as string | undefined;
+const stops = await getStops();
+const ready = stops.filter((stop) => stop.href).length;
+const versions = { ...getSheets().pytorch.versions, ...getSheets().tensorflow.versions };
+const terms = (await getCollection('glossary')).reduce((sum, entry) => sum + entry.data.terms.length, 0);
+---
+<Base title="About the course" description="Who Hands on DL is for, how its code, numbers and facts are checked, what it leaves out, and what happens to your data.">
+  <HubHeader title="About the course" lead="Hands on DL takes you from a little Python to training, debugging and shipping neural networks, in PyTorch and in TensorFlow." seed={88} />
+  <div class="wrap page">
+    <section aria-labelledby="who">
+      <h2 id="who">Who it is for</h2>
+      <div>
+        <p>You can write a loop and a function in Python, and you are new to deep learning. You want to build things that work, and to know why they work. The course teaches the maths it needs along the way, starting in lesson 2.</p>
+        <p>It is not the place to learn Python itself, and it stays on an ordinary laptop: you train small models all the way through, and no very large ones.</p>
+      </div>
+    </section>
+    <section aria-labelledby="both">
+      <h2 id="both">Why two frameworks</h2>
+      <div>
+        <p>PyTorch and TensorFlow express the same ideas in different words. Seeing both keeps you from mistaking a habit of one library for a law of nature, and lets you read whatever code you meet at work. You can still follow one framework only, and use the other as a reference.</p>
+      </div>
+    </section>
+    <section aria-labelledby="checked">
+      <h2 id="checked">How it is checked</h2>
+      <div>
+        <p>These rules are enforced by programs, and a page that breaks one cannot be published:</p>
+        <ul>
+          <li>Code on a page is read from a file that was run. The output below it was captured from that run, and when the code changes, the old output is refused.</li>
+          <li>Every numeric quiz answer is computed again from a calculation.</li>
+          <li>Every browser exercise is proven solvable, and every assignment is solved in both frameworks.</li>
+          <li>Every fun fact names its source.</li>
+        </ul>
+        <p>A program cannot tell whether an explanation is clear, or whether a source says what we think it says. We can get that wrong{repo ? <Fragment>. If you find a mistake, please <a href={`https://github.com/${repo}/issues`}>report it</a>.</Fragment> : ', so read with a critical eye.'}</p>
+      </div>
+    </section>
+    <section aria-labelledby="where">
+      <h2 id="where">Where it stands</h2>
+      <div>
+        <p>
+          {ready === stops.length ? `All ${stops.length} lessons are ready` : ready === 0 ? `The ${stops.length} lessons are being written` : `${plural(ready, 'lesson')} of ${stops.length} ${ready === 1 ? 'is' : 'are'} ready, and the others are in progress`}{terms > 0 && `, with ${plural(terms, 'term')} in the glossary`}.
+          The code was run with PyTorch {versions.torch}, TensorFlow {versions.tensorflow} and Keras {versions.keras}. Newer versions may print other numbers.
+        </p>
+      </div>
+    </section>
+    <section aria-labelledby="data">
+      <h2 id="data">Your data</h2>
+      <div>
+        <p>There is no account, no tracking and no advertising. Your progress, your quiz scores and the code you write in the page are kept in this browser. You can take a copy or erase it all on the <a href={url('/progress/')}>progress page</a>.</p>
+        <p>One thing comes from elsewhere: when you run a Python exercise, your browser fetches Python itself from the jsDelivr network, which sees your address on the internet, as any server does. PyTorch and TensorFlow do not run in a browser, so their labs run on <a href={url('/setup/')}>your own computer</a>.</p>
+      </div>
+    </section>
+    <section aria-labelledby="licence">
+      <h2 id="licence">Licence</h2>
+      <div>
+        <p>The code is under the MIT License. The lesson text and the diagrams are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: share and adapt them, and say where they came from.{repo && <Fragment> Everything is <a href={`https://github.com/${repo}`}>on GitHub</a>.</Fragment>}</p>
+      </div>
+    </section>
+  </div>
+  <Elsewhere />
+</Base>
+
+<style>
+  .page { padding-top: 1rem; }
+  section { display: grid; gap: 0.75rem 3.5rem; padding-block: 1.75rem; border-bottom: 1px solid var(--rule); }
+  section:last-child { border-bottom: 0; }
+  h2 { font-size: 1.5rem; }
+  section > div { display: grid; gap: 0.875rem; max-width: var(--measure); }
+  ul { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
+  li::marker { color: var(--contour); }
+  @media (min-width: 60rem) { section { grid-template-columns: 15rem minmax(0, 1fr); } }
+</style>

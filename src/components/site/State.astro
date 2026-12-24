@@ -1,0 +1,9 @@
+---
+/** "In progress" for something that is planned and not written yet. */
+import Icon from '../Icon.astro';
+---
+<span class="state"><Icon name="debug" size={18} />In progress</span>
+<style>
+  .state { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink-2); }
+  .state :global(svg) { color: var(--contour); }
+</style>

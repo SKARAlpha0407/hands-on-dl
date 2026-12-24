@@ -1,0 +1,39 @@
+/* Topographic-map identity: a course is a trail down a loss surface.
+   White map paper, woodland green fields, brown contour lines, water blue, trail-blaze red. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #101a17);
+  --surface: light-dark(#f4f7f1, #172420);
+  --surface-2: light-dark(#e8eee3, #20312b);
+  --land: light-dark(#dcebcc, #1c3428);
+  --land-deep: light-dark(#b9d5a0, #28493a);
+  --ink: light-dark(#17231e, #e9f1eb);
+  --ink-2: light-dark(#46554d, #b3c2b9);
+  --rule: light-dark(#cdd8cc, #31453d);
+  --contour: light-dark(#9a5216, #dba36c);
+  --water: light-dark(#0b5f8f, #82c8ef);
+  --water-soft: light-dark(#dcecf5, #17364a);
+  --blaze: light-dark(#bd3216, #ff9477);
+  --on-blaze: light-dark(#ffffff, #2a0d05);
+  --blaze-soft: light-dark(#fbe5df, #44211a);
+  --good: light-dark(#23702f, #8ed79a);
+  --good-soft: light-dark(#e0f2df, #1b3d25);
+  --bad: light-dark(#a8261b, #ffa196);
+  --bad-soft: light-dark(#fbe3e0, #4a1f1b);
+  --warn: light-dark(#7a5200, #f0c465);
+  --warn-soft: light-dark(#fbeecb, #41330f);
+  /* framework hues; always paired with the written name */
+  --pytorch: light-dark(#b0361a, #ff9d80);
+  --tensorflow: light-dark(#7d5300, #f2bf62);
+  --numpy: light-dark(#0b5f8f, #82c8ef);
+  --code-bg: light-dark(#f4f7f1, #0b1310);
+  --font-head: "National Park Variable", "Overpass", "Trebuchet MS", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", "Verdana", sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, "Menlo", monospace;
+  --radius: 6px;
+  --gutter: max(16px, 4vw);
+  --measure: 68ch;
+  --wide: 1240px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

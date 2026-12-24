@@ -1,0 +1,11 @@
+---
+/** Applies the saved framework before the panels after it are painted, so they never flash. */
+---
+<script is:inline>
+  (function (d) {
+    if (d.framework) return;
+    var saved;
+    try { saved = localStorage.getItem('hodl:framework'); } catch (e) { /* storage is blocked */ }
+    d.framework = saved === 'tensorflow' ? saved : 'pytorch';
+  })(document.documentElement.dataset);
+</script>

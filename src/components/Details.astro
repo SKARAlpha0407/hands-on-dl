@@ -1,0 +1,21 @@
+---
+/** Optional depth: a derivation, or the worked answer to a question. */
+import Icon from './Icon.astro';
+interface Props { summary: string; open?: boolean }
+const { summary, open = false } = Astro.props;
+---
+<details class="details" open={open}>
+  <summary><Icon name="down" class="chevron" />{summary}</summary>
+  <div class="flow body"><slot /></div>
+</details>
+
+<style>
+  .details { max-width: calc(var(--measure) + 5rem); border: 1px solid var(--rule); border-radius: var(--radius); }
+  summary { display: flex; align-items: center; gap: 0.625rem; min-height: 2.875rem; padding: 0.5rem 1rem; border-radius: calc(var(--radius) - 1px); font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--surface); }
+  .chevron { flex: none; color: var(--contour); transform: rotate(-90deg); transition: transform 0.15s; }
+  [open] > summary .chevron { transform: none; }
+  .body { padding: 0.25rem 1.125rem 1.25rem 2.875rem; }
+  @media (max-width: 30rem) { .body { padding-left: 1.125rem; } }
+</style>

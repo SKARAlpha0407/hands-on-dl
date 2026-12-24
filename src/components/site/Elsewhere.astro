@@ -1,0 +1,23 @@
+---
+/** Links to the other pages of the course, at the end of a page that lists something. */
+import { url } from '../../lib/url';
+
+const all = [
+  ['/lessons/', 'Lessons'], ['/roadmap/', 'Roadmap'], ['/labs/', 'Labs'], ['/quizzes/', 'Quizzes'], ['/games/', 'Games'], ['/assignments/', 'Assignments'],
+  ['/capstones/', 'Capstones'], ['/cheatsheet/', 'Cheatsheet'], ['/glossary/', 'Glossary'], ['/facts/', 'Fun facts'], ['/setup/', 'Set up'], ['/about/', 'About'],
+] as const;
+const links = all.filter(([href]) => url(href) !== Astro.url.pathname);
+---
+<nav class="wrap no-print" aria-label="More pages of the course" data-pagefind-ignore>
+  <div>
+    <p>Elsewhere on the map</p>
+    <ul role="list">{links.map(([href, name]) => <li><a href={url(href)}>{name}</a></li>)}</ul>
+  </div>
+</nav>
+<style>
+  nav { margin-top: 4.5rem; }
+  div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.75rem; padding-top: 1rem; border-top: 1px solid var(--contour); }
+  p { font: 700 1.125rem/1.4 var(--font-head); }
+  ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding: 0; list-style: none; }
+  a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+</style>

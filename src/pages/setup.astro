@@ -1,0 +1,147 @@
+---
+/** Installing Python and the packages, on every system, with a check at the end. The words are in src/data/setup.ts. */
+import { readFileSync } from 'node:fs';
+import checkFile from '../../labs/cheatsheet/check_setup.py?url&no-inline';
+import CodeBlock from '../components/code/CodeBlock.astro';
+import CodePair from '../components/site/CodePair.astro';
+import Elsewhere from '../components/site/Elsewhere.astro';
+import HubHeader from '../components/site/HubHeader.astro';
+import { getSetupCheck, getSheets } from '../components/site/cheatsheet';
+import Icon from '../components/Icon.astro';
+import { sources, systems, troubles } from '../data/setup';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const repo = import.meta.env.PUBLIC_GITHUB_REPO as string | undefined;
+const sheets = getSheets();
+const check = getSetupCheck();
+const pins = new Map(readFileSync('requirements.txt', 'utf8').split('\n').filter((line) => /^[\w-]+==/.test(line)).map((line) => [line.split('==')[0]!, line.trim()]));
+const pick = (...names: string[]) => `python -m pip install ${names.map((name) => {
+  const pin = pins.get(name);
+  if (!pin) throw new Error(`requirements.txt no longer pins ${name}, which the setup page installs.`);
+  return pin;
+}).join(' ')}`;
+const shared = ['numpy', 'scikit-learn', 'matplotlib', 'pytest', 'ipykernel'];
+
+const clone = repo ? `git clone https://github.com/${repo}.git\ncd ${repo.split('/')[1]}` : undefined;
+const fill = (text: string) => text
+  .replace('{colab}', repo ? 'Go to the list of labs and choose Colab next to the one you want.' : 'Download a notebook from the list of labs. Then open colab.research.google.com, choose File, Upload notebook, and pick it.');
+---
+<Base title="Set up your computer" description="Install Python 3.11, PyTorch and TensorFlow on macOS, Windows or Linux, or use Colab, and run a check that proves it worked.">
+  <HubHeader title="Set up your computer" lead="The exercises on the pages run in your browser and need nothing. For the labs and assignments you need Python 3.11 with PyTorch and TensorFlow. An ordinary laptop is enough: no lab needs a graphics card." seed={18} />
+  <div class="wrap page" data-setup>
+    <div class="tabs js-only" role="tablist" aria-label="Your system">
+      {systems.map(({ id, name }, i) => <button type="button" role="tab" id={`tab-${id}`} aria-controls={id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-system={id}>{name}</button>)}
+    </div>
+
+    {systems.map((system) => (
+      <section id={system.id} class="system" aria-labelledby={`title-${system.id}`} data-panel>
+        <h2 id={`title-${system.id}`}>{system.id === 'colab' ? 'Use Colab in your browser' : `Install on ${system.name}`}</h2>
+        <p class="needs">{system.needs}</p>
+        <ol role="list">
+          {system.steps.map((step, i) => {
+            const command = step.command === '{clone}' ? clone : step.command;
+            return (
+              <li>
+                <span class="number" aria-hidden="true">{i + 1}</span>
+                <div class="step">
+                  <h3>{step.title}</h3>
+                  {step.text && <p>{fill(step.text)}{step.text.includes('{colab}') && <Fragment> <a href={url('/labs/')}>See the labs</a>.</Fragment>}</p>}
+                  {command && <CodeBlock code={command} lang="bash" label={`Commands: ${step.title}`} />}
+                  {step.see && <p class="see"><Icon name="check" size={20} /><span><strong>You should see:</strong> {step.see}</span></p>}
+                  {step.after && <p>{step.after}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        {system.id === 'colab' && <CodePair title="The versions" pytorch={sheets.pytorch.regions.get('imports')!} tensorflow={sheets.tensorflow.regions.get('imports')!} />}
+      </section>
+    ))}
+
+    <section class="check" aria-labelledby="check-title">
+      <h2 id="check-title">Check that it works</h2>
+      <p>
+        This small program looks up your versions, then lets PyTorch and TensorFlow each take one step of gradient descent whose answer is known in advance.
+        If a line does not say ok, it tells you what to do.
+      </p>
+      <CodeBlock code="python labs/cheatsheet/check_setup.py" lang="bash" label="Command that checks the installation" />
+      <p class="file"><a href={checkFile} download="check_setup.py"><Icon name="download" size={18} />Download check_setup.py</a> <span>if you do not have the course files.</span></p>
+      <p>On the computer that built this page, it printed this. Your last number of the Python version may differ:</p>
+      <pre tabindex="0" role="group" aria-label="What the check prints when everything works"><samp>{check.output}</samp></pre>
+    </section>
+
+    <section aria-labelledby="trouble-title">
+      <h2 id="trouble-title">When something goes wrong</h2>
+      <dl class="troubles">
+        {troubles.map(({ message, means, fix }) => (
+          <div>
+            <dt><code>{message}</code></dt>
+            <dd>{means}</dd>
+            <dd><strong>Do this:</strong> {fix}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>TensorFlow may print a few lines about your processor or graphics card when it starts. They are messages, not errors, as long as your program goes on.</p>
+    </section>
+
+    <section aria-labelledby="one-title">
+      <h2 id="one-title">Only one framework, for now</h2>
+      <p>You can follow the whole course in one framework and add the other later. In step {systems[0]!.steps.length} on a Mac or Windows, install one of these in place of the full list. On Linux, add the second address from the step above to the first of them.</p>
+      <h3 class="pytorch">PyTorch</h3>
+      <CodeBlock code={pick('torch', 'torchvision', ...shared)} lang="bash" label="Command that installs PyTorch only" />
+      <h3 class="tensorflow">TensorFlow</h3>
+      <CodeBlock code={pick('tensorflow', 'keras', ...shared)} lang="bash" label="Command that installs TensorFlow only" />
+      <p>The check then says that one framework works, which is enough to start. The last lesson, about releasing a model, also needs the packages for ONNX and LiteRT from the full list.</p>
+    </section>
+
+    <section aria-labelledby="tested-title">
+      <h2 id="tested-title">What we tried ourselves</h2>
+      <p>We ran the macOS steps on a Mac with an M2 chip. The steps for Windows, Linux and Colab follow the guides below and the list of published packages, and we have not run them ourselves yet.</p>
+      <ul class="sources">{sources.map(({ title, url: href }) => <li><a href={href}>{title}</a></li>)}</ul>
+    </section>
+  </div>
+  <Elsewhere />
+</Base>
+
+<script>
+  import { initSetup } from '../components/site/setup-page';
+  initSetup();
+</script>
+
+<style>
+  .page { padding-top: 2rem; }
+  .page > section { display: grid; gap: 1rem; padding-top: 1.5rem; }
+  .page > section + section { margin-top: 2.25rem; }
+  .page > section > p, .needs, .step > p { max-width: var(--measure); }
+  .page > section > :global(pre), .step > :global(pre) { max-width: 54rem; min-width: 0; }
+
+  .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--contour); overflow-x: auto; }
+  [role="tab"] { flex: 0 0 auto; white-space: nowrap; min-width: 5rem; min-height: 3rem; padding: 0.5rem 1.25rem; border: 1px solid transparent; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: none; font: 700 1.125rem/1.2 var(--font-head); }
+  [role="tab"]:hover { background: var(--surface-2); }
+  [role="tab"][aria-selected="true"] { border-color: var(--contour); background: var(--land); }
+  [role="tab"]:focus-visible { outline-offset: -3px; }
+
+  .system ol { display: grid; margin-top: 0.5rem; padding: 0; list-style: none; }
+  .system li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 1.25rem; position: relative; padding-bottom: 2rem; }
+  .system li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.25rem - 1px); top: 2.5rem; bottom: 0; border-left: 2px solid var(--contour); }
+  .number { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--contour); color: var(--bg); font: 700 1.125rem/1 var(--font-head); }
+  .step { display: grid; gap: 0.75rem; min-width: 0; padding-top: 0.375rem; }
+  .see { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; }
+  .see :global(svg) { margin-top: 0.25rem; color: var(--good); }
+
+  .check { padding: 1.5rem clamp(1rem, 4vw, 2rem) 2rem; border-radius: var(--radius); background: var(--land); }
+  .page > .check { padding-top: 1.75rem; }
+  .file { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
+  .file a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+
+  .troubles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1.75rem 3rem; }
+  .troubles dt { overflow-wrap: anywhere; font-weight: 600; line-height: 1.45; }
+  .troubles dd { margin-top: 0.375rem; }
+  .pytorch { color: var(--pytorch); }
+  .tensorflow { color: var(--tensorflow); }
+  h3 { font-size: 1.1875rem; }
+  .sources { display: grid; gap: 0.25rem; padding-left: 1.25rem; }
+  .sources li::marker { color: var(--contour); }
+  @media (max-width: 30rem) { .system li { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0 0.75rem; } .number { width: 2.25rem; height: 2.25rem; } .system li:not(:last-child)::before { left: calc(1.125rem - 1px); } [role="tab"] { flex: 1 1 auto; min-width: 2.75rem; padding-inline: 0.375rem; font-size: 1rem; } }
+</style>

@@ -1,0 +1,81 @@
+---
+/** Every end-of-lesson quiz, with the reader's best score. The quizzes themselves are on the lesson pages. */
+import Elsewhere from '../../components/site/Elsewhere.astro';
+import FilterBar from '../../components/site/FilterBar.astro';
+import HubHeader from '../../components/site/HubHeader.astro';
+import NoMatch from '../../components/site/NoMatch.astro';
+import State from '../../components/site/State.astro';
+import { byLeg, getStops } from '../../components/site/syllabus';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const stops = await getStops();
+---
+<Base title="Quizzes" description="The quiz of every lesson in one list, with your best scores, and a review that brings missed questions back on later days.">
+  <HubHeader title="Quizzes" lead="Every lesson ends with a quiz, and every answer comes with its reason. You can take a quiz before you read the lesson: a high score means you can skip ahead." seed={34}>
+    <p class="js-only" data-review>What you miss returns in your <a href={url('/review/')}>review</a> the next day.</p>
+  </HubHeader>
+  <div class="wrap" data-pagefind-ignore>
+    <FilterBar what="quizzes" find="Find a topic" show={[['ready', 'Ready'], ['todo', 'Not taken'], ['done', 'Taken']]} />
+    <div data-list="quizzes">
+      {byLeg(stops).map((leg) => (
+        <section aria-labelledby={`part-${leg.id}`} data-group>
+          <h2 id={`part-${leg.id}`}>{leg.title}</h2>
+          <ul role="list">
+            {leg.stops.map((stop) => (
+              <li class:list={{ open: !stop.quiz }} data-entry data-key={stop.id} data-part={leg.id} data-ready={stop.quiz ? '' : undefined} data-words={`${stop.number} ${stop.title} ${stop.summary}`}>
+                <span class="number" aria-hidden="true">{stop.number}</span>
+                <span class="name">{stop.quiz ? <a href={stop.quiz.href}>{stop.title}</a> : stop.title}</span>
+                {stop.quiz
+                  ? <span class="score"><span class="bar" aria-hidden="true" hidden><span data-bar={stop.id}></span></span><span data-score={stop.id}>{stop.quiz.questions} questions</span></span>
+                  : <span class="score"><State /></span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <NoMatch what="quizzes" />
+  </div>
+  <Elsewhere />
+</Base>
+
+<script>
+  import { getState, subscribe } from '../../lib/progress';
+  import { localDate } from '../../lib/quiz/dates';
+  import { queueOf } from '../../lib/quiz/leitner';
+  const texts = new Map([...document.querySelectorAll<HTMLElement>('[data-score]')].map((cell) => [cell, cell.textContent]));
+  const review = document.querySelector<HTMLElement>('[data-review]');
+  const render = () => {
+    const state = getState();
+    for (const [cell, text] of texts) {
+      const quiz = state.quizzes[cell.dataset.score!];
+      cell.textContent = quiz ? `Best: ${quiz.best} of ${quiz.total}` : text;
+      const bar = document.querySelector<HTMLElement>(`[data-bar="${cell.dataset.score}"]`)!;
+      bar.parentElement!.hidden = !quiz;
+      if (quiz) bar.style.width = `${(100 * quiz.best) / quiz.total}%`;
+    }
+    const due = queueOf(state.review, localDate()).due.length;
+    if (review && due) review.firstChild!.textContent = `${due} missed ${due === 1 ? 'question is' : 'questions are'} ready for another try in your `;
+    if (review && due) review.lastChild!.textContent = '.';
+  };
+  subscribe(render);
+  render();
+</script>
+
+<style>
+  section { padding-top: 2.25rem; }
+  h2 { font-size: 1.375rem; }
+  ul { margin-top: 0.5rem; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; min-height: 3.25rem; padding-block: 0.25rem; border-top: 1px solid var(--rule); }
+  .number { color: var(--contour); font: 700 1.25rem/1 var(--font-head); font-variant-numeric: tabular-nums; }
+  .name a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+  .open .name { color: var(--ink-2); }
+  .score { display: flex; flex-direction: row-reverse; align-items: center; gap: 1rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .bar { flex: none; width: 8rem; height: 0.625rem; overflow: hidden; border: 1px solid var(--good); border-radius: 1rem; background: var(--bg); }
+  .bar span { display: block; width: 0; height: 100%; background: var(--good); }
+  @media (max-width: 48rem) {
+    li { grid-template-columns: 2.25rem minmax(0, 1fr); padding-block: 0.625rem; }
+    .score { grid-column: 2; justify-self: start; flex-direction: row; }
+  }
+</style>

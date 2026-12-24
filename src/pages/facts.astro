@@ -1,0 +1,66 @@
+---
+/** Every fun fact of the course, with its source and the lesson it comes from. */
+import { getCollection } from 'astro:content';
+import Elsewhere from '../components/site/Elsewhere.astro';
+import FilterBar from '../components/site/FilterBar.astro';
+import HubHeader from '../components/site/HubHeader.astro';
+import NoMatch from '../components/site/NoMatch.astro';
+import { getStops } from '../components/site/syllabus';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+
+const stops = new Map((await getStops()).map((stop) => [stop.id, stop]));
+const facts = (await getCollection('facts'))
+  .flatMap((entry) => entry.data.facts.map((fact) => ({ ...fact, lesson: stops.get(entry.data.lesson) })))
+  .sort((a, b) => (a.lesson?.number ?? 99) - (b.lesson?.number ?? 99));
+---
+<Base title="Fun facts" description="The people, accidents and odd names behind the ideas of deep learning. Every fact names the source it was checked against.">
+  <HubHeader title="Fun facts" lead="The people, accidents and odd names behind the ideas. Every fact links to the source that we opened and checked it against." seed={77}>
+    {facts.length > 1 && <button type="button" class="button quiet js-only" data-another><Icon name="key" />Take me to one at random</button>}
+  </HubHeader>
+  <div class="wrap">
+    {facts.length === 0
+      ? <p class="empty">The facts arrive with their lessons, and the first ones are being written.</p>
+      : (
+        <Fragment>
+          <FilterBar what="facts" find="Find a fact" />
+          <ul role="list" data-list="facts">
+            {facts.map(({ id, title, body, source, lesson }) => (
+              <li data-entry data-key={id} data-part={lesson?.part.id} data-ready="" data-words={`${title} ${body} ${source.title} ${lesson?.title ?? ''}`}>
+                <h2 id={id}>{title}</h2>
+                <p>{body}</p>
+                <p class="from"><span>Source: <a href={source.url}>{source.title}</a></span>{lesson?.href && <span>From <a href={lesson.href}>{lesson.title}</a></span>}</p>
+              </li>
+            ))}
+          </ul>
+          <NoMatch what="facts" />
+        </Fragment>
+      )}
+  </div>
+  <Elsewhere />
+</Base>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-another]');
+  button?.addEventListener('click', () => {
+    const shown = [...document.querySelectorAll<HTMLElement>('[data-list="facts"] [data-entry]:not([hidden])')].filter((fact) => `#${fact.dataset.key}` !== location.hash);
+    const fact = shown[Math.floor(Math.random() * shown.length)];
+    if (!fact) return;
+    history.replaceState(history.state, '', `#${fact.dataset.key}`);
+    for (const other of document.querySelectorAll('[data-picked]')) other.removeAttribute('data-picked');
+    fact.toggleAttribute('data-picked', true);
+    fact.tabIndex = -1;
+    fact.focus({ preventScroll: true });
+    fact.scrollIntoView({ block: 'center' });
+  });
+</script>
+
+<style>
+  .empty { padding-block: 3rem 1rem; font-size: 1.1875rem; }
+  ul { columns: 21rem 3; column-gap: 3rem; padding: 2rem 0 0; list-style: none; }
+  li { display: grid; gap: 0.5rem; margin-bottom: 2.25rem; padding: 0.875rem 0 0; border-top: 2px solid var(--contour); break-inside: avoid; }
+  li:has(h2:target), li[data-picked] { background: var(--land); box-shadow: 0 0 0 0.75rem var(--land); }
+  li:focus { outline: none; }
+  h2 { font-size: 1.25rem; line-height: 1.3; scroll-margin-top: 2rem; }
+  .from { display: grid; gap: 0.25rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
+</style>

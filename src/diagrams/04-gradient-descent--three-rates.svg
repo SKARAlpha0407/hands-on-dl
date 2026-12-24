@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 306">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .line { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .path { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .dot { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.25; }
+</style>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<path class="axis" d="M14 50V220H226"/>
+<polyline class="path" points="20,159.8 36.5,170.5 53,179.2 69.5,186.2 86,191.8 102.5,196.4 119,200.1 135.5,203.2 152,205.6 168.5,207.6 185,209.2 201.5,210.5 218,211.5"/>
+<circle class="dot" cx="20" cy="159.8" r="4"/>
+<circle class="dot" cx="36.5" cy="170.5" r="4"/>
+<circle class="dot" cx="53" cy="179.2" r="4"/>
+<circle class="dot" cx="69.5" cy="186.2" r="4"/>
+<circle class="dot" cx="86" cy="191.8" r="4"/>
+<circle class="dot" cx="102.5" cy="196.4" r="4"/>
+<circle class="dot" cx="119" cy="200.1" r="4"/>
+<circle class="dot" cx="135.5" cy="203.2" r="4"/>
+<circle class="dot" cx="152" cy="205.6" r="4"/>
+<circle class="dot" cx="168.5" cy="207.6" r="4"/>
+<circle class="dot" cx="185" cy="209.2" r="4"/>
+<circle class="dot" cx="201.5" cy="210.5" r="4"/>
+<circle class="dot" cx="218" cy="211.5" r="4"/>
+<text x="14" y="30" class="strong">Too small</text>
+<text x="226" y="30" class="soft" text-anchor="end">rate 0.02</text>
+<text x="226" y="242" class="soft" text-anchor="end">steps</text>
+<text x="22" y="64" class="soft">loss</text>
+<text x="14" y="272">Sinks slowly and</text>
+<text x="14" y="295">smoothly. Raise it.</text>
+<path class="axis" d="M254 50V220H466"/>
+<polyline class="path" points="260,159.8 276.5,202 293,212.5 309.5,215.1 326,215.8 342.5,215.9 359,216 375.5,216 392,216 408.5,216 425,216 441.5,216 458,216"/>
+<circle class="dot" cx="260" cy="159.8" r="4"/>
+<circle class="dot" cx="276.5" cy="202" r="4"/>
+<circle class="dot" cx="293" cy="212.5" r="4"/>
+<circle class="dot" cx="309.5" cy="215.1" r="4"/>
+<circle class="dot" cx="326" cy="215.8" r="4"/>
+<circle class="dot" cx="342.5" cy="215.9" r="4"/>
+<circle class="dot" cx="359" cy="216" r="4"/>
+<circle class="dot" cx="375.5" cy="216" r="4"/>
+<circle class="dot" cx="392" cy="216" r="4"/>
+<circle class="dot" cx="408.5" cy="216" r="4"/>
+<circle class="dot" cx="425" cy="216" r="4"/>
+<circle class="dot" cx="441.5" cy="216" r="4"/>
+<circle class="dot" cx="458" cy="216" r="4"/>
+<text x="254" y="30" class="strong">Workable</text>
+<text x="466" y="30" class="soft" text-anchor="end">rate 0.1</text>
+<text x="466" y="242" class="soft" text-anchor="end">steps</text>
+<text x="262" y="64" class="soft">loss</text>
+<text x="254" y="272">Drops fast, then</text>
+<text x="254" y="295">levels off. Keep it.</text>
+<path class="axis" d="M494 50V220H706"/>
+<polyline class="path" points="500,159.8 516.5,128.2 533,78.9"/>
+<circle class="dot" cx="500" cy="159.8" r="4"/>
+<circle class="dot" cx="516.5" cy="128.2" r="4"/>
+<circle class="dot" cx="533" cy="78.9" r="4"/>
+<text x="494" y="30" class="strong">Too large</text>
+<text x="706" y="30" class="soft" text-anchor="end">rate 0.45</text>
+<text x="706" y="242" class="soft" text-anchor="end">steps</text>
+<text x="502" y="64" class="soft">loss</text>
+<text x="494" y="272">Climbs, or prints inf</text>
+<text x="494" y="295">and nan. Cut it.</text>
+
+</svg>

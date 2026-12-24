@@ -1,0 +1,248 @@
+---
+/** Everything the learner has done, read from this browser. The page itself is the same for everyone. */
+import { getCollection } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { games } from '../components/game/meta';
+import { byPart } from '../lib/curriculum';
+import { badges, EMPTY, XP } from '../lib/progress';
+import { descentPath, lessonStops } from '../lib/quiz/descent';
+import { url } from '../lib/url';
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+const quizzes = new Map((await getCollection('quizzes')).map((entry) => [entry.data.lesson, entry.data.questions.length]));
+const assignments = new Set((await getCollection('assignments')).map((entry) => entry.id));
+const stops = lessonStops(lessons.length);
+
+const rows = lessons.map(({ id, data }) => ({
+  id,
+  order: data.order,
+  title: data.title,
+  href: url(`/lessons/${id}/`),
+  questions: quizzes.get(id),
+  game: games.find((game) => game.lesson === id),
+  assignment: assignments.has(id),
+}));
+const allBadges = badges(EMPTY);
+const path = descentPath();
+---
+<Base title="Your progress" description="Lessons finished, quiz scores, stars, badges and your streak. It all stays in this browser, and you can take a copy with you.">
+  <div data-progress-page data-lessons={JSON.stringify(rows.map(({ id, title, href }) => ({ id, title, href })))}>
+    <header class="top">
+      <div class="wrap">
+        <div class="heading">
+          <h1>Your progress</h1>
+          <p class="lead" data-lead>Each dot is a lesson on the way down the loss curve.</p>
+          {rows[0] && <a class="button js-only" href={rows[0].href} data-continue>Start the first lesson</a>}
+        </div>
+        <div class="descent" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="hillside">
+                <stop offset="0" stop-opacity="0" />
+                <stop offset="0.16" />
+              </linearGradient>
+            </defs>
+            <path class="ground" fill="url(#hillside)" d={`${path}L100 86L100 100L0 100L0 10Z`} />
+            <path class="line" d={path} />
+          </svg>
+          {rows.map((row, index) => (
+            <span class="stop" data-stop={row.id} title={row.title} style={`--x: ${stops[index]!.x}%; --y: ${stops[index]!.y}%`}></span>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap page">
+      <noscript><p>Your progress is kept in this browser, and showing it takes JavaScript. Turn it on to use this page.</p></noscript>
+
+      <p class="notice" data-not-saving hidden>This browser is not letting the site store anything, so your progress will be gone when you close the page. Private windows and strict cookie settings do this. You can still download a copy below.</p>
+
+      <section class="empty js-only" aria-labelledby="empty-title" data-empty hidden>
+        <h2 id="empty-title">Your trail starts here</h2>
+        <p>Nothing recorded yet. Finish a lesson, answer a quiz or win a star in a game, and it will show up on this page. There is no account to make: this browser remembers it for you.</p>
+        <p>Studied in another browser? <a href="#your-data">Add your progress file</a> to pick up where you left off.</p>
+      </section>
+
+      <section class="figures js-only" aria-labelledby="figures-title" data-figures hidden>
+        <h2 id="figures-title" class="visually-hidden">In numbers</h2>
+        <dl>
+          <div><dt>Lessons finished</dt><dd><span data-lessons-done></span> <small>of {rows.length}</small></dd></div>
+          <div><dt>Days in a row</dt><dd><span data-streak></span></dd><dd class="note" data-streak-note></dd></div>
+          <div><dt>Stars</dt><dd><span data-stars></span> {games.length > 0 && <small>of {games.length * 3}</small>}</dd></div>
+          <div><dt>Points</dt><dd><span data-xp></span></dd></div>
+        </dl>
+        <p class="review" data-review-line><span data-review-text></span> <a href={url('/review/')}>Go to your review</a></p>
+      </section>
+
+      {rows.length > 0 && (
+        <section aria-labelledby="lessons-title">
+          <h2 id="lessons-title">Lessons</h2>
+          {byPart(lessons).map((part) => (
+            <div class="part">
+              <h3>{part.title}</h3>
+              <ul role="list">
+                {part.lessons.map(({ id }) => rows.find((row) => row.id === id)!).map((row) => (
+                  <li data-row={row.id}>
+                    <span class="marker" aria-hidden="true"><Icon name="check" size={16} /></span>
+                    <a href={row.href}>{row.title}</a><span class="visually-hidden"></span>
+                    <span class="results">
+                      {row.questions && <span data-quiz-of={row.id} data-total={row.questions}>Quiz: not taken</span>}
+                      {row.game && <span data-game-of={row.game.slug}>Game: no stars</span>}
+                      {row.assignment && <span data-assignment-of={row.id}>Assignment: open</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section aria-labelledby="badges-title">
+        <h2 id="badges-title">Badges</h2>
+        <p class="text js-only" data-badge-count></p>
+        <ul class="badges" role="list">
+          {allBadges.map((badge) => (
+            <li data-badge={badge.id}>
+              <span class="blaze" aria-hidden="true"><Icon name="check" size={18} /></span>
+              <div>
+                <strong>{badge.title}</strong>
+                <p>{badge.how}</p>
+                <p class="state js-only" data-state></p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <details class="points">
+          <summary><Icon name="down" class="chevron" />How points are counted</summary>
+          <ul>
+            <li>{XP.lesson} for each lesson you finish</li>
+            <li>{XP.quizPoint} for each right answer in your best attempt at a lesson quiz</li>
+            <li>{XP.star} for each star in a game</li>
+            <li>{XP.exercise} for each coding exercise you solve in the browser</li>
+            <li>{XP.assignment} for each assignment you finish</li>
+            <li>{XP.learned} for each missed question that makes it through every review box</li>
+          </ul>
+          <p>Doing something twice only counts for what it adds. Points buy nothing; they show how much ground you have covered.</p>
+        </details>
+      </section>
+
+      <section class="js-only" id="your-data" aria-labelledby="data-title">
+        <h2 id="data-title">Your data</h2>
+        <p class="text">Your progress is stored in this browser and nowhere else. Clearing the browser's site data erases it, so take a copy now and then. The same file moves your progress to another computer.</p>
+        <div class="link-row data-buttons">
+          <button class="button quiet" type="button" data-export><Icon name="download" />Download a copy</button>
+          <button class="button quiet" type="button" data-import>Add a progress file</button>
+          <button class="button quiet" type="button" data-reset>Erase everything</button>
+        </div>
+        <input type="file" accept=".json,application/json" aria-label="Progress file" data-file hidden />
+        <p class="message" role="status" data-message></p>
+      </section>
+    </div>
+
+    <dialog aria-labelledby="import-title" data-import-dialog>
+      <h2 id="import-title">Add this progress?</h2>
+      <p data-import-summary></p>
+      <p>It joins what is already in this browser. Nothing here is lost, and where both have a result the better one stays.</p>
+      <form method="dialog" class="link-row">
+        <button class="button" value="yes">Add it</button>
+        <button class="button quiet" value="no">Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog aria-labelledby="reset-title" data-reset-dialog>
+      <h2 id="reset-title">Erase all your progress?</h2>
+      <p data-reset-summary></p>
+      <p>This cannot be undone. A downloaded copy is the only way to get your progress back.</p>
+      <form method="dialog" class="link-row">
+        <button class="button quiet" value="no" autofocus>Keep my progress</button>
+        <button class="button quiet" type="button" data-export>Download a copy first</button>
+        <button class="button" value="yes">Erase everything</button>
+      </form>
+    </dialog>
+  </div>
+</Base>
+
+<script>
+  import { initProgressPage } from '../components/quiz/progress-page';
+  initProgressPage();
+</script>
+
+<style>
+  .top { background: var(--land); }
+  .top .wrap { display: grid; gap: 1.5rem 3rem; align-items: end; }
+  .heading { display: grid; gap: 0.875rem; justify-items: start; padding-block: 2.25rem 0; }
+  .lead { max-width: 34rem; font-size: 1.1875rem; line-height: 1.55; }
+  .descent { position: relative; height: 10rem; margin-inline: calc(-1 * var(--gutter)); }
+  .descent svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .descent stop { stop-color: var(--land-deep); }
+  .line { fill: none; stroke: var(--contour); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  /* The largest dot is 1.125rem wide, and on a phone the drawing ends at the edge of the screen. */
+  .stop { position: absolute; top: var(--y); left: clamp(0.5625rem, var(--x), 100% - 0.5625rem); width: 0.75rem; height: 0.75rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--bg); translate: -50% -50%; }
+  .stop:global([data-done]) { border-color: var(--good); background: var(--good); }
+  .stop:global([data-next]) { width: 1.125rem; height: 1.125rem; border: 3px solid var(--ink); }
+
+  .page { display: grid; gap: 3.5rem; padding-top: 2.5rem; }
+  .page > * { min-width: 0; }
+  .page > .notice { max-width: calc(var(--measure) + 5rem); padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--warn-soft); }
+  .text { max-width: var(--measure); margin-top: 0.5rem; }
+  .empty { display: grid; gap: 0.75rem; }
+  .empty p { max-width: var(--measure); }
+
+  .figures dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 1.25rem 2rem; }
+  .figures dl div { display: flex; flex-direction: column; }
+  .figures dd:not(.note) { order: -1; }
+  .figures dd:not(.note) { font: 700 2.25rem/1.2 var(--font-head); font-variant-numeric: tabular-nums; }
+  .figures dd small { color: var(--ink-2); font: 400 1rem/1.4 var(--font-body); }
+  .figures :is(dt, .note) { color: var(--ink-2); }
+  .review { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .review a { display: inline-block; padding-block: 0.625rem; }
+
+  .part { margin-top: 1.75rem; }
+  .part ul { margin-top: 0.5rem; padding: 0; list-style: none; }
+  .part li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; gap: 0 0.875rem; padding-block: 0.375rem; border-top: 1px solid var(--rule); }
+  .part li > a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+  .marker { display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border: 2px solid var(--rule); border-radius: 50%; color: transparent; }
+  li:global([data-done]) .marker { border-color: var(--good); background: var(--good); color: var(--bg); }
+  .results { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding-bottom: 0.375rem; color: var(--ink-2); }
+  .results :global([data-have]) { color: var(--ink); }
+
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 2rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+  .badges li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+  /* A trail blaze: the painted rectangle on a tree that says you are on the right path. */
+  .blaze { display: grid; place-items: center; width: 1.75rem; height: 3.25rem; border: 2px dashed var(--contour); border-radius: 3px; color: transparent; }
+  li:global([data-earned]) .blaze { border-style: solid; border-color: var(--good); background: var(--good); color: var(--bg); }
+  .badges strong { font: 700 1.125rem/1.35 var(--font-head); }
+  .badges p { line-height: 1.5; }
+  .badges .state { color: var(--ink-2); font-size: 0.9375rem; }
+  li:global([data-earned]) .state { color: var(--good); font-weight: 600; }
+
+  .points { max-width: var(--measure); margin-top: 1.75rem; border: 1px solid var(--rule); border-radius: var(--radius); }
+  .points summary { display: flex; align-items: center; gap: 0.625rem; min-height: 2.875rem; padding: 0.5rem 1rem; font-weight: 600; list-style: none; }
+  .points summary::-webkit-details-marker { display: none; }
+  .points .chevron { flex: none; color: var(--contour); transform: rotate(-90deg); }
+  .points[open] .chevron { transform: none; }
+  .points ul { display: grid; gap: 0.25rem; padding: 0 1.125rem 0.75rem 2.5rem; }
+  .points p { padding: 0 1.125rem 1rem; }
+
+  .data-buttons { margin-top: 1.25rem; }
+  .message:not(:empty) { margin-top: 1rem; font-weight: 600; }
+
+  dialog { width: min(100% - 2rem, 34rem); margin: auto; padding: 1.75rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); color: var(--ink); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+  dialog h2 { font-size: 1.5rem; }
+  dialog p { margin-top: 0.75rem; }
+  dialog form { margin-top: 1.5rem; }
+
+  @media (min-width: 48rem) {
+    .top .wrap { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
+    .heading { padding-bottom: 2.5rem; }
+    .descent { height: 15rem; margin-inline: 0 calc(-1 * var(--gutter)); }
+    .part li { grid-template-columns: 1.75rem minmax(12rem, 1fr) auto; }
+    /* Fixed columns, so that results line up from row to row when a lesson has no game or assignment. */
+    .results { grid-column: 3; display: grid; grid-template-columns: 7.5rem 9rem 9rem; gap: 0 1rem; padding-bottom: 0; }
+    .results [data-game-of] { grid-column: 2; }
+    .results [data-assignment-of] { grid-column: 3; }
+  }
+</style>

@@ -1,0 +1,39 @@
+# Settings for the Python side of the project: labs, exercises, assignments and tools.
+# The packages themselves are pinned in requirements.txt and requirements-dev.txt.
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+extend-exclude = [
+  "data",
+  "public/notebooks", # generated from labs/ by tools/build_notebooks.py
+  "tools/withlock.py", # kept tiny on purpose, with its own style
+]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", # pycodestyle and pyflakes
+  "I", # import order
+  "UP", # current Python syntax
+  "B", # likely bugs
+  "NPY001", "NPY003", "NPY201", # names that NumPy 2 removed
+]
+ignore = [
+  "B007", # "for epoch in range(3)" reads better than "for _ in range(3)"
+  "B905", # zip(strict=...) is noise in teaching code
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Labs import inside the region that needs the library, so the page can show it.
+"labs/**" = ["E402"]
+# One file holds a starter, a solution and tests that repeat each other's names.
+"labs/browser/**" = ["E402", "F401", "F811", "F841"]
+# Starters hand the learner imports and variables that only a finished answer uses.
+"assignments/**/starter_*.py" = ["F401", "F841"]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests/tools"]
+pythonpath = ["tools"]
+# Every assignment has a test_assignment.py. The default import mode rejects that.
+addopts = ["--import-mode=importlib", "--strict-markers"]
