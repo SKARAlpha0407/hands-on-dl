@@ -1,0 +1,71 @@
+{
+  "lesson": "19-autoencoders-and-vaes",
+  "terms": [
+    {
+      "id": "generative-model",
+      "term": "Generative model",
+      "short": "A model that makes new examples that resemble its training data, instead of giving a label or a number to an existing one.",
+      "also": []
+    },
+    {
+      "id": "autoencoder",
+      "term": "Autoencoder",
+      "short": "A network that is trained to rebuild its own input after squeezing it into a few numbers. This forces it to find out what matters in the data.",
+      "also": ["auto-encoder"]
+    },
+    {
+      "id": "encoder",
+      "term": "Encoder",
+      "short": "The half of an autoencoder that turns an input into a short code. The word also stands for the reading half of other networks, such as a translator.",
+      "also": []
+    },
+    {
+      "id": "decoder",
+      "term": "Decoder",
+      "short": "The half of an autoencoder that turns a code back into data. The word also stands for the writing half of other networks. A GPT is a decoder only.",
+      "also": []
+    },
+    {
+      "id": "bottleneck",
+      "term": "Bottleneck",
+      "short": "The narrow middle of an autoencoder. It has room for only a few numbers, so the network has to choose what to keep.",
+      "also": ["code layer"]
+    },
+    {
+      "id": "latent-space",
+      "term": "Latent space",
+      "short": "The map of all possible codes. The decoder can turn every point on it into data, and points close together often give similar results.",
+      "also": ["code space"]
+    },
+    {
+      "id": "reconstruction-loss",
+      "term": "Reconstruction loss",
+      "short": "How far the rebuilt version is from the original, for example as the mean squared error over all pixels.",
+      "also": ["rebuilding error", "reconstruction error"]
+    },
+    {
+      "id": "anomaly-detection",
+      "term": "Anomaly detection",
+      "short": "Flagging inputs that are unlike the training data. An autoencoder can do it, because it usually rebuilds unfamiliar things badly.",
+      "also": ["novelty detection", "outlier detection"]
+    },
+    {
+      "id": "variational-autoencoder",
+      "term": "Variational autoencoder",
+      "short": "An autoencoder that turns each input into a small cloud, a mean and a spread, instead of one point. A second loss term keeps the clouds near the centre of the map.",
+      "also": ["VAE"]
+    },
+    {
+      "id": "kl-divergence",
+      "term": "KL divergence",
+      "short": "A number for how much one probability distribution differs from another. It is 0 only if they are equal, and swapping the two usually changes it.",
+      "also": ["relative entropy", "Kullback-Leibler divergence"]
+    },
+    {
+      "id": "reparameterisation-trick",
+      "term": "Reparameterisation trick",
+      "short": "Writing a random draw as mean + spread × noise. The chance is then all in the noise, so gradients can flow back through the mean and the spread.",
+      "also": ["reparameterization trick"]
+    }
+  ]
+}

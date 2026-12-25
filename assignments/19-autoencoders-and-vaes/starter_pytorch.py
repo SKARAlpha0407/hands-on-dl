@@ -1,0 +1,49 @@
+"""A VAE with honest checks, in PyTorch."""
+
+import torch
+from torch import nn
+
+
+def kl_loss(mean, logvar):
+    """KL divergence of each cloud from the standard normal.
+
+    mean and logvar have shape (n, d). Returns shape (n,): for each row, the sum over
+    the d code numbers of 0.5 * (mean² + exp(logvar) - 1 - logvar).
+    """
+    raise NotImplementedError("write the KL sum for each row")
+
+
+def reparameterise(mean, logvar, noise):
+    """A draw from the cloud: mean + spread * noise, where logvar is ln(spread²)."""
+    raise NotImplementedError("return mean + spread * noise")
+
+
+class VAE(nn.Module):
+    """Images of 64 pixels from 0 to 1, squeezed into `code_size` numbers.
+
+    encode(x) takes (n, 64) and returns (mean, logvar), each of shape (n, code_size).
+    decode(code) takes (n, code_size) and returns images (n, 64) between 0 and 1.
+    loss(x, noise, pull) returns one number: the mean over the rows of
+    (squared error added up over the 64 pixels) + pull * kl_loss. The image is
+    rebuilt from reparameterise(mean, logvar, noise).
+    """
+
+    def __init__(self, code_size=2, hidden=128):
+        super().__init__()
+        raise NotImplementedError("build self.encoder and self.decoder")
+
+    def encode(self, x):
+        raise NotImplementedError("return (mean, logvar)")
+
+    def decode(self, code):
+        raise NotImplementedError("return images between 0 and 1")
+
+    def loss(self, x, noise, pull=0.1):
+        raise NotImplementedError("rebuilding error plus pull times KL, averaged")
+
+
+def anomaly_scores(model, x):
+    """One rebuilding error for each row, shape (n,): squared error added up over the
+    pixels, rebuilt from the mean without noise. No gradients are recorded.
+    """
+    raise NotImplementedError("one rebuilding error for each row")

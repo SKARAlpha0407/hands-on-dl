@@ -1,0 +1,91 @@
+{
+  "id": "19-autoencoders-and-vaes",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/19-autoencoders-and-vaes.py",
+  "source_sha256": "79011846300f7b5a6adfe2bad248e31cc425bc8305fc1be5382ee48851d8e645",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 11.1,
+  "regions": {
+    "data": {
+      "stdout": "1257 images to train on, 270 to test\nthe counter reads 97.0% of the test images\nalways answering with the average image: error 4.70\n",
+      "figures": [],
+      "seconds": 6.93
+    },
+    "autoencoder": {
+      "stdout": "autoencoder with 2 code numbers: error 2.26\naverage image:                   error 4.70\n",
+      "figures": [],
+      "seconds": 1.16
+    },
+    "anomaly": {
+      "stdout": "alarm level: a rebuilding error above 4.05\nclean test images flagged:   7%\ndamaged test images flagged: 100%\n",
+      "figures": [
+        {
+          "file": "anomaly-1.png",
+          "alt": "A stuck row cannot be rebuilt, so its error is large. Vertical axis: clean. Vertical axis: rebuilt. Vertical axis: broken.",
+          "sha256": "14c84856948b4e65ff98cf606e3c46f9615983c670a28887ffe42fbb26fb584c",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.19
+    },
+    "holes": {
+      "stdout": "2,000 random codes   share of each digit 0 to 9, in %\nstandard normal draws  19 24  0  0 14  4  0  7  0 34\nanywhere in the box     9 18 17  7 16  7 19  2  1  4\nnormal fitted to codes  9 20 12 11 11  6  8 10  4  8\ncommonest digit 34%, rarest 0.0%\n",
+      "figures": [
+        {
+          "file": "holes-1.png",
+          "alt": "The digits sit far from the two circles where random codes fall. Codes of the plain autoencoder and where random codes fall. Horizontal axis: first code number, vertical axis: second code number.",
+          "sha256": "0f0d7a6c48f6f1a6d5908f801ac47e530a6cd9b9a52968aede3fe74ecfe6ab31",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.1
+    },
+    "reparameterise": {
+      "stdout": "slope can flow from a ready-made draw: False\nz = 2.00, loss = 1.00\nslope for the mean   -2.00\nslope for the logvar -1.00\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "vae": {
+      "stdout": "VAE, pull 0.1: error 2.39\ntypical spread of one cloud: 0.14\nspread of the cloud centres: 1.17\n",
+      "figures": [],
+      "seconds": 1.2
+    },
+    "coverage": {
+      "stdout": "digit         0   1   2   3   4   5   6   7   8   9\nplain, %     19  24   0   0  14   4   0   7   0  34\nVAE, %       14   6   9   8  11  17   9   7   6  14\ncommonest: plain 34%, VAE 17%\nrarest:    plain 0.0%, VAE 6.2%\n",
+      "figures": [
+        {
+          "file": "coverage-1.png",
+          "alt": "Same random codes: the VAE leaves fewer digits out. Horizontal axis: digit, vertical axis: share of samples, %. Legend: plain, VAE.",
+          "sha256": "305f67a58c53c3a087acd3928fad02bae0283234b56defd1ff8c7aa95c37f7f3",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.07
+    },
+    "trade_off": {
+      "stdout": "pull   error  commonest  rarest\nnone    2.26        34%    0.0%\n 0.1    2.39        17%    6.2%\n 1.0    3.61        33%    0.0%\n",
+      "figures": [
+        {
+          "file": "trade_off-1.png",
+          "alt": "A walk across both maps: the strong pull gives fewer kinds of digit. 2 panels. pull 0.1. pull 1.0.",
+          "sha256": "8db7df4e8930f937bf3fb344a29d2377abe2b66bde84b7fd8f438fac3370ab09",
+          "text_px": 27.8
+        }
+      ],
+      "seconds": 1.44
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.01
+    }
+  },
+  "output_sha256": "25847c2f1567f4952791a28235eb0b5935a4a8b641fb3035683d9a6fe0005e0e"
+}

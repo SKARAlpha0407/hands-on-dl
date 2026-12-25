@@ -1,0 +1,314 @@
+{
+  "lesson": "19-autoencoders-and-vaes",
+  "checks": [
+    {
+      "id": "q-bottleneck",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "What would change if the middle of an autoencoder for 64 pixels had 64 numbers or more?",
+      "options": [
+        {
+          "text": "It could learn to copy its input without finding any structure",
+          "correct": true,
+          "why": "Right. There is room to pass every pixel through unchanged."
+        },
+        {
+          "text": "It could no longer be trained, since input and target are equal",
+          "correct": false,
+          "why": "Input and target are equal for every autoencoder, and they train well."
+        },
+        {
+          "text": "It would need digit labels to know which pixels to keep",
+          "correct": false,
+          "why": "The target is the input, so no labels are needed at any width."
+        },
+        {
+          "text": "Its rebuilding error could never fall below the average image",
+          "correct": false,
+          "why": "A wider middle makes rebuilding easier, not harder."
+        }
+      ],
+      "explanation": "A bottleneck forces a choice. Without one, a perfect copy can score a loss of zero and teach nothing about digits."
+    },
+    {
+      "id": "q-holes",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "Why can a plain autoencoder draw some digits from random codes far too rarely?",
+      "options": [
+        {
+          "text": "Nothing in its loss says where on the map codes should live",
+          "correct": true,
+          "why": "Right. Random codes can then fall on a small part of the used area."
+        },
+        {
+          "text": "Its decoder never learned to rebuild those digits from their codes",
+          "correct": false,
+          "why": "It rebuilds them from their own codes. The random codes miss those places."
+        },
+        {
+          "text": "Two code numbers can only hold a few of the ten digits",
+          "correct": false,
+          "why": "All ten have areas on the map. Drawing from a fitted normal finds them."
+        },
+        {
+          "text": "The classifier that counts was trained on the autoencoder",
+          "correct": false,
+          "why": "The classifier was trained on real images, apart from the autoencoder."
+        }
+      ],
+      "explanation": "The loss only looks at codes of training images. Where those sit is left to chance, and may not match where you draw."
+    },
+    {
+      "id": "q-pull",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "You raise the pull of a VAE a lot, say from 0.1 to 10. What do you expect?",
+      "options": [
+        {
+          "text": "Clouds overlap heavily and the rebuilt images turn into blurred averages",
+          "correct": true,
+          "why": "Right. The codes no longer say which image they came from."
+        },
+        {
+          "text": "Clouds shrink to points and the holes in the map come back",
+          "correct": false,
+          "why": "That is what a pull of zero does. KL charges narrow clouds."
+        },
+        {
+          "text": "Rebuilding improves, because all codes now lie near the centre",
+          "correct": false,
+          "why": "Codes near one place are harder to tell apart, so rebuilding gets worse."
+        },
+        {
+          "text": "Samples become crisper, since the map is now completely full",
+          "correct": false,
+          "why": "A full map with no information gives the same soft picture everywhere."
+        }
+      ],
+      "explanation": "The KL term then dominates. Clouds move together and widen until they overlap, and the decoder answers with averages."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-target",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "What is the target when you train an autoencoder on images?",
+      "options": [
+        {
+          "text": "The input image itself",
+          "correct": true,
+          "why": "Right. The loss compares the drawing with the input."
+        },
+        {
+          "text": "The digit that the image shows",
+          "correct": false,
+          "why": "That is a classifier. An autoencoder sees no labels."
+        },
+        {
+          "text": "A random code from a normal",
+          "correct": false,
+          "why": "Random codes are used after training, to draw new images."
+        },
+        {
+          "text": "The average of all training images",
+          "correct": false,
+          "why": "That is our baseline to beat, not the target."
+        }
+      ],
+      "explanation": "The input is its own target, which is why no labels are needed."
+    },
+    {
+      "id": "q-alarm",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "Your alarm level is the 95th percentile of rebuilding errors on training images. It catches all damaged images. What else must you report?",
+      "options": [
+        {
+          "text": "The share of clean new images that it also flags",
+          "correct": true,
+          "why": "Right. In our run that was 9%, above the 5% on training images."
+        },
+        {
+          "text": "The error of the average image on damaged inputs",
+          "correct": false,
+          "why": "That is a baseline for rebuilding and says nothing about false alarms."
+        },
+        {
+          "text": "The KL divergence of each damaged image",
+          "correct": false,
+          "why": "A plain autoencoder has no KL term, and the alarm does not use one."
+        },
+        {
+          "text": "The number of code values in the bottleneck",
+          "correct": false,
+          "why": "Useful to know, but it does not say how often clean inputs are flagged."
+        }
+      ],
+      "explanation": "Catches alone can be bought by flagging everything. The share of clean inputs flagged tells what the alarm costs."
+    },
+    {
+      "id": "q-error-means",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "An input has a very large rebuilding error. What does that tell you?",
+      "options": [
+        {
+          "text": "It is unlike what the network learned from, for a reason yet to be found",
+          "correct": true,
+          "why": "Right. It is a reason to look, not a diagnosis."
+        },
+        {
+          "text": "It is certainly a faulty reading from a broken sensor",
+          "correct": false,
+          "why": "A rare but correct input can also be rebuilt badly, so this goes too far."
+        },
+        {
+          "text": "The network must be retrained at once",
+          "correct": false,
+          "why": "One unusual input says nothing about the network being out of date."
+        },
+        {
+          "text": "Its label in the data set is wrong",
+          "correct": false,
+          "why": "The autoencoder never saw any labels."
+        }
+      ],
+      "explanation": "The error measures how unlike the training data an input is, as far as this network can tell. It names no cause."
+    },
+    {
+      "id": "q-kl",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A cloud has one code number with mean 2 and spread 1. What is its KL term? Use 0.5 × (mean² + spread² − 1 − ln spread²).",
+      "answer": 2,
+      "tolerance": 0.001,
+      "verify": "0.5 * (2**2 + 1 - 1 - 0)",
+      "explanation": "0.5 × (4 + 1 − 1 − 0) = 2. Only the distance from the centre costs here."
+    },
+    {
+      "id": "q-two-parts",
+      "type": "multi",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Which statements about the two parts of the VAE loss are true?",
+      "options": [
+        {
+          "text": "The rebuilding part rewards clouds that can be told apart",
+          "correct": true,
+          "why": "Right. Otherwise the decoder cannot know which image to draw."
+        },
+        {
+          "text": "The KL part is lowest for a cloud at the centre with spread 1",
+          "correct": true,
+          "why": "Right. There it is exactly 0."
+        },
+        {
+          "text": "The KL part is lowest for a cloud with spread 0",
+          "correct": false,
+          "why": "A spread near 0 costs a lot, through minus the logarithm."
+        },
+        {
+          "text": "The KL part compares each drawing with its input image",
+          "correct": false,
+          "why": "That is the rebuilding part. KL only looks at mean and spread."
+        }
+      ],
+      "explanation": "Rebuilding wants distinct clouds; the KL term wants every cloud to look like the standard normal. The pull sets the balance."
+    },
+    {
+      "id": "q-sample",
+      "type": "numeric",
+      "objective": 4,
+      "difficulty": "warmup",
+      "prompt": "The mean is 3, the log-variance is 0 and the noise is −0.5. What is the code?",
+      "answer": 2.5,
+      "tolerance": 0.001,
+      "verify": "3 + math.exp(0.5 * 0) * -0.5",
+      "explanation": "A log-variance of 0 is a spread of 1, so the code is 3 + 1 × (−0.5) = 2.5."
+    },
+    {
+      "id": "q-trick",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Why write the draw as mean + spread × noise?",
+      "options": [
+        {
+          "text": "So that slopes can flow back to the mean and the spread",
+          "correct": true,
+          "why": "Right. The path from them to the loss has no break."
+        },
+        {
+          "text": "So that every code has the same value and training is stable",
+          "correct": false,
+          "why": "The noise is new in every step, so codes still vary."
+        },
+        {
+          "text": "So that the noise is learned along with the other weights",
+          "correct": false,
+          "why": "The noise is not trained. It needs no slope."
+        },
+        {
+          "text": "So that the KL term can be dropped from the loss",
+          "correct": false,
+          "why": "The trick is about slopes. The KL term stays."
+        }
+      ],
+      "explanation": "With the noise drawn outside, the code is plain arithmetic on the mean and spread, so the chain rule applies."
+    },
+    {
+      "id": "q-judge-samples",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "Why is the distance to the nearest real image a poor score for samples?",
+      "options": [
+        {
+          "text": "A blurred average can lie close to many real images",
+          "correct": true,
+          "why": "Right. Count what the samples show, and look at them."
+        },
+        {
+          "text": "Real images cannot be compared pixel by pixel",
+          "correct": false,
+          "why": "They can, and the rebuilding error does exactly that."
+        },
+        {
+          "text": "The distance is always zero for a decoder's output",
+          "correct": false,
+          "why": "A drawing is rarely identical to any real image."
+        },
+        {
+          "text": "It only works when the code has more than two numbers",
+          "correct": false,
+          "why": "The score is taken on pixels, whatever the code size."
+        }
+      ],
+      "explanation": "Squared distance favours averages, so soft grey images can score better than sharp ones that are slightly off."
+    },
+    {
+      "id": "q-order",
+      "type": "order",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Put one training step of a VAE in order.",
+      "items": [
+        "Encode the images into means and log-variances",
+        "Make each code as mean + spread × noise",
+        "Decode the codes into images",
+        "Add the rebuilding error and pull × KL",
+        "Take the slopes backwards and update the weights"
+      ],
+      "explanation": "The code needs the mean and spread, the drawing needs the code, and the loss needs the drawing and the clouds."
+    }
+  ]
+}

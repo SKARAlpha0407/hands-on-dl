@@ -1,0 +1,197 @@
+---
+id: 19-autoencoders-and-vaes
+order: 19
+part: generate-and-ship
+title: "Autoencoders and VAEs: a map of the data"
+summary: "Squeeze images into two numbers and rebuild them. The map you get has holes, so random points draw poor digits. A variational autoencoder smooths the map, at a price."
+minutes: 85
+objectives:
+  - Build an autoencoder and explain what its bottleneck forces
+  - Use rebuilding error to flag unusual inputs
+  - Show by measurement why sampling a plain autoencoder's map fails
+  - State the two parts of the VAE loss and what each pulls towards
+  - Explain the reparameterisation trick in terms of gradient flow
+prerequisites: [03-linear-regression, 06-hidden-layers, 07-backpropagation, 10-honest-evaluation, 12-optimisers-and-schedules, 13-keeping-deep-networks-trainable]
+game: cloud-packer
+hasLab: true
+sources:
+  - title: "Kingma and Welling: Auto-Encoding Variational Bayes (2013)"
+    url: https://arxiv.org/abs/1312.6114
+  - title: "Rombach and others: High-Resolution Image Synthesis with Latent Diffusion Models (2021)"
+    url: https://arxiv.org/abs/2112.10752
+  - title: "PyTorch documentation: Probability distributions, pathwise derivative"
+    url: https://docs.pytorch.org/docs/2.16/distributions.html
+---
+
+## A tally that goes wrong
+
+We trained a small network on images of digits until it could squeeze each one into two numbers and draw it again. Then we played a game with it. We made up 2,000 pairs of random numbers, let the network draw an image from each pair, and asked a separate classifier which digit every drawing looks like.
+
+A fair drawing machine would give each of the ten digits about 10%. In one PyTorch run, 56% of the drawings were zeros. The digits 1, 2, 3 and 8 did not appear at all, although the network had learned to rebuild them.
+
+In this lesson you find out why, repair it, and see what the repair costs. The network you meet is your first <Term id="generative-model">generative model</Term> for images: a model that makes new examples instead of naming old ones.
+
+## Squeeze, then rebuild
+
+An <Term id="autoencoder">autoencoder</Term> has an unusual target: its own input. A first half, the <Term id="encoder">encoder</Term> reads the 64 pixels and writes a short list of numbers, the code. A second half, the <Term id="decoder">decoder</Term> reads only the code and draws 64 pixels. No labels are needed.
+
+<Figure
+  name="hourglass"
+  alt="A digit of 64 pixels goes into the encoder, which narrows to a code of 2 numbers. The decoder widens again and gives a rebuilt digit."
+  caption="Everything that the decoder knows about this picture has to pass through two numbers."
+/>
+
+The narrow middle is the <Term id="bottleneck">bottleneck</Term> and it is the point of the design. With 64 numbers in the middle, the network could copy pixel by pixel and learn nothing. With 2, copying is impossible. It has to keep what tells images apart, such as which digit this is, and drop the rest.
+
+The loss is the <Term id="reconstruction-loss">reconstruction loss</Term>: we take the squared difference in each pixel, add up the 64 of them, and average over the images. To judge the number you need something to beat. Our baseline ignores the input and always answers with the average training image.
+
+<Details summary="Show how the data and the classifier that counts are made">
+<LabCode region="data" />
+<LabOutput region="data" />
+</Details>
+
+<LabCode region="autoencoder" />
+
+<LabOutput region="autoencoder" />
+
+The average image has an error of 4.70. Two numbers bring it to about half of that, in either framework. The network has 17,218 parameters and uses the optimiser Adam from lesson 12.
+
+<QuickCheck id="q-bottleneck" />
+
+## An error that raises the alarm
+
+The network learned from whole digits only. What does it do with something else? Suppose one row of the sensor gets stuck at full brightness.
+
+The decoder can only draw things like those it was trained to draw, so the stripe does not come back, and the error is large. Using this is called <Term id="anomaly-detection">anomaly detection</Term>. You set an alarm level from errors on normal data, here the value that only 5% of the training images exceed, and you flag every input above it.
+
+<LabCode region="anomaly" />
+
+<LabOutput region="anomaly" />
+
+Read the three lines together. Every damaged test image was flagged. So were 9% of the clean ones in the PyTorch run, more than the 5% you might expect, because the network rebuilds images it has never seen a little worse than its training images. A score on damaged images means little without the false alarms beside it, as lesson 10 showed.
+
+A warning: a large error says "unlike what I learned from", and nothing more. It does not say what is wrong, and some faults may be rebuilt well anyway. A row stuck at 0 looks like blank paper, for example. Test the faults that you care about.
+
+<PyRunner exercise="flag-the-odd-one" />
+
+## Why random codes fail
+
+Now back to the tally. The decoder turns any pair of numbers into an image. The set of all pairs is called the <Term id="latent-space">latent space</Term> and with two numbers you can draw it as a flat map. Where do the training images sit on it, and where did our random pairs fall?
+
+We drew the random pairs from a standard normal: each number around 0 with a spread of 1. Most such points lie near the centre. The lab counts the drawings from these points, and also from two other ways of picking them.
+
+<LabCode region="holes" />
+
+<LabOutput region="holes" />
+
+The chart shows the reason. The codes spread over a wide, lopsided area, and the circles where the random pairs fall cover one small corner of it, full of zeros. Nothing in the loss says where codes should live, how far apart they may be, or what should lie between them. The decoder was never asked to draw anything sensible from a point that no image was mapped to.
+
+You can patch this after training. Picking points anywhere in the box around the codes helps, and so does drawing from a normal with the same average and spread as the codes. With the second patch every digit appears in our run. It is a fair fix, and for two numbers it works well. It still leaves you measuring the map after the fact, and it gives no promise about the space between codes. The next idea builds the agreement into training.
+
+<QuickCheck id="q-holes" />
+
+## A cloud for each image
+
+A <Term id="variational-autoencoder">variational autoencoder</Term>, or VAE, changes what the encoder says. It no longer names one point. For each image it gives a small cloud: a mean for each code number, and a spread. During training, the decoder gets a random point from that cloud and must still rebuild the image. So it learns to draw the same digit from a whole neighbourhood.
+
+On its own that is not enough. The network would make each cloud tiny and place the clouds far apart, which brings back the old map. So the loss gets a second part. It asks every cloud to look like the standard normal: centre at 0, spread 1. This price is the <Term id="kl-divergence">KL divergence</Term>, a number for how much one distribution differs from another. For one code number with mean $\mu$ and spread $\sigma$ it is
+
+$$\text{KL} = \tfrac12\left(\mu^2 + \sigma^2 - 1 - \ln \sigma^2\right)$$
+
+Try it with numbers. A cloud with $\mu = 0$ and $\sigma = 1$ costs 0. Move its mean to 1 and it costs 0.5. Keep it at the centre but give it a spread of 2, and it costs $\tfrac12(4 - 1 - 1.386) = 0.807$. A narrow cloud with a spread of 0.16 costs $\tfrac12(0.0256 - 1 + 3.665) = 1.345$. The encoder does not write $\sigma$ itself but $\ln \sigma^2$, the log-variance, which may be any number and still gives a spread above 0.
+
+<PyRunner exercise="kl-to-normal" />
+
+The loss of a VAE is the rebuilding error plus the KL term times a weight that we call the pull. The two parts want opposite things.
+
+<Figure
+  name="two-pulls"
+  alt="One cloud near a ring around the centre. Rebuilding pulls it outwards and makes it narrow. The KL term pulls it to the centre and makes it wide."
+  caption="Rebuilding wants clouds that stay apart. The KL term wants them all in the same place."
+/>
+
+## A slope through a random draw
+
+There is a snag. Training needs the slope of the loss for every weight, and here a random draw sits in the middle of the path. If a sampler hands you the number 2.3, how would the result change if the mean had been a little larger? A finished number does not say.
+
+The <Term id="reparameterisation-trick">reparameterisation trick</Term> moves the chance out of the way. Draw noise from a standard normal first, then calculate the code as mean + spread × noise. Papers write $\varepsilon$ for this noise. The result is a draw from the same cloud, but now it is ordinary arithmetic.
+
+<Figure
+  name="reparameterise-path"
+  alt="Two paths. With a draw inside the path, no slope gets back to the mean and spread. With noise drawn at the side and a sum, the slope flows back."
+  caption="The noise needs no slope, because nothing that we train made it."
+/>
+
+Do one by hand. The mean is 1, the spread is 2 and the noise came out as 0.5, so the code is 1 + 2 × 0.5 = 2. With a made-up loss $(z - 3)^2$ the slope for $z$ is −2. A nudge to the mean moves $z$ by the same amount, so the slope for the mean is −2 as well.
+
+<LabCode region="reparameterise" />
+
+<LabOutput region="reparameterise" />
+
+The last line is the slope for the log-variance, −1. The frameworks have their own samplers, and some keep the path open: PyTorch calls that method `rsample`. Writing the sum yourself shows what happens.
+
+<PyRunner exercise="reparameterise" />
+
+## The map after the repair
+
+Here is the VAE with a pull of 0.1. Its encoder ends in four numbers: two means and two log-variances.
+
+<LabCode region="vae" />
+
+<LabOutput region="vae" />
+
+The clouds are small, with a typical spread of 0.16, and their centres spread about as widely as a standard normal does. The rebuilding error is 2.26, measured from the middle of each cloud, next to 2.30 for the plain autoencoder. Now draw from the same 2,000 random pairs as before.
+
+<LabCode region="coverage" />
+
+<LabOutput region="coverage" />
+
+<Figure
+  name="two-latent-maps"
+  alt="Two maps of the same digits. In the plain map the codes spread far beyond the circle of random codes. In the VAE map all ten digits sit in or near the circle."
+  caption="Real codes from the PyTorch run. The number marks the middle of each digit."
+/>
+
+The commonest digit fell from 56% to 17%, and the rarest rose from none to 6.4%. This is not an even 10% each, and you should not expect it. We repeated the run with three seeds in each framework. The commonest digit took 24% to 67% of the drawings from the plain autoencoder and 14% to 21% from the VAE. In one Keras run the rarest digit of the VAE reached only 0.5%.
+
+## How hard to pull
+
+If a pull of 0.1 helps, is 1.0 better?
+
+<LabCode region="trade_off" />
+
+<LabOutput region="trade_off" />
+
+At 0.1 the pull cost almost nothing: 2.26 against 2.30 in PyTorch, and 2.39 against 2.26 in Keras. At 1.0 the error rose to 3.38, much closer to the 4.70 of the average image, and a digit vanished from the drawings again. When clouds are forced together and made wide, they overlap. The decoder gets nearly the same code from a 4 and from a 7, and it cannot draw both.
+
+Why is the result a blur and not a random choice? Recall from lesson 3 that squared error prefers the average. Suppose one code must stand for two images, and a pixel is 0 in one and 1 in the other. Answering 0 costs 0 or 1, which is 0.5 on average. Answering 0.5 costs 0.25 either way. So grey wins.
+
+This is also why you cannot judge samples by their distance to real images: a grey average is close to many of them. That is why we counted digits instead.
+
+<QuickCheck id="q-pull" />
+
+Now pack a map yourself. Each dart below is a random code.
+
+<Game slug="cloud-packer" />
+
+The game is simplified: you place the clouds by hand on one map, while a network moves a cloud for every image.
+
+<PyRunner exercise="walk-the-map" />
+
+<Fact id="test-of-time" />
+
+<Fact id="latent-diffusion" />
+
+<Fact id="first-scan" />
+
+## What you can do now, and what is still open
+
+Back to the tally. The zeros took over because random codes fell on one corner of a map that nobody had arranged. The KL term arranges it, the trick with the noise lets training work through the draw, and a pull that is too strong undoes the gain.
+
+<KeyIdea>
+A model can only draw well from the places it was asked about in training. A VAE makes sure it is asked about the places you will sample.
+</KeyIdea>
+
+When you meet a model like this, ask yourself three things. Where will the codes for new samples come from, and did training ever visit those places? Is the rebuilding error compared with something as simple as the average image? Is an alarm level reported with its false alarms as well as its catches?
+
+One thing is plainly left. The samples are soft, because squared error rewards the average. How do you get crisp images instead? Lesson 20 stops measuring pixels one by one, and lets a second network judge the drawings.

@@ -1,0 +1,32 @@
+{
+  "lesson": "19-autoencoders-and-vaes",
+  "facts": [
+    {
+      "id": "test-of-time",
+      "title": "A prize ten years later",
+      "body": "The paper that introduced the VAE, by Diederik Kingma and Max Welling, was first posted in December 2013. In 2024 the conference ICLR gave it its Test of Time award.",
+      "source": {
+        "title": "ICLR blog: ICLR 2024 Test of Time Award",
+        "url": "https://blog.iclr.cc/2024/05/07/iclr-2024-test-of-time-award/"
+      }
+    },
+    {
+      "id": "latent-diffusion",
+      "title": "Making pictures on a smaller map",
+      "body": "Latent diffusion models do not work on pixels. They work inside the latent space of a pretrained autoencoder, which its authors say greatly lowers the computing needed. Lesson 20 introduces diffusion.",
+      "source": {
+        "title": "Rombach and others (2021)",
+        "url": "https://arxiv.org/abs/2112.10752"
+      }
+    },
+    {
+      "id": "first-scan",
+      "title": "176 pixels on a side",
+      "body": "The first digital image made on a computer, in 1957, showed the three-month-old son of the researcher Russell Kirsch. It measured 176 pixels on a side. Our digits are 8 on a side.",
+      "source": {
+        "title": "NIST: Fiftieth anniversary of the first digital image",
+        "url": "https://www.nist.gov/news-events/news/2007/05/fiftieth-anniversary-first-digital-image-marked"
+      }
+    }
+  ]
+}

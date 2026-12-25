@@ -1,0 +1,19 @@
+{
+  "slug": "cloud-packer",
+  "title": "Cloud Packer",
+  "lesson": "19-autoencoders-and-vaes",
+  "blurb": "Place ten soft clouds, one for each digit, on a round map. Then random codes rain down. Gaps draw nonsense and overlaps draw mixtures.",
+  "skill": "Balancing a full map against codes that stay distinct",
+  "howto": [
+    "Drag each numbered cloud to a place on the target, and make it larger or smaller.",
+    "Press Throw darts. Each dart is a random code. It is clean only if one cloud clearly claims it.",
+    "Cover the target, but keep the clouds apart. A digit with almost no clean darts costs a tenth of your points.",
+    "Three rounds. The darts and the rules change, and your clouds start afresh each time."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag a cloud. Use Smaller and Larger to size the chosen one" },
+    { "input": "Number keys 0 to 9", "action": "Choose a cloud" },
+    { "input": "Arrow keys, plus and minus", "action": "Move and size the chosen cloud while the map has focus" }
+  ],
+  "minutes": 5
+}

@@ -1,0 +1,54 @@
+---
+id: 19-autoencoders-and-vaes
+title: A VAE with honest checks
+summary: "Write the KL term, the draw and the VAE itself, then show that it beats the average image and raises the alarm on a stuck sensor row."
+minutes: 90
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer.
+
+### 1. Two clouds, two bills
+
+A VAE with two code numbers gives one image the means (1, −1) and the spreads (1, 1). Another image gets the means (0, 0) and the spreads (2, 2). Which pays the larger KL term?
+
+<Details summary="Show answer">
+For each number the term is $\tfrac12(\mu^2 + \sigma^2 - 1 - \ln \sigma^2)$. The first cloud pays 0.5 for each number, so 1.0 in total. The second pays $\tfrac12(4 - 1 - 1.386) = 0.807$ for each, so 1.61 in total. The second pays more.
+</Details>
+
+### 2. One code, two pictures
+
+One code has to stand for two images. A pixel is 0 in one and 1 in the other, and both are equally common. Which single value gives the lowest average squared error?
+
+<Details summary="Show answer">
+0.5. It costs 0.25 for either image. Answering 0 or 1 costs 0 half the time and 1 half the time, which is 0.5 on average. This is why overlapping clouds give grey, soft drawings.
+</Details>
+
+### 3. The broken chain
+
+Somebody writes the draw with a ready-made sampler that returns plain numbers. The loss still falls at first. What is wrong?
+
+<Details summary="Show answer">
+No slope from the rebuilding error reaches the encoder, because the path is cut at the draw. The decoder can still learn something, so the loss falls a little, and only the KL term trains the encoder. It will make every cloud a standard normal, whatever the image shows.
+</Details>
+
+### 4. An alarm that never rests
+
+Your alarm level is the 95th percentile of the training errors. On a new sensor, 40% of good images are flagged. Name a likely reason.
+
+<Details summary="Show answer">
+The new images differ from the training images, for example in brightness or position. The autoencoder rebuilds them worse although nothing is broken. Set the level again from good images of the new sensor, or train again on them.
+</Details>
+
+## The coding task
+
+Write `kl_loss`, `reparameterise`, a `VAE` class with `encode`, `decode` and `loss`, and `anomaly_scores`. The docstrings in the [starter files](#starter-files) give the shapes and rules. In TensorFlow the class is a Keras `Layer`, because a Keras `Model` already has an attribute called `loss`.
+
+You are done when all tests pass. They check the KL term against sums by hand and against an estimate from sampling, check that slopes reach the encoder, and train your model for 1,500 steps. It must then rebuild held-out images with less than 0.7 times the error of the average image, and flag more than 80% of images with a stuck row while flagging fewer than 20% of clean ones.
+
+## Go further
+
+- Train with 10 code numbers in place of 2. Compare the rebuilding error and the false alarms, and say what you can no longer draw.
+- Set one row to 0 in place of 1 and measure the share caught. Explain the result from what a blank row looks like.
