@@ -1,0 +1,19 @@
+{
+  "slug": "ravine-race",
+  "title": "Ravine Race",
+  "lesson": "12-optimisers-and-schedules",
+  "blurb": "Plan a whole run in advance: how much speed a heavy ball keeps, and how its learning rate changes. Then let go and watch.",
+  "skill": "Choosing momentum and shaping a learning-rate schedule",
+  "howto": [
+    "Set the speed kept from one step to the next. At 0 the ball takes plain descent steps.",
+    "Shape the learning rate with three points: the first step, half way and the last step.",
+    "Launch. You cannot steer. Bring the balls to the flag, on average, at the goal height or lower.",
+    "You have 3 maps and 3 launches on each. A win on the first launch is worth 3 points, then 2, then 1."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag the three points of the rate curve, or use the sliders" },
+    { "input": "Tab and arrow keys", "action": "Choose a slider and change it" },
+    { "input": "Enter or Space", "action": "Press Launch" }
+  ],
+  "minutes": 6
+}

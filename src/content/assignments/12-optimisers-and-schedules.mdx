@@ -1,0 +1,50 @@
+---
+id: 12-optimisers-and-schedules
+title: AdamW and a schedule from the formulas
+summary: "Write AdamW, a warm-up and cosine schedule and a learning-rate range test yourself, and hold them against the library."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer.
+
+### 1. Speed that agrees
+
+Momentum uses $\beta = 0.8$. The slope is 2 at every step. Which velocity does it approach?
+
+<Details summary="Show answer">
+At the limit the velocity no longer changes: $v = 0.8v + 2$, so $0.2v = 2$ and $v = 10$. In general it is $g / (1 - \beta)$, here five times the slope. A rate of 0.1 with this momentum travels, in the long run, like a rate of 0.5 without it.
+</Details>
+
+### 2. A slope that shrinks
+
+A weight sees the slope 100 for a long time with Adam. Then the slope becomes 1. What happens to the step, right after the change?
+
+<Details summary="Show answer">
+Before the change both averages describe slopes of 100, and the step is about the rate. Afterwards $m$, with its short memory, falls quickly, while $v$, with $\beta_2 = 0.999$, still remembers the large squares. The step becomes much smaller than the rate, and recovers only slowly.
+</Details>
+
+### 3. Decay without data
+
+A weight of 4 gets no slope from the data. AdamW runs with a rate of 0.01 and a decay of 0.1. What is the weight after 100 steps?
+
+<Details summary="Show answer">
+Each step multiplies it by $1 - 0.01 \times 0.1 = 0.999$. After 100 steps it is $4 \times 0.999^{100} = 3.62$.
+</Details>
+
+## The coding task
+
+Open the [starter files](#starter-files) and write three things:
+
+1. `AdamW`, with `step(params, grads)` changing the parameters in place. Names ending in `bias` get no decay.
+2. `warmup_cosine(step, total, warmup, peak)`.
+3. `range_test(make_model, batches, rates)`, which returns one loss for each rate and a suggested rate.
+
+It is done when all tests pass. They compare your AdamW with the library's over 50 steps with slopes of about size 1, check the first step by hand, check the schedule at its start, peak and end, and check your range test, also on a run in which the loss stops being a number.
+
+## Go further
+
+- Add `warmup_cosine` to a training loop on the digits and compare three seeds with and without it. Report what you find, also if it does not help.
+- Run your range test with your AdamW in place of plain descent. How far does the suggested rate move?

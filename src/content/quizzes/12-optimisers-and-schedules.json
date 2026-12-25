@@ -1,0 +1,286 @@
+{
+ "lesson": "12-optimisers-and-schedules",
+ "checks": [
+  {
+   "id": "q-zigzag",
+   "type": "single",
+   "objective": 0,
+   "difficulty": "warmup",
+   "prompt": "With `beta` = 0.9, the slopes across a valley swing between +10 and −10, and the slopes along it are always +10. What does momentum do?",
+   "explanation": "Momentum is a running sum of slopes with fading weights. Terms of one sign add up, and terms of alternating sign largely cancel.",
+   "options": [
+    {
+     "text": "More speed along, smaller swings across",
+     "correct": true,
+     "why": "Right. Agreeing slopes approach ten times the slope, swinging ones settle near 5."
+    },
+    {
+     "text": "Ten times the speed in both directions alike",
+     "correct": false,
+     "why": "Alternating slopes cancel a large part of each other, so they do not add up."
+    },
+    {
+     "text": "It shrinks the learning rate wherever slopes are steep",
+     "correct": false,
+     "why": "That describes dividing by the size of the slopes, as Adam does."
+    },
+    {
+     "text": "It makes every weight take a step of the same length",
+     "correct": false,
+     "why": "Momentum uses one rate, and the step still follows the size of the slopes."
+    }
+   ]
+  },
+  {
+   "id": "q-first-step",
+   "type": "numeric",
+   "objective": 1,
+   "difficulty": "core",
+   "prompt": "Adam with a rate of 0.01 takes its first step, with bias correction. The slope of a weight is 500, and $\\varepsilon$ is tiny. How far does the weight move?",
+   "explanation": "At the first step the corrected averages are the slope and its square, so the slope divides out and the step has the length of the rate.",
+   "answer": 0.01,
+   "tolerance": 0.0005,
+   "verify": "0.01 * 500 / (500**2) ** 0.5"
+  },
+  {
+   "id": "q-decay",
+   "type": "single",
+   "objective": 2,
+   "difficulty": "core",
+   "prompt": "A weight gets no slope from the data. You use AdamW with a rate of 0.1 and a weight decay of 0.1. What happens to it in one step?",
+   "explanation": "AdamW multiplies the weight by 1 minus rate times decay, here 0.99, apart from anything the averages do.",
+   "options": [
+    {
+     "text": "It loses 1% of its value",
+     "correct": true,
+     "why": "Right. The factor is 1 − 0.1 × 0.1."
+    },
+    {
+     "text": "It moves by 0.1 towards 0",
+     "correct": false,
+     "why": "That is what happens when the decay goes into the slope and Adam rescales it."
+    },
+    {
+     "text": "It stays where it is",
+     "correct": false,
+     "why": "Decay acts even when the data gives no slope."
+    },
+    {
+     "text": "It loses 10% of its value",
+     "correct": false,
+     "why": "The decay is multiplied by the learning rate first."
+    }
+   ]
+  },
+  {
+   "id": "q-cosine",
+   "type": "numeric",
+   "objective": 4,
+   "difficulty": "core",
+   "prompt": "A schedule has a warm-up of 100 steps and then cosine decay up to step 1100, with a peak of 0.4. What is the rate at step 600?",
+   "explanation": "Step 600 is 500 steps into a decay of 1000, so half way. The cosine of half of pi is 0, which leaves half the peak.",
+   "answer": 0.2,
+   "tolerance": 0.001,
+   "verify": "0.4 * 0.5 * (1 + math.cos(math.pi * (600 - 100) / (1100 - 100)))"
+  }
+ ],
+ "questions": [
+  {
+   "id": "z-ratio",
+   "type": "numeric",
+   "objective": 0,
+   "difficulty": "warmup",
+   "prompt": "A valley has curvature 0.5 along its floor and 40 across it. What is its condition number?",
+   "explanation": "The condition number is the sharpest curvature divided by the gentlest.",
+   "answer": 80,
+   "tolerance": 0.5,
+   "verify": "40 / 0.5"
+  },
+  {
+   "id": "z-why",
+   "type": "single",
+   "objective": 0,
+   "difficulty": "core",
+   "prompt": "Why does plain descent creep along the floor of a narrow valley?",
+   "explanation": "The sharpest direction limits the rate to below 2 divided by its curvature. That rate is tiny compared with what the gentle floor could take.",
+   "options": [
+    {
+     "text": "Steep walls force a small rate",
+     "correct": true,
+     "why": "Right, this is the reason."
+    },
+    {
+     "text": "The slope along the floor points the wrong way",
+     "correct": false,
+     "why": "It points the right way, but it is small."
+    },
+    {
+     "text": "A second valley further along keeps pulling it back",
+     "correct": false,
+     "why": "A quadratic valley has one lowest point."
+    },
+    {
+     "text": "Mini-batches add noise to the floor direction",
+     "correct": false,
+     "why": "It happens with exact slopes over all rows as well."
+    }
+   ]
+  },
+  {
+   "id": "v-velocity",
+   "type": "numeric",
+   "objective": 1,
+   "difficulty": "warmup",
+   "prompt": "Momentum with `beta` = 0.5 starts with velocity 0. The slope is 8 at each of three steps. What is the velocity after the third?",
+   "explanation": "The velocities are 8, then 4 + 8 = 12, then 6 + 8 = 14.",
+   "answer": 14,
+   "tolerance": 0.01,
+   "verify": "0.5 * (0.5 * 8 + 8) + 8"
+  },
+  {
+   "id": "v-average",
+   "type": "numeric",
+   "objective": 1,
+   "difficulty": "core",
+   "prompt": "A moving average starts at 0 and uses `beta` = 0.9. The first two values are both 5. What is the average after both, with bias correction?",
+   "explanation": "The stored average is 0.95. Divided by 1 − 0.9², which is 0.19, it gives 5.",
+   "answer": 5,
+   "tolerance": 0.01,
+   "verify": "(0.9 * 0.5 + 0.1 * 5) / (1 - 0.9**2)"
+  },
+  {
+   "id": "v-order",
+   "type": "order",
+   "objective": 1,
+   "difficulty": "core",
+   "prompt": "Put one step of Adam in order.",
+   "explanation": "Both averages need the new slope, the correction needs the averages, and the step needs the corrected values.",
+   "items": [
+    "Work out the gradient",
+    "Update the averages of the slopes and of their squares",
+    "Divide both averages to correct for the start at 0",
+    "Divide the first by the root of the second, and move the weight by the rate times that"
+   ]
+  },
+  {
+   "id": "w-penalty",
+   "type": "multi",
+   "objective": 2,
+   "difficulty": "core",
+   "prompt": "Which statements about weight decay are true?",
+   "explanation": "With SGD a squared-weight penalty and decay coincide. Adam rescales the penalty slope, so they part, and AdamW applies the decay outside.",
+   "options": [
+    {
+     "text": "With plain SGD, decay and a penalty on squared weights give the same steps",
+     "correct": true,
+     "why": "Right, with the strength matched."
+    },
+    {
+     "text": "With Adam, a penalty in the slope is divided by the typical slope size",
+     "correct": true,
+     "why": "Right. That is why large weights are no longer shrunk in proportion."
+    },
+    {
+     "text": "In PyTorch, `Adam(weight_decay=...)` keeps the decay out of the averages",
+     "correct": false,
+     "why": "It adds it to the slope. `AdamW` keeps it out."
+    },
+    {
+     "text": "AdamW has no need for a learning rate in its decay",
+     "correct": false,
+     "why": "The weight is shrunk by rate times decay."
+    }
+   ]
+  },
+  {
+   "id": "r-pick",
+   "type": "single",
+   "objective": 3,
+   "difficulty": "core",
+   "prompt": "In a range test the loss is flat up to a rate of 0.001, falls until 0.3 and then shoots up. Which rate is a sensible start?",
+   "explanation": "Take a rate clearly below the lowest point, often about a tenth of it, where the loss was still falling.",
+   "options": [
+    {
+     "text": "About 0.03",
+     "correct": true,
+     "why": "Right: a tenth of the lowest point."
+    },
+    {
+     "text": "About 0.3",
+     "correct": false,
+     "why": "At the lowest point the climb is about to start."
+    },
+    {
+     "text": "About 1",
+     "correct": false,
+     "why": "The loss was already climbing there."
+    },
+    {
+     "text": "About 0.0003",
+     "correct": false,
+     "why": "Nothing was happening at this rate."
+    }
+   ]
+  },
+  {
+   "id": "s-warm",
+   "type": "single",
+   "objective": 4,
+   "difficulty": "warmup",
+   "prompt": "What is warm-up for?",
+   "explanation": "At the start the averages rest on very few slopes and the weights are far from anywhere, so small first steps are safer.",
+   "options": [
+    {
+     "text": "To start with small steps",
+     "correct": true,
+     "why": "Right, this is the reason."
+    },
+    {
+     "text": "To let the weights settle at the end",
+     "correct": false,
+     "why": "That is the work of the decay."
+    },
+    {
+     "text": "To correct the averages for starting at 0",
+     "correct": false,
+     "why": "That is bias correction, a division inside the optimiser."
+    },
+    {
+     "text": "To make every batch the same size",
+     "correct": false,
+     "why": "A schedule changes the rate, not the data."
+    }
+   ]
+  },
+  {
+   "id": "s-settle",
+   "type": "single",
+   "objective": 4,
+   "difficulty": "core",
+   "prompt": "Training with mini-batches has stopped improving, and the loss jitters up and down at a fixed rate. What is the first thing to try?",
+   "explanation": "The jitter is noise times step length. Smaller steps at the end let it die down.",
+   "options": [
+    {
+     "text": "Lower the rate near the end",
+     "correct": true,
+     "why": "Right, this is the reason."
+    },
+    {
+     "text": "Raise the rate to jump over the jitter",
+     "correct": false,
+     "why": "Larger steps make the noise kick harder."
+    },
+    {
+     "text": "Use smaller batches",
+     "correct": false,
+     "why": "Smaller batches give noisier slopes."
+    },
+    {
+     "text": "Turn off bias correction",
+     "correct": false,
+     "why": "Late in training the correction has no effect."
+    }
+   ]
+  }
+ ]
+}

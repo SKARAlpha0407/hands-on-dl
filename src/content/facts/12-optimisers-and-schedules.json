@@ -1,0 +1,32 @@
+{
+ "lesson": "12-optimisers-and-schedules",
+ "facts": [
+  {
+   "id": "heavy-ball",
+   "title": "The heavy ball of 1964",
+   "body": "A widely read article on momentum pictures it as a heavy ball rolling down a hill. In support it cites a paper by B. T. Polyak from 1964, with the plain title Some methods of speeding up the convergence of iteration methods.",
+   "source": {
+    "title": "Goh: Why momentum really works",
+    "url": "https://distill.pub/2017/momentum/"
+   }
+  },
+  {
+   "id": "adam-can-fail",
+   "title": "A simple problem that Adam gets wrong",
+   "body": "Reddi, Kale and Kumar showed that Adam can fail to reach the best answer even on a simple convex problem. They traced one cause to the moving average of squared slopes, which forgets the past, and proposed variants with a longer memory.",
+   "source": {
+    "title": "Reddi and others: On the convergence of Adam and beyond",
+    "url": "https://arxiv.org/abs/1904.09237"
+   }
+  },
+  {
+   "id": "pesky-guessing",
+   "title": "No more pesky guessing games",
+   "body": "The paper that described the range test first appeared in 2015 under the title No More Pesky Learning Rate Guessing Games. It suggested finding sensible bounds for the rate by raising it in one short training run.",
+   "source": {
+    "title": "Smith, first version of the paper",
+    "url": "https://arxiv.org/abs/1506.01186v1"
+   }
+  }
+ ]
+}

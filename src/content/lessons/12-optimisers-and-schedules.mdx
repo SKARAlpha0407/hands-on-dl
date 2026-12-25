@@ -1,0 +1,205 @@
+---
+id: 12-optimisers-and-schedules
+order: 12
+part: training-that-holds-up
+title: "Optimisers and learning-rate schedules"
+summary: "Return to the narrow valley that slowed you down. Build momentum and Adam from the problems they solve, then lower the learning rate over time so that training can settle."
+minutes: 85
+objectives:
+  - Explain why plain descent zigzags in a narrow valley, and how momentum helps
+  - Write momentum and Adam updates from their formulas and match the library
+  - Explain why AdamW applies weight decay separately
+  - Use a range test to find a workable learning rate
+  - Build a warm-up and cosine schedule, and say what each part is for
+prerequisites: [04-gradient-descent, 08-the-training-loop, 10-honest-evaluation, 11-overfitting-and-regularisation]
+game: ravine-race
+hasLab: true
+sources:
+  - title: "Goh: Why momentum really works (Distill, 2017)"
+    url: https://distill.pub/2017/momentum/
+  - title: "Kingma and Ba: Adam, a method for stochastic optimization (2014)"
+    url: https://arxiv.org/abs/1412.6980
+  - title: "Reddi, Kale and Kumar: On the convergence of Adam and beyond (2019)"
+    url: https://arxiv.org/abs/1904.09237
+  - title: "Loshchilov and Hutter: Decoupled weight decay regularization (2017)"
+    url: https://arxiv.org/abs/1711.05101
+  - title: "Smith: No more pesky learning rate guessing games (2015)"
+    url: https://arxiv.org/abs/1506.01186v1
+---
+
+## Back in the valley
+
+In [lesson 4](/lessons/04-gradient-descent/) you walked downhill on the clinic data: 442 patients, ten scaled columns and a bias. You took 100 steps at a rate close to the limit, and stopped with a loss of 2871. The best that any straight line can do is 2860.
+
+Eleven points of loss do not sound like much. But the walk had slowed to a crawl. To get within 1 of the best, plain descent, with the best rate from a short list, needs 384 steps. The method of this lesson needs 74, with one extra line of code.
+
+The cause is the shape of the ground. The loss curves sharply in one direction and hardly at all in another. The sharpest curvature divided by the gentlest one is the <Term id="condition-number">condition number</Term> of the valley, and here it is 470. A round bowl has 1.
+
+<LabCode region="ravine" />
+
+<LabOutput region="ravine" />
+
+To see the trouble clearly, the last lines build a valley to order, with curvature 1 along it and 100 across it. Lesson 4 gave you the rule: the rate must stay below 2 divided by the sharpest curvature, here 0.02. The steep walls set that limit. Along the floor, a step at rate 0.019 removes only 1.9% of the remaining distance. So plain descent bounces from wall to wall while it creeps along.
+
+## Keep some speed
+
+Picture a heavy ball instead of a walker. It does not stop after each step. Part of its speed carries over. This is <Term id="momentum">momentum</Term>. You keep a velocity $v$, and at each step
+
+$$v \leftarrow \beta v + g \qquad w \leftarrow w - \eta v$$
+
+Here $g$ is the gradient, $\eta$ the learning rate, and $\beta$ the share of the old speed that you keep, often 0.9.
+
+Why does this help? Feed it slopes of 10 that always agree: the velocity becomes 10, 19, 27.1, 34.39, and it approaches 100, ten times the slope. Now feed it slopes that swing between +10 and −10: the velocity is 10, −1, 9.1, −1.81, and the swings settle near 5.3 in size. Along the floor the slopes agree, so speed builds up. Across the valley they alternate, so much of it cancels.
+
+<Figure
+  name="ravine-paths"
+  alt="Contour lines of a long narrow valley, turned by 30 degrees. Plain descent takes 162 short steps along the floor. Momentum swings widely and arrives in 14 steps. Adam follows a curved path and arrives in 42."
+  caption="The same start and the same goal, a thousandth of the starting loss. Each method uses the best rate from a short list."
+/>
+
+<LabCode region="momentum" />
+
+<LabOutput region="momentum" />
+
+In the made valley, 162 steps become 14. On the clinic, 384 become 74. Both methods had their rate tuned, which makes the comparison fair. A comparison where only the new method gets a good rate tells you nothing.
+
+<QuickCheck id="q-zigzag" />
+
+<PyRunner exercise="momentum-step" />
+
+<Fact id="heavy-ball" />
+
+## A step size for every weight
+
+Momentum still uses one rate for all weights. But one weight may see slopes of 30 and another of 0.02. <Term id="adam">Adam</Term> keeps two <Term id="moving-average">moving averages</Term> for each weight: one of the slopes, $m$, and one of their squares, $v$.
+
+$$m \leftarrow \beta_1 m + (1-\beta_1)\,g \qquad v \leftarrow \beta_2 v + (1-\beta_2)\,g^2 \qquad w \leftarrow w - \eta \frac{\hat m}{\sqrt{\hat v} + \varepsilon}$$
+
+(This $v$ is not the velocity above. Both letters are customary.) The top, $\hat m$, says which way to go. The bottom, $\sqrt{\hat v}$, says how large the slopes of this weight usually are. Dividing one by the other gives a number of about size 1, so the step is about the rate, whatever the size of the slope. The tiny $\varepsilon$ prevents division by 0.
+
+The hats are <Term id="bias-correction">bias correction</Term>, which has nothing to do with the bias of a layer. Both averages start at 0, so early on they are too small. The repair is to divide them:
+
+$$\hat m = \frac{m}{1-\beta_1^t} \qquad \hat v = \frac{v}{1-\beta_2^t}$$
+
+Take the first step, $t = 1$, with a slope of 30, $\beta_1 = 0.9$ and $\beta_2 = 0.999$. Then $m = 3$ and $v = 0.9$. Divided by 0.1 and by 0.001, they are 30 and 900, and the step is $\eta \times 30 / 30 = \eta$. Without the repair you would get $\eta \times 3 / \sqrt{0.9} = 3.16\,\eta$: a step three times too long, taken at the very start.
+
+<Figure
+  name="adam-parts"
+  alt="The slope g feeds two averages: m, the average of g, which gives the direction, and v, the average of g squared, which gives the size. Both lead into one step: the rate times corrected m, divided by the square root of corrected v plus epsilon."
+  caption="Two running averages feed one step. This happens separately for every weight."
+/>
+
+<LabCode region="adam_by_hand" />
+
+<LabOutput region="adam_by_hand" />
+
+Both weights moved by 0.1, although their slopes differ by a factor of 1,500. In the made valley Adam needs 42 steps: far fewer than 162, and more than momentum's 14. It is not the winner everywhere. A paper by Reddi and others even gives a simple problem on which Adam never reaches the best answer.
+
+<QuickCheck id="q-first-step" />
+
+<PyRunner exercise="adam-step" />
+
+<Fact id="adam-can-fail" />
+
+### Does the library do the same?
+
+Formulas on paper are one thing. Here our Adam (with decay, see below) and our momentum take 50 steps beside the library's, with the same slopes and every setting written out.
+
+<LabCode region="match_library" />
+
+<LabOutput region="match_library" />
+
+The gaps are rounding, at most about one millionth. Write the settings out, because defaults differ: $\varepsilon$ is $10^{-8}$ in PyTorch and $10^{-7}$ in Keras, and the two add it at slightly different places.
+
+## Where does weight decay go?
+
+In [lesson 11](/lessons/11-overfitting-and-regularisation/) you saw that, with plain SGD, shrinking the weights a little at each step is the same as adding a penalty on squared weights to the loss. The penalty adds $\lambda w$ to the slope, where $\lambda$ is the strength of the decay.
+
+With Adam this stops being true. A slope that goes into $m$ and $v$ gets divided by its own typical size. Take two weights, 1 and 10, with no slope from the data, a rate of 0.1 and $\lambda = 0.1$. The penalty slopes are 0.1 and 1. Adam scales both to the same step of 0.1. The small weight loses 10% and the large one 1%.
+
+<Term id="adamw">AdamW</Term> keeps the decay out of the averages and shrinks the weight directly: $w \leftarrow w - \eta \lambda w$. Both lose 1%.
+
+<Figure
+  name="decay-placement"
+  alt="Two chains. In Adam the decay is added to the slope, goes into m and v, and is divided by the root of v, so weights 1 and 10 end at 0.90 and 9.90. In AdamW the slope alone goes into m and v, and the decay is subtracted afterwards, so they end at 0.99 and 9.90."
+  caption="The same decay, at two places."
+/>
+
+<LabCode region="decay_placement" />
+
+<LabOutput region="decay_placement" />
+
+Read this output in the tab of your framework, because the two differ. In PyTorch, `Adam(weight_decay=...)` mixes the decay into the slope, and you need `AdamW` to keep it apart. In Keras, `Adam(weight_decay=...)` already behaves like AdamW. Biases are usually left out of the decay: pulling them towards 0 does little against overfitting.
+
+<QuickCheck id="q-decay" />
+
+## Which learning rate?
+
+A better optimiser still needs a rate. You could train many times. A <Term id="learning-rate-range-test">range test</Term> gets a first answer from one short run: start with a tiny rate, raise it by the same factor at every step, and record the loss. Here the digit network gets 100 batches while the rate climbs from 0.0001 to 10.
+
+<LabCode region="range_test" />
+
+<LabOutput region="range_test" />
+
+Read the chart from the left. At tiny rates nothing happens. Then the loss falls. Then the steps grow too long and it climbs again. The bottom of the curve is already too late, because the climb starts right after it. A common habit is to take about a tenth of that rate. It is a starting point for tuning, not an answer: here it suggests 0.055, and the best rate for AdamW from a short list, below, is 0.03.
+
+<Fact id="pesky-guessing" />
+
+## Large steps to travel, small steps to settle
+
+With mini-batches there is a second problem, which lesson 4 also left open. Every slope is a noisy guess. At a fixed rate the noise keeps kicking the weights about, even at the bottom.
+
+The lab shows this on a round bowl, with noise added to every slope. A large rate arrives fast and then jitters. A small rate jitters less, but is still on its way after 300 steps. The answer is a <Term id="learning-rate-schedule">learning-rate schedule</Term> that changes the rate during training. A popular one has two parts:
+
+- <Term id="warm-up">Warm-up</Term> raises the rate from nearly 0 to its peak over the first steps, while the averages inside the optimiser rest on very few slopes.
+- <Term id="cosine-decay">Cosine decay</Term> then lowers it along half a wave, towards 0.
+
+In the decay, with $s$ the share of it that is behind you, the rate is $\eta_{\text{peak}} \times \frac{1}{2}(1 + \cos \pi s)$. Half way, $s = 0.5$ and the cosine is 0, so the rate is half the peak.
+
+<Figure
+  name="schedule-shapes"
+  alt="Three charts of the rate over 300 steps. A constant rate is a flat line. A step schedule drops to a tenth, twice. Warm-up with cosine decay rises for 30 steps and then falls along a smooth curve to 0."
+  caption="Three common shapes. The step schedule is an older and still useful one."
+/>
+
+<LabCode region="schedule" />
+
+<LabOutput region="schedule" />
+
+The loss after 300 steps, averaged over 200 walks, is 1.019 at the large fixed rate, 0.290 at the small one, and 0.091 with the schedule. The library's schedule gives the same rates as ours.
+
+<QuickCheck id="q-cosine" />
+
+<PyRunner exercise="warmup-cosine" />
+
+Now you can plan a run yourself. In the game you choose the momentum and draw the rate before the ball starts.
+
+<Game slug="ravine-race" />
+
+## A fair comparison on the digits
+
+Now the real network. Each optimiser gets its own list of rates, five epochs, and is judged on the 270 validation images of lesson 11.
+
+<LabCode region="digits" />
+
+<LabOutput region="digits" />
+
+Read this carefully, because it is not an advertisement for anything:
+
+- **Plain SGD won here**, at 0.072, against about 0.10 for momentum and AdamW. It needed a rate of 1.0. No optimiser wins everywhere. When we reshuffled with two other seeds, AdamW won both times.
+- **Batch size and rate go together.** Batches of 16 did best at 0.3, and batches of 128 at 1.0. A larger batch gives a steadier slope, which usually allows a larger rate.
+- **The schedule did not help this run.** It ended at 0.066 against 0.060 with a fixed rate. With other seeds it helped once and did not once. A schedule is something to try and measure, on the validation set.
+
+The optimiser and its rate were chosen on the validation images, not on the test images.
+
+<KeyIdea>
+Momentum keeps the speed that agrees. Adam scales each weight by its own slopes. A schedule travels first and settles later. Tune, then compare.
+</KeyIdea>
+
+## What you can do now, and what is still open
+
+You started with 384 steps on the clinic and ended with 74, by keeping 90% of the last step. You can write momentum and AdamW yourself, check them against a library, and plan a rate.
+
+Before a training run, ask yourself three things. Did every method you compare get its own tuning? Is weight decay applied where you think it is? Does the rate come down before the end, and did that help on validation data?
+
+One thing none of this repairs. An optimiser can only use the gradient it is given. In a very deep network the gradient that reaches the first layers can be close to nothing, or enormous. Lesson 13 takes that up, with a sum on your calculator: 0.8 multiplied by itself 30 times.

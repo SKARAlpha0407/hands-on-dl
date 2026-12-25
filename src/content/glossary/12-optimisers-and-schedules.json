@@ -1,0 +1,65 @@
+{
+  "lesson": "12-optimisers-and-schedules",
+  "terms": [
+    {
+      "id": "condition-number",
+      "term": "Condition number",
+      "short": "The sharpest curvature divided by the gentlest one. For a round bowl it is 1. In a long narrow valley it is large, and plain gradient descent needs many steps.",
+      "also": ["conditioning"]
+    },
+    {
+      "id": "momentum",
+      "term": "Momentum",
+      "short": "Keeping part of the speed of the last step for the next one. Slopes that agree from step to step add up, and slopes that keep changing sign cancel out.",
+      "also": ["heavy-ball method"]
+    },
+    {
+      "id": "moving-average",
+      "term": "Moving average",
+      "short": "An average that favours recent values. Each time, keep most of the old average and mix in a little of the new value.",
+      "also": ["exponential moving average", "EMA", "running average"]
+    },
+    {
+      "id": "adam",
+      "term": "Adam",
+      "short": "An optimiser that gives every weight its own step size. It divides a moving average of the slopes by the typical size of recent slopes.",
+      "also": ["adaptive moment estimation"]
+    },
+    {
+      "id": "adamw",
+      "term": "AdamW",
+      "short": "Adam with the weight decay applied directly to the weights and kept out of the slopes, so that Adam's own scaling cannot distort it.",
+      "also": ["Adam with decoupled weight decay"]
+    },
+    {
+      "id": "bias-correction",
+      "term": "Bias correction",
+      "short": "A repair for moving averages that start at 0 and are therefore too small during the first steps. It has nothing to do with the bias that a layer adds.",
+      "also": []
+    },
+    {
+      "id": "learning-rate-schedule",
+      "term": "Learning-rate schedule",
+      "short": "A plan that changes the learning rate during training, usually from large steps early on to small ones at the end.",
+      "also": ["scheduler", "learning-rate decay"]
+    },
+    {
+      "id": "warm-up",
+      "term": "Warm-up",
+      "short": "Starting with a tiny learning rate and raising it over the first steps, while the averages inside the optimiser are still unreliable.",
+      "also": ["warmup"]
+    },
+    {
+      "id": "cosine-decay",
+      "term": "Cosine decay",
+      "short": "A schedule that lowers the learning rate along half a wave: slowly at first, faster in the middle, and slowly again at the end.",
+      "also": ["cosine annealing"]
+    },
+    {
+      "id": "learning-rate-range-test",
+      "term": "Learning-rate range test",
+      "short": "A short trial run in which the learning rate rises step by step. You then choose a rate well below the one where the loss began to climb.",
+      "also": ["learning-rate finder", "LR finder"]
+    }
+  ]
+}

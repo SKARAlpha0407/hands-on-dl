@@ -1,0 +1,84 @@
+{
+  "id": "12-optimisers-and-schedules",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/12-optimisers-and-schedules.py",
+  "source_sha256": "54d368a0e20c6908e70c41d7a12f1068aa6bd8b705a16fb97d86b4277775a7cc",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 15.5,
+  "regions": {
+    "ravine": {
+      "stdout": "clinic: sharpest curvature / gentlest = 470\nafter 100 steps of lesson 4: loss 2871, best 2860\nvalley: loss at the start 100\n",
+      "figures": [],
+      "seconds": 4.52
+    },
+    "momentum": {
+      "stdout": "valley, down to a thousandth of the starting loss\n  plain descent  best rate 0.019  steps 162\n  momentum 0.9   best rate 0.02   steps 14\nclinic, down to within 1 of the best loss\n  plain descent  best rate 0.95 x limit, steps 384\n  momentum 0.9   best rate 0.8 x limit, steps 74\n",
+      "figures": [],
+      "seconds": 5.21
+    },
+    "adam_by_hand": {
+      "stdout": "first step, with bias correction   -0.100   0.100\nfirst step, without it             -0.316   0.316\nvalley, Adam: best rate 2, steps 42\n",
+      "figures": [
+        {
+          "file": "adam_by_hand-1.png",
+          "alt": "Plain descent creeps along the valley. Momentum swings across it and gets there in far fewer steps. Adam takes a curved path. Momentum runs along the floor of the valley. Horizontal axis: first weight, vertical axis: second weight. Legend: plain descent, momentum 0.9, Adam.",
+          "sha256": "9126e2a5ad953c0386b0b4afc6e447696fa81bdc30cb8b964838aa72c713b531",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 1.55
+    },
+    "match_library": {
+      "stdout": "largest gap after 50 steps: AdamW 6e-07, momentum 1e-07\n",
+      "figures": [],
+      "seconds": 0.15
+    },
+    "decay_placement": {
+      "stdout": "weights 1 and 10, rate 0.1, decay 0.1, slopes 0\n  Adam   0.99 9.90\n  AdamW  0.99 9.90\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "range_test": {
+      "stdout": "lowest average 0.57 at a rate of 0.55\naverage at the last rate, 10: 3.10\nsuggested rate, a tenth of that: 0.055\n",
+      "figures": [
+        {
+          "file": "range_test-1.png",
+          "alt": "The loss stays high at tiny rates, falls to its lowest and climbs again at large ones. A dashed line marks a tenth of the best rate. The loss falls, then climbs as the rate grows. Horizontal axis: learning rate, vertical axis: average loss.",
+          "sha256": "8f863a52289a8cbd28046053b3e8752ac6803211f21bdae04095c5e2740f2762",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.45
+    },
+    "schedule": {
+      "stdout": "noisy bowl: loss after 300 steps, averaged over 200 walks\n  fixed, large 0.2     1.019\n  fixed, small 0.01    0.290\n  warm-up and cosine   0.091\nlargest gap to the library's schedule: 2e-08\n",
+      "figures": [
+        {
+          "file": "schedule-1.png",
+          "alt": "Two flat lines at 0.2 and 0.01, and a curve that rises to 0.2 in 30 steps and then falls smoothly to 0. Three plans for the noisy bowl. Horizontal axis: step, vertical axis: learning rate. Legend: fixed, large 0.2, fixed, small 0.01, warm-up and cosine.",
+          "sha256": "3bc4f2a00b6810e444c383d687daebd6e43d444f194646ee2fcccb2d8a2db119",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.24
+    },
+    "digits": {
+      "stdout": "digits, 5 epochs, each tuned on the validation set\n  SGD      best rate 1.0   validation loss 0.072\n  momentum best rate 0.1   validation loss 0.104\n  AdamW    best rate 0.03  validation loss 0.103\n  SGD, batches of  16: best rate 0.3\n  SGD, batches of 128: best rate 1.0\n  SGD 1.0, 10 epochs, fixed rate      validation loss 0.060, test accuracy 0.95\n  SGD 1.0, 10 epochs, warm-up, cosine validation loss 0.066, test accuracy 0.93\n",
+      "figures": [],
+      "seconds": 3.38
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "33554073a11b0a006f0b664c93c5e5656a606824af6b4e9a0e71892a1005eb08"
+}
