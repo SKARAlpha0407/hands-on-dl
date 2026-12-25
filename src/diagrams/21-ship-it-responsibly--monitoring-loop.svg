@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 295">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .bar { fill: var(--water); }
+  .low { fill: var(--blaze); }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .line { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dash { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+</style>
+<rect x="20" y="20" width="190" height="76" rx="8" class="box"/><text x="115.0" y="53.0" class="mid strong">Serve</text><text x="115.0" y="76.0" class="mid soft">answer requests</text><rect x="265" y="20" width="190" height="76" rx="8" class="box"/><text x="360.0" y="53.0" class="mid strong">Watch</text><text x="360.0" y="76.0" class="mid soft">inputs, speed, errors</text><rect x="510" y="20" width="190" height="76" rx="8" class="box"/><text x="605.0" y="53.0" class="mid strong">Investigate</text><text x="605.0" y="76.0" class="mid soft">what moved, and why</text><rect x="510" y="180" width="190" height="76" rx="8" class="box"/><text x="605.0" y="213.0" class="mid strong">Roll back</text><text x="605.0" y="236.0" class="mid soft">to the last bundle</text><rect x="265" y="180" width="190" height="76" rx="8" class="box"/><text x="360.0" y="213.0" class="mid strong">Retrain</text><text x="360.0" y="236.0" class="mid soft">then the gate again</text><defs><marker id="m0-m-go-213-58" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="213" y1="58" x2="261" y2="58" class="go" marker-end="url(#m0-m-go-213-58)"/><defs><marker id="m0-m-go-458-58" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="458" y1="58" x2="506" y2="58" class="go" marker-end="url(#m0-m-go-458-58)"/><defs><marker id="m0-m-back-605-99" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs><line x1="605" y1="99" x2="605" y2="176" class="back" marker-end="url(#m0-m-back-605-99)"/><defs><marker id="m0-m-back-540-99" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs><line x1="540" y1="99" x2="420" y2="176" class="back" marker-end="url(#m0-m-back-540-99)"/><defs><marker id="m0-m-go-262-200" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="262" y1="200" x2="140" y2="101" class="go" marker-end="url(#m0-m-go-262-200)"/><text x="40" y="215" class="">A new or an old bundle</text><text x="40" y="238" class="">goes into service.</text><path d="M605 258 V285 H8 V58" class="line"/><defs><marker id="m0-m-go-8-58" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="8" y1="58" x2="17" y2="58" class="go" marker-end="url(#m0-m-go-8-58)"/>
+</svg>

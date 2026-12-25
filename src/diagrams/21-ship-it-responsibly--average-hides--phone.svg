@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 270">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .bar { fill: var(--water); }
+  .low { fill: var(--blaze); }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .line { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dash { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+</style>
+<text x="16" y="26" class="strong">Everyone, 2,000 patients</text><rect x="16" y="36" width="211" height="30" class="bar"/><text x="16" y="102" class="strong">Large clinic, 1,800</text><rect x="16" y="112" width="218" height="30" class="bar"/><text x="16" y="178" class="strong">Small clinic, 200</text><rect x="16" y="188" width="151" height="30" class="low"/><line x1="208" y1="34" x2="208" y2="234" class="dash"/><text x="208.0" y="258" class="mid">floor 0.80</text><rect x="233" y="42" width="42" height="24" fill="var(--bg)"/><text x="237.44" y="60" class="">0.88</text><rect x="240" y="118" width="42" height="24" fill="var(--bg)"/><text x="244.16" y="136" class="">0.91</text><rect x="173" y="194" width="42" height="24" fill="var(--bg)"/><text x="177.2" y="212" class="">0.63</text>
+</svg>

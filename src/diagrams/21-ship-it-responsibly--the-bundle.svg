@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 228">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .bar { fill: var(--water); }
+  .low { fill: var(--blaze); }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .line { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dash { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+</style>
+<rect x="4" y="4" width="712" height="220" rx="14" class="line"/><text x="360.0" y="32" class="mid strong">One bundle, one version</text><rect x="20" y="48" width="216" height="70" rx="8" class="box"/><text x="128.0" y="78.0" class="mid strong">Weights</text><text x="128.0" y="101.0" class="mid soft">1,377 numbers</text><rect x="252" y="48" width="216" height="70" rx="8" class="box"/><text x="360.0" y="78.0" class="mid strong">Architecture</text><text x="360.0" y="101.0" class="mid soft">how they connect</text><rect x="484" y="48" width="216" height="70" rx="8" class="box"/><text x="592.0" y="78.0" class="mid strong">Preprocessing</text><text x="592.0" y="101.0" class="mid soft">mean and spread</text><rect x="20" y="132" width="216" height="70" rx="8" class="box"/><text x="128.0" y="162.0" class="mid strong">Names</text><text x="128.0" y="185.0" class="mid soft">columns and labels</text><rect x="252" y="132" width="216" height="70" rx="8" class="box"/><text x="360.0" y="162.0" class="mid strong">Ranges</text><text x="360.0" y="185.0" class="mid soft">what is possible</text><rect x="484" y="132" width="216" height="70" rx="8" class="box"/><text x="592.0" y="162.0" class="mid strong">Versions</text><text x="592.0" y="185.0" class="mid soft">of the libraries</text>
+</svg>

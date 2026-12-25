@@ -1,0 +1,19 @@
+{
+  "slug": "release-gate",
+  "title": "Release Gate",
+  "lesson": "21-ship-it-responsibly",
+  "blurb": "Pack a model into a small device by giving each layer 32, 16, 8 or 4 bits. The gate refuses it if any clinic falls below the floor, however good the average is.",
+  "skill": "Trading size against accuracy, group by group",
+  "howto": [
+    "Choose the bits for each of the three layers. The weights must fit into the device.",
+    "The average score on 2,000 held-out patients is worked out again after every change.",
+    "Open the report by group before you send the model. The gate checks every clinic against the floor.",
+    "Each round you send one model. Three accepted models earn three stars."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Tap a number of bits for each layer, then a button" },
+    { "input": "Tab and arrow keys", "action": "Move between layers and change the bits" },
+    { "input": "Enter or Space", "action": "Press a button" }
+  ],
+  "minutes": 5
+}

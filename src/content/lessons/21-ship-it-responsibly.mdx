@@ -1,0 +1,214 @@
+---
+id: 21-ship-it-responsibly
+order: 21
+part: generate-and-ship
+title: "Ship it responsibly"
+summary: "Save, export, shrink and serve a model, prove that it still gives the same answers, watch the data it meets, and write down who it works for and who it fails."
+minutes: 90
+objectives:
+  - Save a model with its preprocessing and prove that the reloaded copy matches
+  - Export a model, and check it against the original on real inputs
+  - Shrink weights to 8 bits and measure size and accuracy, including the worst group
+  - Serve predictions behind input checks and watch for changes in the data
+  - Write a model card covering intended use, limits, data and monitoring
+prerequisites: [08-the-training-loop, 10-honest-evaluation, 14-debugging-and-tuning]
+game: release-gate
+hasLab: true
+sources:
+  - title: "PyTorch documentation: torch.load, and its warning about untrusted files"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.load.html
+  - title: "Mitchell and others: Model Cards for Model Reporting"
+    url: https://arxiv.org/abs/1810.03993
+  - title: "Kleinberg, Mullainathan and Raghavan: Inherent Trade-Offs in the Fair Determination of Risk Scores"
+    url: https://arxiv.org/abs/1609.05807
+---
+
+## An incident report
+
+This report is made up, and so are the patients. The numbers are what our lab measures.
+
+- **3 March.** The risk model passes its test with an accuracy of 0.88. It goes into service on Friday.
+- **3 March to 14 April.** No errors. Every request gets an answer, and fast.
+- **15 April.** A nurse asks why so many healthy people are called in. Somebody scores a sample by hand: the model in service is right about half of the time.
+
+Nothing was wrong with the weights. The training code had a line that subtracted the mean of each column and divided by its spread. That line stayed behind in the notebook. The server fed the model raw numbers: a blood pressure of 130 where the model expected something like 0.2. A network accepts any number. It did its sums and gave an answer.
+
+A model that leaves your notebook meets programs, people and data that you do not control. This lesson takes one model the whole way out: pack it, export it, shrink it, test it, serve it, watch it and describe it.
+
+<Figure
+  name="release-path"
+  alt="Six steps joined by arrows: train the model, save the bundle, export for serving, shrink to 8 bits, check every group, serve and watch. After saving, exporting and shrinking, a parity test compares outputs on the same inputs."
+  caption="The way out. Each change of form is followed by a test that the answers did not change."
+/>
+
+## The model to ship
+
+Two clinics want to know who is likely to fall ill within a year. The data is **simulated**: eight measurements in raw units, such as age, blood pressure and glucose. The large clinic sends 3,600 training rows. The small one sends 400, and two of its sensors are broken, so its systolic pressure and glucose have nothing to do with the patient. A small network, 8-32-32-1, learns from all rows together.
+
+<LabCode region="train" />
+
+<LabOutput region="train" />
+
+## Pack everything that the answer depends on
+
+[Lesson 8](/lessons/08-the-training-loop/) saved weights. Writing a model to a file is called <Term id="serialisation">serialisation</Term> and the weights are only one part of what has to be written. A new program also needs the architecture, the scaling numbers, the column order, the meaning of the output and the versions of the libraries. Keep them together as one bundle.
+
+<Figure
+  name="the-bundle"
+  alt="A box named one bundle, one version, with six parts inside: weights, 1,377 numbers; architecture, how they connect; preprocessing, mean and spread; names of columns and labels; ranges of what is possible; versions of the libraries."
+  caption="If one of these six changes, it is a new bundle."
+/>
+
+<LabCode region="bundle" />
+
+<LabOutput region="bundle" />
+
+The last line is the test: the reloaded copy gives the same scores, apart from rounding in the last digits. Run it after every save.
+
+<Callout type="pitfall" title="A model file can be a program">
+Some file formats can run code while they load. PyTorch now loads with `weights_only=True` unless you say otherwise, and Keras refuses saved Python code in its `safe_mode`. Both lower the risk. Neither replaces the rule: load only files that you trust.
+</Callout>
+
+Now the incident, on purpose:
+
+<LabCode region="missing_scaler" />
+
+<LabOutput region="missing_scaler" />
+
+From 0.88 to 0.48, with no warning. A difference between the preparation in training and in use is called <Term id="training-serving-skew">training-serving skew</Term> and the cure is to let one piece of code, fed by the bundle, do the preparation in both places.
+
+<Fact id="mars-units" />
+
+<QuickCheck id="q-bundle" />
+
+## Export: a copy that runs elsewhere
+
+Your server may not run your Python code, or Python at all. <Term id="model-export">Model export</Term> writes the model as a fixed plan of operations that another program can carry out. PyTorch has `torch.export`, and it can write <Term id="onnx">ONNX</Term> files, which many programs can run. Keras can write TensorFlow's <Term id="savedmodel">SavedModel</Term> folder, or a file for <Term id="litert">LiteRT</Term> which runs models on phones and other small devices.
+
+<LabCode region="export" />
+
+<LabOutput region="export" />
+
+File sizes differ because the files hold different things. The `.keras` file also carries settings and the state of the optimiser, and a plan of operations takes room of its own. With only 1,377 parameters, that overhead is most of the file.
+
+An export is a translation, and translations can go wrong. So send the same inputs through both and compare. This is a <Term id="parity-test">parity test</Term>.
+
+<LabCode region="parity" />
+
+<LabOutput region="parity" />
+
+The gaps are about a millionth. That is what you expect when another program adds the same numbers in another order. A gap of 0.1 would mean that something was translated wrongly. Choose the tolerance before you look, here 0.0001.
+
+<PyRunner exercise="parity-check" />
+
+## Shrink: 8 bits for each weight
+
+Each parameter is stored in 32 bits. <Term id="quantisation">Quantisation</Term> stores it in fewer. With 8 bits there are 256 codes. Lay them out evenly from the smallest weight to the largest, and snap each weight to the nearest one.
+
+Say the weights run from −0.9 to 1.1. There are 255 gaps between 256 values, so one step is 2 ÷ 255 = 0.00784. The weight 0.35 lies 1.25 above the smallest, which is 159.4 steps. It gets code 159 and becomes −0.9 + 159 × 0.00784 = 0.3471. It moved by 0.0029. No weight can move by more than half a step, which is 0.0039.
+
+<Figure
+  name="float-to-int8"
+  alt="A number line from minus 0.9 to 1.1 with five weights marked. Below it, a zoom on the weight 0.35 between codes 158 to 161. The weight moves to code 159, which stands for 0.3471. It moves by 0.0029, and half a step is 0.0039."
+  caption="Eight bits keep a code for each weight, plus two numbers that say where the codes lie."
+/>
+
+<PyRunner exercise="quantise-weights" />
+
+<LabCode region="quantise" />
+
+<LabOutput region="quantise" />
+
+The weights take about a quarter of the room, or a third with Keras, which stores some other numbers beside them. Accuracy barely moves. Do not expect that every time: measure it, on the model you have.
+
+<QuickCheck id="q-step" />
+
+## The average and the group under it
+
+So far every number was an average over all 2,000 held-out rows. The gate asks once more for each clinic. That is <Term id="subgroup-analysis">subgroup analysis</Term>.
+
+<LabCode region="release_gate" />
+
+<LabOutput region="release_gate" />
+
+The small clinic is 200 of the 2,000 rows. So the average is 0.9 × 0.91 + 0.1 × 0.63 = 0.88, and it looks fine. For a patient at the small clinic it is not. The gate refuses the model, although shrinking it did no harm: the fault was there before. More rows from the same broken sensors would not repair it. Repairing the sensors might.
+
+<Figure
+  name="average-hides"
+  alt="Three bars of accuracy with a floor line at 0.80. Everyone, 2,000 patients: 0.88. Large clinic, 1,800: 0.91. Small clinic, 200: 0.63, below the floor."
+  caption="One number above the floor, and one group far under it."
+/>
+
+<QuickCheck id="q-group" />
+
+<Fact id="gender-shades" />
+
+Which groups, and which number? That is a choice that code cannot make. Take a test that finds 90% of the ill and wrongly flags 10% of the healthy, in two groups alike. In a group of 100 with 50 ill it flags 45 ill and 5 healthy, so 90% of its flags are right. In a group with 10 ill it flags 9 ill and 9 healthy, so half of its flags are right. Equal error rates, unequal trust in a flag. Kleinberg and others proved a related result for risk scores: when groups differ in how often the event happens, three natural fairness goals cannot all hold, except in special cases. People have to decide which goal matters here, write it down and answer for it.
+
+Now try to fit a model into a device. You may give each layer 32, 16, 8 or 4 bits.
+
+<Game slug="release-gate" />
+
+The game uses a small made-up network. The average is in front of you all the time. The clinics are one button away.
+
+## Serve: check first, then answer
+
+Serving means that other programs send rows and get predictions back. Our lab starts a small server that only your own computer can reach. It checks each request before the model sees it: the shape, that every value is a finite number, and that every value is possible. The limits were chosen by hand, not learned.
+
+<LabCode region="serve" />
+
+<LabOutput region="serve" />
+
+A bad request gets a code of 400 and a sentence that says what to fix. The last one is the interesting case. Glucose in another unit is a perfectly good number, and only the range check catches it. A mistake that stays inside the range would pass.
+
+The time for one request is its <Term id="latency">latency</Term>. Report the median, and the 95th percentile: 95 requests in 100 were at least this fast. An average mixes the two into a number that describes nobody. The first calls are often slow while things load, so leave them out. These times come from one computer talking to itself. A network adds its own.
+
+<PyRunner exercise="slowest-five-percent" />
+
+## Watch: the data moves
+
+The world does not stay as it was in your training set. <Term id="data-drift">Data drift</Term> is the change in what reaches your model. You cannot score predictions until the true outcomes arrive, here a year later. You can look at the inputs today.
+
+A simple alarm: for each column, how far has this week's average moved from the training average? Count in standard errors, which is the spread divided by the square root of the number of rows. For systolic pressure that is 17 ÷ √200 = 1.2 mmHg.
+
+<LabCode region="drift" />
+
+<LabOutput region="drift" />
+
+A normal week scores a few standard errors at most, by chance. A new cuff that reads 22 mmHg higher scores about 18. The line at 5 lies between them. It is a choice: lower, and you are woken for nothing; higher, and you miss small shifts. A check of averages also cannot see a change in spread, or a change in what the inputs mean for the outcome.
+
+<PyRunner exercise="drift-alarm" />
+
+<Figure
+  name="monitoring-loop"
+  alt="A loop. Serve answers requests. Watch looks at inputs, speed and errors. Investigate asks what moved and why. Then either roll back to the last bundle or retrain and pass the gate again, and the result goes into service."
+  caption="An alarm starts an investigation, not an automatic retraining."
+/>
+
+Rolling back means switching to the previous bundle. It only works if you kept it, and if you have practised the switch. A rollback does not help when the world changed, because the old model is wrong about the new world too.
+
+<Fact id="flu-trends" />
+
+## Write it down
+
+A <Term id="model-card">model card</Term> is a short document that travels with the model. Mitchell and others proposed cards that report how a model performs for different groups and in which setting it is meant to be used.
+
+<LabCode region="model_card" />
+
+<LabOutput region="model_card" />
+
+The line that matters most says where the model must not be used. A card cannot settle everything. Before real data comes anywhere near this, somebody has to answer whether the patients agreed to this use, whether the licences of the data and of the code allow it, who may see the stored requests and for how long, and how a patient can complain. We simulated our patients, so we could skip these questions. You will not be able to.
+
+<Fact id="datasheets" />
+
+## What you can do now, and what is still open
+
+Back to 3 March. With a bundle, the server would have received the mean and spread along with the weights. A parity test against the server itself, on a few stored rows with known outputs, would have failed on the first day. The drift check would have stayed quiet, because the inputs were fine and only the server handled them wrongly. Each check has its own blind spot.
+
+<KeyIdea>
+Ship the preparation with the weights, test every copy against the original, and report the worst group beside the average.
+</KeyIdea>
+
+Before you release a model, ask three things. Can a new program reproduce the answers from the bundle alone? Who is it worst for, and by how much? Who notices when it goes wrong, and what do they do then?
+
+Much is still open. Our alarm watches one column at a time. Our gate has two groups that we knew in advance, and real harm often hides in groups nobody listed. Security, privacy and law each need more than one lesson and people who know them. You have come from a loop over a list to a model that answers requests, and you know which questions to ask of it. That is the end of the course, and a good place to start a project of your own.

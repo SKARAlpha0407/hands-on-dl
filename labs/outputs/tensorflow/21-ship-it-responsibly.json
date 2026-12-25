@@ -1,0 +1,87 @@
+{
+  "id": "21-ship-it-responsibly",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/21-ship-it-responsibly.py",
+  "source_sha256": "d3ea107492695d1b80bf860d881d6726a6ad43325e66182ed82457ce1ad5c300",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2",
+    "ai-edge-litert": "2.5.0"
+  },
+  "seconds": 8.6,
+  "regions": {
+    "train": {
+      "stdout": "1,377 parameters, held-out accuracy 0.883\n",
+      "figures": [],
+      "seconds": 6.82
+    },
+    "bundle": {
+      "stdout": "in the bundle: weights, features, labels, mean, spread, low, high, versions\nlargest change after reload: 4.8e-07\n",
+      "figures": [],
+      "seconds": 0.06
+    },
+    "missing_scaler": {
+      "stdout": "held-out accuracy with the scaler:    0.883\nheld-out accuracy without the scaler: 0.476\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "export": {
+      "stdout": "model.keras   42.3 kB\nSavedModel    35.4 kB\nmodel.tflite   7.4 kB\n",
+      "figures": [],
+      "seconds": 0.38
+    },
+    "parity": {
+      "stdout": "SavedModel    largest gap on 2000 rows: 9.5e-07\nLiteRT        largest gap on 2000 rows: 1.4e-06\n",
+      "figures": [],
+      "seconds": 0.05
+    },
+    "quantise": {
+      "stdout": "weights: 5,508 bytes before, 1,832 bytes after quantize\naccuracy: 0.883 in 32 bits, 0.884 in 8 bits\n",
+      "figures": [],
+      "seconds": 0.26
+    },
+    "release_gate": {
+      "stdout": "everyone   2000 rows  accuracy 0.884\nlarge      1800 rows  accuracy 0.912\nsmall       200 rows  accuracy 0.635\ngate: REFUSED\n  small: 0.635 is below the floor of 0.8\n",
+      "figures": [
+        {
+          "file": "release_gate-1.png",
+          "alt": "The small clinic is far below the floor that the average clears. The average passes, the small clinic fails. Vertical axis: accuracy.",
+          "sha256": "5c982b3946308fd7d61f225dbbc159518be5e024f053f27614694669740ac3c4",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.07
+    },
+    "serve": {
+      "stdout": "a good row         200 {'risk': [1.0]}\nseven numbers      400 {'error': 'expected rows of 8 numbers, got shape (1, 7)'}\na missing value    400 {'error': 'a value is missing or not a finite number'}\nglucose in mmol/L  400 {'error': 'glucose is outside the range that is possible here'}\n200 requests: median 1.5 ms, 95th percentile 1.7 ms\n",
+      "figures": [],
+      "seconds": 0.85
+    },
+    "drift": {
+      "stdout": "normal week largest score   2.3 (age     ) quiet\nnew cuff    largest score  18.5 (systolic) ALARM\n",
+      "figures": [
+        {
+          "file": "drift-1.png",
+          "alt": "Only systolic pressure in the shifted week passes the alarm line. A new cuff sets off the alarm. Horizontal axis: drift score (alarm at 5). Legend: normal week, new cuff.",
+          "sha256": "10ada82c9e76bb77eb5a470251535f1ef44737f4eca737fc302dbbf8aa57cc62",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.06
+    },
+    "model_card": {
+      "stdout": "Intended use: Rank adults at these two clinics for a follow-up visit.\nOut of scope: Diagnosis, children, other clinics, any decision with no person.\nData: 4000 simulated rows, 2000 held out. Not real people.\nPerformance: everyone 0.884, large 0.912, small 0.635\nLimits: Fails at the small clinic. Do not use it there.\nMonitoring: Weekly drift score per column, alarm above 5. Check labels later.\nRollback: Keep the previous bundle and switch back to it on an alarm.\nOwner: A named person at the clinic (to be filled in).\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "checks": {
+      "stdout": "all checks passed\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "6a88dcda6677749b0329b6deb6f9252f1292a95d80f2fa564da6acd6ba20df93"
+}

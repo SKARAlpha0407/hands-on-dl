@@ -1,0 +1,5 @@
+.game-release-gate fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border: 1px solid var(--contour); border-radius: 8px; padding: 0.4rem 0.75rem; margin: 0 0 0.6rem; }
+.game-release-gate label { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 2.75rem; min-height: 2.75rem; }
+.game-release-gate .title { font-weight: 700; }
+.game-release-gate .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.game-release-gate li.low { font-weight: 700; border-left: 4px solid var(--blaze); padding-left: 0.5rem; }

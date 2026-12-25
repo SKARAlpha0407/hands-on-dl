@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 500">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .bar { fill: var(--water); }
+  .low { fill: var(--blaze); }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .line { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dash { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+</style>
+<rect x="70" y="6" width="200" height="60" rx="8" class="box"/><text x="170.0" y="31.0" class="mid strong">Train</text><text x="170.0" y="54.0" class="mid soft">the model</text><defs><marker id="m1-p-go-170-68" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="170" y1="68" x2="170" y2="87" class="go" marker-end="url(#m1-p-go-170-68)"/><rect x="70" y="90" width="200" height="60" rx="8" class="box"/><text x="170.0" y="115.0" class="mid strong">Save</text><text x="170.0" y="138.0" class="mid soft">the bundle</text><defs><marker id="m1-p-go-170-152" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="170" y1="152" x2="170" y2="171" class="go" marker-end="url(#m1-p-go-170-152)"/><rect x="70" y="174" width="200" height="60" rx="8" class="box"/><text x="170.0" y="199.0" class="mid strong">Export</text><text x="170.0" y="222.0" class="mid soft">for serving</text><defs><marker id="m1-p-go-170-236" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="170" y1="236" x2="170" y2="255" class="go" marker-end="url(#m1-p-go-170-236)"/><rect x="70" y="258" width="200" height="60" rx="8" class="box"/><text x="170.0" y="283.0" class="mid strong">Shrink</text><text x="170.0" y="306.0" class="mid soft">to 8 bits</text><defs><marker id="m1-p-go-170-320" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="170" y1="320" x2="170" y2="339" class="go" marker-end="url(#m1-p-go-170-320)"/><rect x="70" y="342" width="200" height="60" rx="8" class="box"/><text x="170.0" y="367.0" class="mid strong">Check</text><text x="170.0" y="390.0" class="mid soft">every group</text><defs><marker id="m1-p-go-170-404" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="170" y1="404" x2="170" y2="423" class="go" marker-end="url(#m1-p-go-170-404)"/><rect x="70" y="426" width="200" height="60" rx="8" class="box"/><text x="170.0" y="451.0" class="mid strong">Serve</text><text x="170.0" y="474.0" class="mid soft">and watch</text>
+</svg>

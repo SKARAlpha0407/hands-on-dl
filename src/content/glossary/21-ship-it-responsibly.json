@@ -1,0 +1,77 @@
+{
+  "lesson": "21-ship-it-responsibly",
+  "terms": [
+    {
+      "id": "serialisation",
+      "term": "Serialisation",
+      "short": "Writing a model to a file so that it can be loaded again later. Some file formats can run code while they load, so open only files that you trust.",
+      "also": ["serialization", "pickling"]
+    },
+    {
+      "id": "training-serving-skew",
+      "term": "Training-serving skew",
+      "short": "A difference between how data is prepared in training and in real use, such as a forgotten scaling step. Nothing crashes, but the predictions get worse.",
+      "also": ["train-serve skew"]
+    },
+    {
+      "id": "model-export",
+      "term": "Model export",
+      "short": "Writing a model as a fixed plan of operations that another program can run without your Python code.",
+      "also": ["exported program"]
+    },
+    {
+      "id": "onnx",
+      "term": "ONNX",
+      "short": "An open file format for models. Many programs can run it, whichever framework the model was trained in.",
+      "also": ["Open Neural Network Exchange"]
+    },
+    {
+      "id": "savedmodel",
+      "term": "SavedModel",
+      "short": "TensorFlow's own format for a model that is ready to serve: a folder that holds the operations and the weights.",
+      "also": ["tf.saved_model"]
+    },
+    {
+      "id": "litert",
+      "term": "LiteRT",
+      "short": "Google's small program for running models on phones and other small devices. Until 2024 its name was TensorFlow Lite.",
+      "also": ["TensorFlow Lite", "TFLite"]
+    },
+    {
+      "id": "parity-test",
+      "term": "Parity test",
+      "short": "Sending the same inputs through two versions of a model, such as before and after export, and checking that the outputs agree within a stated tolerance.",
+      "also": ["equivalence test"]
+    },
+    {
+      "id": "quantisation",
+      "term": "Quantisation",
+      "short": "Storing weights in fewer bits, for example as one of 256 steps instead of a 32-bit number. The weights take a quarter of the space, and each is rounded a little.",
+      "also": ["quantization"]
+    },
+    {
+      "id": "latency",
+      "term": "Latency",
+      "short": "How long one request waits for its answer. Report the median and the slowest 5%, because an average hides the slow ones.",
+      "also": ["response time"]
+    },
+    {
+      "id": "subgroup-analysis",
+      "term": "Subgroup analysis",
+      "short": "Working out the score for each group of people or places separately, because a good average can hide a group that the model fails.",
+      "also": ["disaggregated evaluation", "sliced evaluation"]
+    },
+    {
+      "id": "data-drift",
+      "term": "Data drift",
+      "short": "The data that a model meets after launch moves away from its training data. You see it in the inputs at once, but in the score only when true labels arrive.",
+      "also": ["distribution shift", "covariate shift"]
+    },
+    {
+      "id": "model-card",
+      "term": "Model card",
+      "short": "A short document that goes with a model: what it is for, what data it saw, how well it works and for whom, and when not to use it.",
+      "also": []
+    }
+  ]
+}

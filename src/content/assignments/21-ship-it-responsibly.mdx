@@ -1,0 +1,69 @@
+---
+id: 21-ship-it-responsibly
+title: A release gate and a model card
+summary: "Save a model with its preprocessing, reload it in a new program, guard it against bad input, shrink its weights, refuse it when a group is badly served, and write its card."
+minutes: 120
+hasCode: true
+---
+
+## Think first
+
+### 1. One step of eight bits
+
+Weights run from −1 to 4.1. They are stored as 256 equal steps. What is one step, and what does 0.5 become?
+
+<Details summary="Show answer">
+There are 255 gaps, so a step is 5.1 ÷ 255 = 0.02. The weight 0.5 lies 1.5 above the smallest one, which is 75 steps, so it stays at 0.5. Any weight moves by at most 0.01.
+</Details>
+
+### 2. What the average hides
+
+A model is right for 950 of 1,000 people at one site and 30 of 50 at another. What are the three accuracies, and which one would you report?
+
+<Details summary="Show answer">
+950 ÷ 1000 = 0.95, 30 ÷ 50 = 0.60 and 980 ÷ 1050 = 0.933. Report all three, with the number of rows. The average alone would hide the second site, and 50 rows are few, so say that the 0.60 is uncertain.
+</Details>
+
+### 3. A quiet failure
+
+A form sends height in centimetres. The model was trained on metres. Which of your checks would notice: a shape check, a check for missing values, a range check?
+
+<Details summary="Show answer">
+Only the range check. The shape is right and every value is a finite number. A height of 180 is far outside what metres allow.
+</Details>
+
+### 4. Silence after launch
+
+Your model says who will miss a payment within six months. The alarm on the inputs stays quiet. Does that show the model still works?
+
+<Details summary="Show answer">
+No. The inputs can look the same while the link between inputs and outcome changes. Only true labels show that, and they arrive six months late. Plan to check them when they come.
+</Details>
+
+## Your task
+
+The starter files hold `make_model` and the exact description of six functions.
+
+- `save_bundle` and `load_bundle` write and read the weights, the scaling numbers and the labels.
+- `predict_safe` takes raw rows, checks them and returns probabilities.
+- `quantise_int8` stores weights as 256 steps.
+- `release_gate` returns the reasons to refuse a new model.
+- `model_card` writes the card and refuses an empty section.
+
+### It is finished when
+
+- a new program reloads the bundle and gives the same probabilities
+- rows in raw units are scaled with the saved numbers
+- a wrong shape, NaN and infinity each raise a `ValueError` that says what is wrong
+- no weight comes back more than half a step away
+- one group below the floor, or one group that lost too much, is refused by name
+- a card with a missing section is refused
+
+### If you get stuck
+
+Start with `quantise_int8` and `release_gate`, which need only NumPy. Then save one model, and print what is in the folder.
+
+## Go further
+
+1. **Export your bundle.** Write the model in an export format of your framework and compare its outputs with the original on 100 rows. State the largest gap before you choose a tolerance.
+2. **Add a minimum group size.** Make the gate say "not enough rows" for a group with fewer than 100. Think about what should happen then: ship, refuse, or collect more data.

@@ -1,0 +1,41 @@
+{
+ "lesson": "21-ship-it-responsibly",
+ "facts": [
+  {
+   "id": "mars-units",
+   "title": "Two units, one lost spacecraft",
+   "body": "NASA lost the Mars Climate Orbiter on 23 September 1999. It puts the navigation error down to a failure to translate English units into metric ones.",
+   "source": {
+    "title": "NASA: Mars Climate Orbiter",
+    "url": "https://science.nasa.gov/mission/mars-climate-orbiter/"
+   }
+  },
+  {
+   "id": "flu-trends",
+   "title": "A flu tracker that guessed too high",
+   "body": "Google Flu Trends estimated flu levels from web searches. A study reported that from August 2011 to September 2013 it guessed too high in 100 out of 108 weeks.",
+   "source": {
+    "title": "University of Houston news release, on EurekAlert",
+    "url": "https://www.eurekalert.org/news-releases/641662"
+   }
+  },
+  {
+   "id": "gender-shades",
+   "title": "One average, very different error rates",
+   "body": "The Gender Shades study tested commercial programs that guess gender from a face. Error rates reached 34.7% for darker-skinned women, while the highest for lighter-skinned men was 0.8%.",
+   "source": {
+    "title": "Buolamwini and Gebru: Gender Shades (2018)",
+    "url": "https://proceedings.mlr.press/v81/buolamwini18a.html"
+   }
+  },
+  {
+   "id": "datasheets",
+   "title": "A data sheet for data",
+   "body": "Gebru and others noted that every electronic component, however simple, comes with a datasheet. They proposed that every data set should come with one too.",
+   "source": {
+    "title": "Gebru and others: Datasheets for Datasets",
+    "url": "https://arxiv.org/abs/1803.09010"
+   }
+  }
+ ]
+}

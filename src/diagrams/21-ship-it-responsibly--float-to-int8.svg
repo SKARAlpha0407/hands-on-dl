@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .bar { fill: var(--water); }
+  .low { fill: var(--blaze); }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .line { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dash { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+</style>
+<text x="360.0" y="24" class="mid strong">256 values from −0.9 to 1.1</text><line x1="30" y1="80" x2="690" y2="80" class="line"/><circle cx="30.0" cy="80" r="6" class="bar"/><text x="30.0" y="62" class="mid">−0.9</text><circle cx="261.0" cy="80" r="6" class="bar"/><text x="261.0" y="62" class="mid">−0.2</text><circle cx="327.0" cy="80" r="6" class="bar"/><text x="327.0" y="112" class="mid">0</text><circle cx="442.5" cy="80" r="6" class="bar"/><text x="442.5" y="62" class="mid">0.35</text><circle cx="690.0" cy="80" r="6" class="bar"/><text x="690.0" y="62" class="mid">1.1</text><text x="360.0" y="150" class="mid strong">Zoom in on the weight 0.35</text><line x1="30" y1="215" x2="690" y2="215" class="line"/><line x1="85.0" y1="203" x2="85.0" y2="227" class="line"/><text x="85.00000000000207" y="248" class="mid">0.3392</text><text x="85.00000000000207" y="274" class="mid soft">code 158</text><line x1="268.3" y1="203" x2="268.3" y2="227" class="line"/><text x="268.3333333333354" y="248" class="mid">0.3471</text><text x="268.3333333333354" y="274" class="mid soft">code 159</text><line x1="451.7" y1="203" x2="451.7" y2="227" class="line"/><text x="451.66666666666873" y="248" class="mid">0.3549</text><text x="451.66666666666873" y="274" class="mid soft">code 160</text><line x1="635.0" y1="203" x2="635.0" y2="227" class="line"/><text x="635.000000000002" y="248" class="mid">0.3627</text><text x="635.000000000002" y="274" class="mid soft">code 161</text><circle cx="337.1" cy="215" r="7" class="low"/><text x="337.0833333333354" y="188" class="mid strong">0.35</text><defs><marker id="m0-q-back-337-200" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs><line x1="337.0833333333354" y1="200" x2="272.3333333333354" y2="200" class="back" marker-end="url(#m0-q-back-337-200)"/><text x="360.0" y="312" class="mid">It moves by 0.0029.</text><text x="360.0" y="336" class="mid">Half a step is 0.0039.</text>
+</svg>

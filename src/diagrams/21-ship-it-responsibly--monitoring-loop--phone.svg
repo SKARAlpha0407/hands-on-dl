@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 400">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .bar { fill: var(--water); }
+  .low { fill: var(--blaze); }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .line { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .dash { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+</style>
+<rect x="60" y="6" width="260" height="72" rx="8" class="box"/><text x="190.0" y="37.0" class="mid strong">Serve</text><text x="190.0" y="60.0" class="mid soft">answer requests</text><defs><marker id="m1-m-go-190-81" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="190" y1="81" x2="190" y2="106" class="go" marker-end="url(#m1-m-go-190-81)"/><rect x="60" y="110" width="260" height="72" rx="8" class="box"/><text x="190.0" y="141.0" class="mid strong">Watch</text><text x="190.0" y="164.0" class="mid soft">inputs, speed, errors</text><defs><marker id="m1-m-go-190-185" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="190" y1="185" x2="190" y2="210" class="go" marker-end="url(#m1-m-go-190-185)"/><rect x="60" y="214" width="260" height="72" rx="8" class="box"/><text x="190.0" y="245.0" class="mid strong">Investigate</text><text x="190.0" y="268.0" class="mid soft">what moved, and why</text><defs><marker id="m1-m-go-190-289" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="190" y1="289" x2="190" y2="314" class="go" marker-end="url(#m1-m-go-190-289)"/><rect x="60" y="318" width="260" height="72" rx="8" class="box"/><text x="190.0" y="349.0" class="mid strong">Roll back or retrain</text><text x="190.0" y="372.0" class="mid soft">then the gate again</text><path d="M60 354 H20 V42" class="line"/><defs><marker id="m1-m-go-20-42" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker></defs><line x1="20" y1="42" x2="56" y2="42" class="go" marker-end="url(#m1-m-go-20-42)"/>
+</svg>

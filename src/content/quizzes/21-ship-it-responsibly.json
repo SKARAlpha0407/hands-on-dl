@@ -1,0 +1,258 @@
+{
+ "lesson": "21-ship-it-responsibly",
+ "checks": [
+  {
+   "id": "q-bundle",
+   "type": "single",
+   "prompt": "A reloaded model gives no error, but its predictions in the new program are close to guessing. It takes columns in their raw units. What is the likeliest cause?",
+   "options": [
+    {
+     "text": "The mean and spread from training were not applied",
+     "correct": true,
+     "why": "The shape is right and the numbers are wrong, so there is no error to see."
+    },
+    {
+     "text": "The weights were saved with too few decimal places",
+     "correct": false,
+     "why": "Rounding in saved files changes outputs by tiny amounts, not to guessing."
+    },
+    {
+     "text": "The new program uses a different batch size",
+     "correct": false,
+     "why": "The batch size does not change what a plain dense network computes for a row."
+    },
+    {
+     "text": "The loss function was not saved with the weights",
+     "correct": false,
+     "why": "Predicting does not use the loss at all."
+    }
+   ],
+   "explanation": "A network trained on scaled inputs expects scaled inputs. Raw numbers have the right shape, so nothing complains.",
+   "objective": 0,
+   "difficulty": "warmup"
+  },
+  {
+   "id": "q-step",
+   "type": "numeric",
+   "prompt": "Weights run from −2 to 3.1 and are stored with 256 equal steps from end to end. What is the largest possible rounding error of one weight?",
+   "answer": 0.01,
+   "tolerance": 0.0005,
+   "verify": "(3.1 - (-2)) / 255 / 2",
+   "explanation": "There are 255 gaps, so a step is 5.1 ÷ 255 = 0.02. Rounding to the nearest step moves a weight by at most half of that.",
+   "objective": 2,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-group",
+   "type": "numeric",
+   "prompt": "A test has 900 rows from site A with accuracy 0.94 and 100 rows from site B with accuracy 0.54. What is the accuracy over all 1,000 rows?",
+   "answer": 0.9,
+   "tolerance": 0.002,
+   "verify": "(900 * 0.94 + 100 * 0.54) / 1000",
+   "explanation": "(900 × 0.94 + 100 × 0.54) ÷ 1000 = 0.90. A floor of 0.8 on the average would pass a model that is barely better than a coin at site B.",
+   "objective": 2,
+   "difficulty": "core"
+  }
+ ],
+ "questions": [
+  {
+   "id": "load-trust",
+   "type": "single",
+   "prompt": "Somebody sends you a model file from an unknown website. What is the sound thing to do?",
+   "options": [
+    {
+     "text": "Do not load it unless you trust where it came from",
+     "correct": true,
+     "why": "Loading can be enough to run hidden code."
+    },
+    {
+     "text": "Load it and check the accuracy before using it",
+     "correct": false,
+     "why": "By then any hidden code has already run."
+    },
+    {
+     "text": "Load it freely, since weights are only numbers",
+     "correct": false,
+     "why": "A file can hold more than numbers, for example a pickled object."
+    }
+   ],
+   "explanation": "Some formats can run code while they load. Safe loading modes reduce the risk, and the first rule is still to open only files that you trust.",
+   "objective": 0,
+   "difficulty": "warmup"
+  },
+  {
+   "id": "travel",
+   "type": "multi",
+   "prompt": "Which of these have to travel with the weights so that another program gets the same answers and reads them correctly?",
+   "options": [
+    {
+     "text": "The mean and spread used for scaling",
+     "correct": true,
+     "why": "Without them raw numbers reach the network."
+    },
+    {
+     "text": "The order of the columns and the label names",
+     "correct": true,
+     "why": "Swapped columns or labels give wrong answers without an error."
+    },
+    {
+     "text": "The architecture or the code that builds it",
+     "correct": true,
+     "why": "Numbers alone do not say how they connect."
+    },
+    {
+     "text": "The optimiser state, for making predictions",
+     "correct": false,
+     "why": "It is needed to continue training, not to predict."
+    }
+   ],
+   "explanation": "The weights alone do not say how to build the network, how to prepare a row, or what an output means.",
+   "objective": 0,
+   "difficulty": "core"
+  },
+  {
+   "id": "parity",
+   "type": "single",
+   "prompt": "An exported model differs from the original by at most 0.000002 on 2,000 held-out rows. What does this show?",
+   "options": [
+    {
+     "text": "The export is faithful on these inputs, within that gap",
+     "correct": true,
+     "why": "That is what was measured, and no more."
+    },
+    {
+     "text": "The model is accurate for every group of people",
+     "correct": false,
+     "why": "Parity compares two models with each other, not with the truth."
+    },
+    {
+     "text": "The export failed, because the gap is not exactly zero",
+     "correct": false,
+     "why": "Another program adds numbers in another order, so tiny gaps are normal."
+    },
+    {
+     "text": "The two will agree on any input that can ever arrive",
+     "correct": false,
+     "why": "Only the inputs that were tried have been checked."
+    }
+   ],
+   "explanation": "A parity test compares two versions on the same inputs. It says the copy is faithful, and nothing about whether the original is good.",
+   "objective": 1,
+   "difficulty": "core"
+  },
+  {
+   "id": "bytes",
+   "type": "numeric",
+   "prompt": "A model has 2,410 parameters stored in 32 bits each. How many bytes do they take if each is stored in 8 bits, not counting the step sizes?",
+   "answer": 2410,
+   "tolerance": 0.5,
+   "verify": "2410 * 8 / 8",
+   "explanation": "8 bits are one byte, so 2,410 bytes instead of 9,640.",
+   "objective": 2,
+   "difficulty": "warmup"
+  },
+  {
+   "id": "median",
+   "type": "single",
+   "prompt": "Of 100 requests, 94 take 10 ms and 6 take 500 ms. What do the median and the 95th percentile show?",
+   "options": [
+    {
+     "text": "Median 10 ms and 95th percentile 500 ms",
+     "correct": true,
+     "why": "The slow 6% reach past the 95% mark."
+    },
+    {
+     "text": "Median 39 ms and 95th percentile 500 ms",
+     "correct": false,
+     "why": "39 ms is the average, not the median."
+    },
+    {
+     "text": "Median 10 ms and 95th percentile 10 ms",
+     "correct": false,
+     "why": "Only 94% are fast, so the 95% mark falls among the slow ones."
+    }
+   ],
+   "explanation": "The median is the middle request, 10 ms. More than 5% are slow, so the 95th percentile is 500 ms.",
+   "objective": 3,
+   "difficulty": "core"
+  },
+  {
+   "id": "se",
+   "type": "numeric",
+   "prompt": "In training a column had mean 50 and spread 8. A week of 64 rows averages 56. What is the drift score, counted in standard errors?",
+   "answer": 6,
+   "tolerance": 0.05,
+   "verify": "(56 - 50) / (8 / 64 ** 0.5)",
+   "explanation": "The standard error is 8 ÷ √64 = 1, so the move of 6 is 6 standard errors.",
+   "objective": 3,
+   "difficulty": "core"
+  },
+  {
+   "id": "labels-late",
+   "type": "single",
+   "prompt": "A model predicts who will fall ill within a year. What can you check in the first week after launch?",
+   "options": [
+    {
+     "text": "Whether the inputs have moved away from the training data",
+     "correct": true,
+     "why": "Inputs arrive with every request."
+    },
+    {
+     "text": "Whether its accuracy on the new patients has fallen",
+     "correct": false,
+     "why": "Nobody knows yet who will fall ill."
+    },
+    {
+     "text": "Nothing, until the first year of outcomes is in",
+     "correct": false,
+     "why": "Waiting a year would hide faults that show in the inputs today."
+    }
+   ],
+   "explanation": "Inputs, speed and errors are there at once. The true outcomes arrive up to a year later.",
+   "objective": 3,
+   "difficulty": "core"
+  },
+  {
+   "id": "precision-groups",
+   "type": "numeric",
+   "prompt": "A test finds 90% of the ill and wrongly flags 10% of the healthy, in every group. In a group of 100 people with 10 ill, what share of those flagged are ill, in per cent?",
+   "answer": 50,
+   "tolerance": 0.5,
+   "unit": "%",
+   "verify": "100 * 0.9 * 10 / (0.9 * 10 + 0.1 * 90)",
+   "explanation": "9 ill people are flagged and 9 of the 90 healthy, so 9 ÷ 18 = 50%. Equal error rates do not give equal trust in a flag when the groups differ in how often illness occurs.",
+   "objective": 4,
+   "difficulty": "stretch"
+  },
+  {
+   "id": "card",
+   "type": "multi",
+   "prompt": "Which statements belong on the model card of the clinic model?",
+   "options": [
+    {
+     "text": "Do not use it at the small clinic, where accuracy was about 0.63",
+     "correct": true,
+     "why": "A known failure and its number are the most useful lines."
+    },
+    {
+     "text": "All data was simulated, so it says nothing about real patients",
+     "correct": true,
+     "why": "A reader has to know what the scores stand on."
+    },
+    {
+     "text": "Switch back to the previous bundle if the drift alarm fires",
+     "correct": true,
+     "why": "That is the way back, written down before it is needed."
+    },
+    {
+     "text": "It is a state of the art model that users can rely on",
+     "correct": false,
+     "why": "This is a claim without a number or a limit."
+    }
+   ],
+   "explanation": "A card tells the reader what the model is for, where it fails and what to do then. Praise and hopes help nobody decide.",
+   "objective": 4,
+   "difficulty": "core"
+  }
+ ]
+}
