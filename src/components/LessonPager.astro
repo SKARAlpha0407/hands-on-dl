@@ -1,0 +1,49 @@
+---
+/**
+ * Previous and next lesson, as buttons. The order comes from the syllabus, not from what is written, so every
+ * lesson has a way on: a lesson that is still being written leads to its preview page, and the button says so.
+ */
+import { getCollection } from 'astro:content';
+import curriculum from '../data/curriculum.json';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const written = new Set((await getCollection('lessons')).map((lesson) => lesson.id));
+const position = curriculum.lessons.findIndex((lesson) => lesson.id === id);
+if (position < 0) throw new Error(`<LessonPager id="${id}">: src/data/curriculum.json has no such lesson.`);
+const previous = curriculum.lessons[position - 1];
+const next = curriculum.lessons[position + 1];
+const href = (lesson: string) => url(`/lessons/${lesson}/`);
+---
+<nav class="pager no-print" aria-label="Previous and next lesson" data-pagefind-ignore>
+  {previous && (
+    <a class="previous" rel="prev" href={href(previous.id)}>
+      <Icon name="left" />
+      <span><span class="way">Previous lesson{!written.has(previous.id) && ' (being written)'}</span> <span class="name">{previous.title}</span></span>
+    </a>
+  )}
+  {next ? (
+    <a class="next" rel="next" href={href(next.id)}>
+      <span><span class="way">Next lesson{!written.has(next.id) && ' (being written)'}</span> <span class="name">{next.title}</span></span>
+      <Icon name="right" />
+    </a>
+  ) : (
+    <a class="next" href={url('/capstones/')}>
+      <span><span class="way">You reached the last lesson</span> <span class="name">Choose a capstone project</span></span>
+      <Icon name="right" />
+    </a>
+  )}
+</nav>
+
+<style>
+  .pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .pager a { display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; padding: 1rem 1.5rem; border: 2px solid var(--ink); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+  .pager a > span { flex: 1; min-width: 0; }
+  .way, .name { display: block; }
+  .way { font-weight: 600; }
+  .name { font: 700 1.25rem/1.35 var(--font-head); text-wrap: balance; }
+  .pager .next { border-color: var(--blaze); background: var(--blaze); color: var(--on-blaze); text-align: right; }
+  .pager a:hover .name { text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

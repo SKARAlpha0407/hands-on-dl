@@ -67,7 +67,7 @@ describe('what CI checks', () => {
     expect(run.run).toMatch(/--smoke --strict/);
     for (const step of [run, ...stepsOf('assignments').filter((each) => each.run)]) {
       // Without NO_PROXY, Python would send requests to a lab's own local server to the dead address too.
-      expect(step.env, step.name).toEqual({ HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' });
+      expect(step.env, step.name).toMatchObject({ HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' });
     }
   });
   it.each([[1, '[1]'], [2, '[1,2]'], [3, '[1,2,3]'], [22, '[1,2,3]']])('shares %i labs out without an empty job', (count, shards) => {

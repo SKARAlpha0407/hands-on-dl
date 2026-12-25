@@ -28,7 +28,6 @@ export function initFinish(kind: keyof typeof KINDS, id: string): void {
     title.textContent = since ? `${name} done` : original.title;
     text.textContent = since ? doneText(since) : original.text;
     button.textContent = since ? 'Mark as not done' : 'Mark as done';
-    button.classList.toggle('quiet', Boolean(since));
   };
   button.addEventListener('click', () => {
     if (day(id)) undo(id);

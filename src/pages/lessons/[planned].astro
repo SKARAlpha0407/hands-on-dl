@@ -1,6 +1,7 @@
 ---
 /** A lesson of the syllabus that nobody has written yet, so that links to it lead somewhere honest. */
 import { getCollection } from 'astro:content';
+import LessonPager from '../../components/LessonPager.astro';
 import HubHeader from '../../components/site/HubHeader.astro';
 import curriculum from '../../data/curriculum.json';
 import Base from '../../layouts/Base.astro';
@@ -24,6 +25,7 @@ const { lesson } = Astro.props;
     <p><strong>This lesson is still being written.</strong> It will appear at this address when it is ready.</p>
     <h2>What it will teach you</h2>
     <ul>{lesson.objectives.map((objective) => <li>{objective}</li>)}</ul>
+    <LessonPager id={lesson.id} />
   </div>
 </Base>
 

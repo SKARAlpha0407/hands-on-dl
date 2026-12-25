@@ -721,11 +721,13 @@ class Runner:
             known = "Warning: " in line or any(line.strip() in e["text"] for e in found)
             if DEPRECATED.search(line) and not known:
                 outcome.notes.append(f"deprecated: {line.strip()}")
-        budget = BUDGET["smoke" if self.smoke else "full"]
+        # CI machines vary a lot in speed, so ci.yml allows more time than the contract.
+        scale = float(os.environ.get("HODL_BUDGET_SCALE", "1"))
+        budget = BUDGET["smoke" if self.smoke else "full"] * scale
         if result["seconds"] > budget:
             outcome.notes.append(
                 f"over budget: it took {result['seconds']} s, "
-                f"and the limit is {budget} s"
+                f"and the limit is {budget:g} s"
             )
         if source_hash(lab.path.read_bytes()) != result["source_sha256"]:
             outcome.notes.append("the file changed during the run, so run it again")

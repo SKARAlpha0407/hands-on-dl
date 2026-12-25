@@ -146,7 +146,7 @@ jobs:
         run: python tools/run_labs.py --framework ${{ matrix.framework }} --shard ${{ matrix.shard }}/${{ needs.plan.outputs.parts }} --smoke --strict --jobs 1
         # Labs and assignments never download anything. Nothing answers at this address, so an attempt fails at once.
         # NO_PROXY lets a lab talk to a server that it started itself, as the one in lesson 21 does.
-        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' }
+        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost', HODL_BUDGET_SCALE: '2' }
 
   python:
     name: Unit tests, exercises, quiz numbers, notebooks

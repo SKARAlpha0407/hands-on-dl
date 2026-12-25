@@ -1,6 +1,6 @@
 /** Every page of the build: it loads, makes no noise, fits the screen, and can be used by everyone. */
 import type { Page } from '@playwright/test';
-import { BASE, exists, LESSONS, ROUTES, routesWith } from './site';
+import { BASE, LESSONS, ROUTES, exists, lessonId, routesWith } from './site';
 import { axe, expect, needs, open, overflow, test, visitAll } from './test';
 
 /** Text the reader has to squint at: under 14 px, the smallest size the contract allows. */
@@ -167,4 +167,16 @@ test('the glossary can be filtered, and a link to a term finds it', async ({ pag
   await page.getByLabel('Find a term').fill('qqxzv');
   await expect(page.locator('[data-words]:visible')).toHaveCount(0);
   await expect(page.locator('[data-found]')).toContainText('No term');
+});
+
+test('every lesson leads on to the next one, and back', async ({ page }) => {
+  needs(LESSONS[0], 'lesson');
+  for (const route of LESSONS) {
+    await open(page, route);
+    const pager = page.getByRole('navigation', { name: 'Previous and next lesson' });
+    await expect(pager.getByRole('link', { name: /Next lesson|last lesson/ }), route).toBeVisible();
+    await expect(pager.getByRole('link', { name: /Previous lesson/ }), route).toHaveCount(lessonId(route).startsWith('00-') ? 0 : 1);
+  }
+  await page.getByRole('link', { name: /Previous lesson/ }).click();
+  await expect(page).toHaveURL(/\/lessons\/\d\d-/);
 });
