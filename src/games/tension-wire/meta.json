@@ -1,0 +1,19 @@
+{
+  "slug": "tension-wire",
+  "title": "Tension Wire",
+  "lesson": "11-overfitting-and-regularisation",
+  "blurb": "One knob sets how stiff a wire is as it bends past noisy pins. Peek at fresh pins three times, lock the knob, and see how the wire meets pins it has never seen.",
+  "skill": "Choosing the strength of regularisation on validation data",
+  "howto": [
+    "The wire is fitted to the round pins. Turn the knob from floppy to stiff and watch it.",
+    "The training error is free to see, but it is smallest when the wire chases every pin.",
+    "You may peek at the validation pins three times. Spread your peeks over the range.",
+    "Lock the knob. Hidden test pins drop and score the wire. Three rounds, each with its own noise."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag the knob, press Peek and Lock" },
+    { "input": "Tab and arrow keys", "action": "Reach the knob and turn it one notch" },
+    { "input": "Enter or Space", "action": "Press the buttons" }
+  ],
+  "minutes": 4
+}

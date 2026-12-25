@@ -1,0 +1,63 @@
+---
+id: 11-overfitting-and-regularisation
+title: Rescue a network that memorises
+summary: "Write dropout, the squared-weight penalty, shifted copies and a training run that keeps its best weights, and use them on 300 digits of which a fifth carry a wrong label."
+minutes: 110
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer.
+
+### 1. One step with decay
+
+A weight is 4, the slope of the loss for it is 1, the learning rate is 0.1 and the decay is 0.5. Where is the weight after one step? Where would it be if the slope were 0?
+
+<Details summary="Show answer">
+The penalty adds 0.5 × 4 = 2 to the slope, so the step is 0.1 × (1 + 2) = 0.3 and the new weight is 3.7. With a slope of 0 only the penalty acts: 4 − 0.1 × 2 = 3.8. That is 95% of 4, and every weight shrinks by the same share.
+</Details>
+
+### 2. Why divide by 0.75?
+
+Eight units each send 3. Dropout with a rate of 0.25 removes two of them. What is the sum of the survivors, before and after scaling?
+
+<Details summary="Show answer">
+Before scaling, 6 × 3 = 18 instead of 24. Each survivor is divided by 0.75 and becomes 4, so the sum is 24 again. This works out exactly here because exactly a quarter was removed. In general it is right on average. The next layer then sees inputs of the same typical size in training and in evaluation.
+</Details>
+
+### 3. Two curves
+
+Run A has a training loss of 0.02 and a validation loss of 0.77. Run B has 2.0 and 2.1. Name the problem of each, and one thing to try.
+
+<Details summary="Show answer">
+Run A fits its training data far better than new data: overfitting. Try dropout, weight decay, more data or an earlier stop. Run B does badly on both: underfitting. Regularising more would make it worse. Make the penalty weaker, train longer or use a larger network.
+</Details>
+
+### 4. A tempting shortcut
+
+A friend tries twenty strengths, picks the one with the best test accuracy and reports that number. What is wrong?
+
+<Details summary="Show answer">
+The test set has now chosen something, so its score is no longer a fair estimate for new data. It is likely to be too high. Choose on the validation set, then look at the test set once.
+</Details>
+
+## Your task
+
+Open the [starter file](#starter-files) for your framework. Four pieces are yours.
+
+1. `Dropout(rate)`, a layer of your own.
+2. `l2_penalty(params)`, the sum of the squared values.
+3. `shift_images(x, max_shift, seed)`, which moves pictures and never wraps pixels round.
+4. `train_regularised(train, val, config)`, which puts them together and returns the weights of the best epoch.
+
+The function that builds the network is given. The docstrings state every rule, and the tests check them.
+
+**You are done when** all tests pass. The last one trains with dropout and weight decay from two seeds and asks for an average test accuracy above 0.865. For comparison, the same network with no remedy, taken as it is after 100 epochs, was measured between 0.80 and 0.86. Keeping the best weights already lifts it to nearly the bar, which is why the bar is high.
+
+The data and the wrong labels are made inside the test file, in the same way as in the lab.
+
+## Go further
+
+- Add `max_shift=1` to your best run and compare validation loss over three seeds. In the lab we moved only half of the pictures in each epoch. Does it matter whether you move half or all of them?
+- Give the training set 0, 30, 60 and 120 wrong labels. For which of these does keeping the best epoch help most? Predict before you run it.

@@ -1,0 +1,59 @@
+{
+  "lesson": "11-overfitting-and-regularisation",
+  "terms": [
+    {
+      "id": "overfitting",
+      "term": "Overfitting",
+      "short": "Learning details of the training examples that do not hold for new ones. A typical sign: the training loss keeps falling while the validation loss rises.",
+      "also": ["overtraining"]
+    },
+    {
+      "id": "underfitting",
+      "term": "Underfitting",
+      "short": "Missing a pattern that is there, because the model is too small, too restricted or not trained for long enough. It does badly on the training data too.",
+      "also": []
+    },
+    {
+      "id": "generalisation",
+      "term": "Generalisation",
+      "short": "Doing well on new data and not only on the training examples. The gap between the two scores shows how much gets lost.",
+      "also": ["generalization"]
+    },
+    {
+      "id": "learning-curve",
+      "term": "Learning curve",
+      "short": "Training loss and validation loss on one chart, epoch by epoch. Some books use the name for a chart of the score against the number of training rows.",
+      "also": ["training and validation curves"]
+    },
+    {
+      "id": "capacity",
+      "term": "Capacity",
+      "short": "How complicated a pattern a model is able to fit. More weights usually mean more capacity.",
+      "also": ["model complexity", "expressive power"]
+    },
+    {
+      "id": "regularisation",
+      "term": "Regularisation",
+      "short": "Anything you do during training to help a model on new data, even if it then fits the training data a little less well.",
+      "also": ["regularization"]
+    },
+    {
+      "id": "weight-decay",
+      "term": "Weight decay",
+      "short": "Shrinking every weight a little on each step, so that only weights that help keep their size. With plain SGD it does the same as a penalty on the squared weights.",
+      "also": ["L2 regularisation (with plain SGD)"]
+    },
+    {
+      "id": "dropout",
+      "term": "Dropout",
+      "short": "Switching off random units on every training step and scaling up the others to make up for it. In evaluation mode, all units work.",
+      "also": ["inverted dropout"]
+    },
+    {
+      "id": "data-augmentation",
+      "term": "Data augmentation",
+      "short": "Making extra training examples by changing real ones in ways that keep the label true, such as moving a digit by one pixel.",
+      "also": ["augmentation"]
+    }
+  ]
+}

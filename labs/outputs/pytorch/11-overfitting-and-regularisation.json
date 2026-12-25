@@ -1,0 +1,89 @@
+{
+  "id": "11-overfitting-and-regularisation",
+  "framework": "pytorch",
+  "source": "labs/pytorch/11-overfitting-and-regularisation.py",
+  "source_sha256": "eee858cc11b67edefc206750f7b5c9d8c1e11966054db34c1cb1f49e94608258",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 10.0,
+  "regions": {
+    "data": {
+      "stdout": "train 300, validation 270, test 270\nwrong labels in the training set: 60\n",
+      "figures": [],
+      "seconds": 1.55
+    },
+    "memorise": {
+      "stdout": "seed  fits labels  fits wrong ones  test accuracy\n  11         1.00             1.00           0.79\n1011         1.00             1.00           0.83\n2011         1.00             1.00           0.78\n",
+      "figures": [],
+      "seconds": 1.91
+    },
+    "learning_curves": {
+      "stdout": "epoch  training loss  validation loss\n    1          1.812            1.751\n    5          1.110            0.877\n   44          0.295            0.561\n   50          0.240            0.605\n  100          0.046            0.709\n  150          0.021            0.774\nvalidation accuracy: 0.84 at the best epoch, 0.78 at the end\n",
+      "figures": [
+        {
+          "file": "learning_curves-1.png",
+          "alt": "The training loss falls all the way towards 0. The validation loss falls at first, is lowest at epoch 44, and then rises. Training falls on. Validation turns back up. Horizontal axis: epoch, vertical axis: loss.",
+          "sha256": "699b26663d417b6aa518e56baf49a8785c2e7a75835c0e8026c92ead2d57e1f6",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.08
+    },
+    "weight_decay": {
+      "stdout": "decay  fits labels  validation loss (seed 11)\n    0         1.00            0.774\n0.001         1.00            0.710\n 0.01         0.86            0.626\n  0.1         0.24            2.054\nchosen by validation loss: 0.01\n",
+      "figures": [],
+      "seconds": 2.25
+    },
+    "dropout": {
+      "stdout": "rate  fits labels  validation loss (seed 11)\n   0         1.00            0.774\n 0.2         1.00            0.621\n 0.5         0.96            0.521\n 0.8         0.80            0.677\nchosen by validation loss: 0.5\n",
+      "figures": [],
+      "seconds": 2.58
+    },
+    "mode_switch": {
+      "stdout": "training mode: values [0.0, 2.0] mean 0.99\nevaluation mode: values [1.0]\ntraining mode, two calls: 85 of 270 answers differ\ntest accuracy 0.79 with dropout on, 0.88 off\nevaluation mode, two calls give the same scores: True\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "augment": {
+      "stdout": "seed  fits labels  validation loss\n  11         0.97            0.506\n1011         0.97            0.440\n2011         0.96            0.474\n",
+      "figures": [
+        {
+          "file": "augment-1.png",
+          "alt": "A digit 3, the same digit moved one pixel to the right, which is still a 3, and its mirror image, which is no longer a 3. 3 panels. original. moved. mirrored.",
+          "sha256": "8e1f1b2779df24008b5abc111b30e18839e7ebe92cbc8fa53346b93106f4aca8",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 1.56
+    },
+    "early_stop": {
+      "stdout": "seed  best epoch  test at best  test at the end\n  11          44          0.85             0.79\n1011          33          0.88             0.83\n2011          39          0.84             0.78\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "compare": {
+      "stdout": "mean of 3 seeds   wrong labels fitted  validation loss  test accuracy\nplain                            1.00            0.744           0.80\ndecay                            0.34            0.606           0.87\ndropout                          0.77            0.515           0.88\nshifts                           0.87            0.473           0.84\nearly stop                       0.46            0.561           0.86\n",
+      "figures": [
+        {
+          "file": "compare-1.png",
+          "alt": "Validation loss for four ways of training, averaged over three seeds. The plain network ends far higher than the three with a remedy. Each remedy holds the curve down. Horizontal axis: epoch, vertical axis: validation loss. Legend: plain, decay, dropout, shifts.",
+          "sha256": "9e403fe2f36db7630537f1717e93720f3262aea7942116d3922e0c512bfcb2f0",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.05
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "38caf17a0fd1a4d215f1b8c1b5685e97342ba7cb817ef120b51439a66e637b62"
+}

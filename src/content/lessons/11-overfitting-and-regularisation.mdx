@@ -1,0 +1,226 @@
+---
+id: 11-overfitting-and-regularisation
+order: 11
+part: training-that-holds-up
+title: "Overfitting: when training goes too well"
+summary: "Watch a network memorise wrong labels and score almost perfectly on them. Then try weight decay, dropout, shifted copies and early stopping, and measure what each one buys."
+minutes: 85
+objectives:
+  - Tell underfitting from overfitting using training and validation curves
+  - Explain why validation loss can rise while accuracy barely moves
+  - Apply weight decay, dropout, data augmentation and early stopping
+  - Choose a strength on validation data and confirm it once on test data
+  - Explain why dropout behaves differently in evaluation mode
+prerequisites: [08-the-training-loop, 09-fit-and-callbacks, 10-honest-evaluation]
+game: tension-wire
+hasLab: true
+sources:
+  - title: "Zhang and others: Understanding deep learning requires rethinking generalization (2016)"
+    url: https://arxiv.org/abs/1611.03530
+  - title: "Srivastava and others: Dropout, a simple way to prevent neural networks from overfitting (2014)"
+    url: https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf
+  - title: "Nakkiran and others: Deep double descent (2019)"
+    url: https://arxiv.org/abs/1912.02292
+  - title: "PyTorch documentation: Dropout"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.Dropout.html
+  - title: "PyTorch documentation: SGD and its weight_decay"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.optim.SGD.html
+  - title: "Keras documentation: Dropout layer"
+    url: https://keras.io/api/layers/regularization_layers/dropout/
+---
+
+<Figure
+  name="curves-part-ways"
+  alt="Loss by epoch for one run. The training loss falls all the way to 0.02. The validation loss falls with it at first, is lowest at epoch 44 with 0.56, and then climbs to 0.77."
+  caption="One run, two readings of it. Up to the dashed line the two curves agree that training helps."
+/>
+
+## Two curves that part
+
+This chart comes from a network that learned 300 handwritten digits. We had spoiled 60 of their labels on purpose: a fifth of the answers it was taught are wrong. After 150 epochs it gets all 300 "right", including every one of the 60 wrong ones.
+
+That is not a success. No rule turns a clear picture of a 4 into the answer "7". The network can only have learned that *this particular picture* is called 7. Meanwhile, on 270 pictures that it never trained on, the loss was lowest at epoch 44 and then rose from 0.561 to 0.774. Accuracy on them fell from 0.84 to 0.78. For two thirds of the run, more training made the network worse at its actual job.
+
+This lesson is about that gap, and about four ways to narrow it.
+
+## Pattern or noise
+
+The training labels hold two things. There is a **pattern**, such as "a closed loop at the top and a straight tail usually means 9", which also holds for pictures you have not seen. And there is **noise**: the spoiled labels, smudges and accidents of these 300 rows. Both lower the training loss, and the loss cannot tell them apart.
+
+<Term id="overfitting">Overfitting</Term> is learning the second kind: the training score keeps improving while the score on new data does not. The opposite failure is <Term id="underfitting">underfitting</Term>, where the model misses a pattern that is there, so it does badly even on the training data. What we want is <Term id="generalisation">generalisation</Term> to new rows.
+
+You can see all three with a curve and twelve points. The points are a wave with noise added, and the curves are polynomials of degree 1, 5 and 11. A higher degree can bend more often.
+
+<Figure
+  name="three-fits"
+  alt="Three panels with the same twelve noisy points. A straight line misses the wave and has large errors on both sets. A curve of degree 5 follows the wave. A curve of degree 11 passes through every point, swings wildly between them, has a training error of 0 and a very large validation error."
+  caption="The training error only falls as the degree rises. The validation error falls and then rises."
+/>
+
+How much a model is able to fit is called its <Term id="capacity">capacity</Term>. Our digit network has layers of 256, 256 and 10 units, which makes 85,002 parameters for 300 rows. It has room to spare for 60 private exceptions. Try the polynomials yourself, and decide which column of the table you may trust.
+
+<PyRunner exercise="polynomial-wiggle" />
+
+## Build the memoriser
+
+The setup is the digits of earlier lessons, cut in three. The network gets 300 rows with 60 wrong labels. The validation and test sets hold 270 rows each, with correct labels. From here on every choice is made on the validation set, and the test set is only read at the end.
+
+<LabCode region="data" />
+
+<LabOutput region="data" />
+
+The next block holds the whole training function, with switches for the remedies to come. With all switches off it is the loop of lesson 8. It runs from three seeds, which change the first weights and the order of the batches but not the data.
+
+<LabCode region="memorise" />
+
+<LabOutput region="memorise" />
+
+All three seeds fit every label. Test accuracy lands between 0.78 and 0.83, so one seed alone would be a shaky basis for any claim.
+
+## Read the learning curves
+
+A chart of training loss and validation loss by epoch is called a <Term id="learning-curve">learning curve</Term>. It is the first thing to look at when a model disappoints.
+
+<LabCode region="learning_curves" />
+
+<LabOutput region="learning_curves" />
+
+Three readings are worth knowing:
+
+- **Both high and close together:** underfitting. Train longer, use a larger model or regularise less.
+- **Training low, validation far above it:** overfitting. This is our run.
+- **Both low and close:** leave it alone.
+
+Why did the loss rise by more than a third while accuracy moved only 6 points? Accuracy asks only which class got the largest probability. The loss of one row is −ln of the probability of the *true* class. A wrong answer that gave the true class 0.3 costs 1.2. The same wrong answer, held with more confidence so that the true class gets 0.01, costs 4.6. Accuracy counts one mistake both times. A network that keeps sharpening its answers can get far more expensive while few answers change.
+
+<QuickCheck id="q-curves" />
+
+## Weight decay: a pull towards zero
+
+Anything you do during training to help on new data, even at some cost to the training fit, is <Term id="regularisation">regularisation</Term>. The first kind limits the weights themselves. To memorise one odd picture, a network usually needs some large weights that react to its particular pixels. <Term id="weight-decay">Weight decay</Term> shrinks every weight a little on each step, so that only weights that the data keeps pushing stay large.
+
+In a formula, the loss gets the extra term $\frac{\lambda}{2} \sum w^2$, where $\lambda$ is the decay. Its slope for one weight is $\lambda w$, so a step becomes
+
+$$w \leftarrow w - \eta \left( \frac{\partial L}{\partial w} + \lambda w \right)$$
+
+With a weight of 4, a slope of 1, a rate $\eta$ of 0.1 and a decay of 0.5, the step is 0.1 × (1 + 2) = 0.3, and the weight lands on 3.7. With plain SGD, "shrink the weight" and "add the penalty to the loss" are the same thing. Lesson 12 shows an optimiser for which they are not.
+
+<PyRunner exercise="decay-step" />
+
+A small decay adds up. With a rate of 0.1 and a decay of 0.01, each step keeps 99.9% of a weight. Over the 1,500 steps of one run, a weight that no data defends is left with about 22% of its size.
+
+How strong should it be? Try several values and let the validation loss decide.
+
+<LabCode region="weight_decay" />
+
+<LabOutput region="weight_decay" />
+
+Read the table from the top. No decay and 0.001 still fit every label. At 0.01 the network refuses some of the wrong ones, and the validation loss is lowest. At 0.1 it fits only 24% of the labels and the loss is above 2: the pull is so strong that the real pattern is lost as well. That last row is underfitting, made by a remedy.
+
+## Dropout: you cannot count on anyone
+
+<Term id="dropout">Dropout</Term> switches off random units on every training step. With a rate of 0.5, each hidden unit is silent with probability one half, and a new mask is drawn for every step. A unit can no longer rely on one particular partner to fix its mistakes, which makes private arrangements for single pictures hard to keep up.
+
+<Figure
+  name="dropout-masks"
+  alt="The same small network four times. In three training steps a different set of hidden units is crossed out, along with their connections. In evaluation mode every unit is filled and connected."
+  caption="Each step trains a different thinned network. Evaluation uses all of them at once."
+/>
+
+If half the units are silent in training, the next layer receives about half as much as it would with all of them. So the survivors are scaled up: each value is divided by the share that is kept. With a rate of 0.2, a unit that sends 2 passes on 2 / 0.8 = 2.5 when it survives. It survives 80% of the time, so on average it sends 2, the same as in evaluation. Both libraries do this scaling for you. Write it once yourself:
+
+<PyRunner exercise="inverted-dropout" />
+
+<LabCode region="dropout" />
+
+<LabOutput region="dropout" />
+
+The same shape as before: too little does little, too much costs more than it saves, and 0.5 is best here by validation loss. (These are the PyTorch numbers. The TensorFlow tab draws its masks differently, so its losses differ somewhat, but it picks the same rate.)
+
+<QuickCheck id="q-scale" />
+
+### Two modes
+
+Dropout is meant for training only. When you use the network, you want every unit and the same answer every time. PyTorch switches with `model.train()` and `model.eval()`. In Keras you pass `training=True` or `training=False`, and `fit` and `predict` do it for you.
+
+<LabCode region="mode_switch" />
+
+<LabOutput region="mode_switch" />
+
+The first two lines show the scaling: values of 0 and 2 whose average is close to 1. Then comes the mistake that everybody makes once. With dropout left on, 85 of the 270 test pictures got a different answer on the second call, and accuracy was 0.79 where it should have been 0.88. There is no error message. In TensorFlow the counts are 80 pictures, and 0.75 against 0.84.
+
+<QuickCheck id="q-eval" />
+
+## Augmentation: tell it something you know
+
+You know that a digit moved one pixel to the side is the same digit. The network does not. <Term id="data-augmentation">Data augmentation</Term> turns that knowledge into training pictures, by changing real ones in ways that keep the label true.
+
+<Figure
+  name="augmentation-labels"
+  alt="A digit 3 in three versions. The original is labelled 3. Moved one pixel to the right it is still a 3. Mirrored it is no longer a 3."
+  caption="The label has to survive the change. That depends on the task, not on the library."
+/>
+
+The lab moves half of the pictures in each epoch, by at most one pixel in each direction, and leaves the other half as they are. Blank pixels come in at the edge, and nothing wraps round. Be aware of a compromise: all 1,797 pictures of this data set have ink in their top and bottom rows, so a move up or down cuts a little off.
+
+<LabCode region="augment" />
+
+<LabOutput region="augment" />
+
+The validation loss is well below the plain network's, although most labels, right and wrong, are still fitted. A remedy does not have to stop memorising entirely to help.
+
+## Early stopping: keep the best copy
+
+The plain run already contained a better network: the one at the epoch where the validation loss was lowest. <Term id="early-stopping">Early stopping</Term> keeps a copy of those weights and returns it, as you did with a callback in lesson 9. It costs no extra run.
+
+<LabCode region="early_stop" />
+
+<LabOutput region="early_stop" />
+
+For all three seeds, the saved copy beats the final network on test data, by about 5 or 6 points. The best epoch differs between seeds, from 33 to 44, so do not copy a number of epochs from somebody else's run.
+
+## The test set, once
+
+Strengths were chosen with seed 11 by validation loss. Now each remedy runs from all three seeds, and the test set gives its verdict.
+
+<LabCode region="compare" />
+
+<LabOutput region="compare" />
+
+Every remedy lowers the validation loss and raises test accuracy, from 0.80 for the plain network to between 0.84 and 0.88. Do not read this as a league table. The gaps between remedies are a few points, single seeds differ by as much, and with other strengths the order can change. What the table supports is that each one beats doing nothing on this problem.
+
+Notice the column of wrong labels. Weight decay fits about a third of them, early stopping under half, dropout and the shifts most. They help in different ways, and you can combine them.
+
+<KeyIdea>
+Watch both curves. When they part, add a remedy, choose its strength on validation data, and confirm once on test data.
+</KeyIdea>
+
+<Callout type="pitfall" title="One change at a time">
+If you add dropout, decay and shifts together and the score rises, you do not know which of them did it, or whether one of them hurt. Change one thing, keep the split fixed and repeat over seeds.
+</Callout>
+
+One remedy is missing from the table because it is not a switch: **more real data**. With more rows, the pattern is repeated and the accidents are not. It is often the strongest remedy, and often the most expensive. We did not measure it in this lab.
+
+The picture of one best size, with trouble on both sides, is a simplification. It describes what you saw here. Very large networks can behave differently:
+
+<Fact id="random-labels" />
+
+<Fact id="more-data-worse" />
+
+<Fact id="conspiracies" />
+
+## Set the tension yourself
+
+In the game, a wire bends through noisy pins, and one knob sets how stiff it is. Stiffness is a penalty on bending, much as weight decay is a penalty on size. The training error is free to look at. Validation data you may see three times.
+
+<Game slug="tension-wire" />
+
+## What you can do now, and what is still open
+
+Go back to the first chart. You can now say what happened after epoch 44, why the loss reacted more strongly than the accuracy, and what to try. When a model of yours disappoints, ask three questions:
+
+1. Is the training loss itself high? Then the problem is underfitting, and more regularisation will make it worse.
+2. Is there a gap that grows? Then pick one remedy and choose its strength on validation data.
+3. Did the test set choose anything? Then its number is no longer a fair estimate.
+
+Two things stay open. First, why very large networks often generalise well although they can memorise everything is not settled, and this course does not settle it. Second, look at the price: some remedies make training slower to fit, and plain descent was already slow. [Lesson 12](/lessons/12-optimisers-and-schedules/) takes up speed.

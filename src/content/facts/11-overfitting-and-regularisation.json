@@ -1,0 +1,32 @@
+{
+  "lesson": "11-overfitting-and-regularisation",
+  "facts": [
+    {
+      "id": "random-labels",
+      "title": "Networks can learn pure chance",
+      "body": "In 2016 Zhang and others reported that image networks of that time could fit training labels drawn at random, and even pictures replaced by noise. The usual remedies did not change this in any essential way. So a perfect training score on its own says very little.",
+      "source": {
+        "title": "Zhang and others: Understanding deep learning requires rethinking generalization (2016)",
+        "url": "https://arxiv.org/abs/1611.03530"
+      }
+    },
+    {
+      "id": "conspiracies",
+      "title": "Dropout and small conspiracies",
+      "body": "The inventors of dropout motivate it with sex in evolution, and with conspiracies: ten conspiracies of five people each are probably better at causing havoc than one that needs fifty people to all play their parts. Units that cannot count on each other have to be useful in small groups.",
+      "source": {
+        "title": "Srivastava and others: Dropout (2014)",
+        "url": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf"
+      }
+    },
+    {
+      "id": "more-data-worse",
+      "title": "When more data made it worse",
+      "body": "The U shape is not the whole story. Nakkiran and others showed that test performance can get worse and then better again as a model grows. They also found settings in which even four times as many training examples hurt.",
+      "source": {
+        "title": "Nakkiran and others: Deep double descent (2019)",
+        "url": "https://arxiv.org/abs/1912.02292"
+      }
+    }
+  ]
+}

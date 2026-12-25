@@ -1,0 +1,294 @@
+{
+  "lesson": "11-overfitting-and-regularisation",
+  "checks": [
+    {
+      "id": "q-curves",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "After 150 epochs the training loss is 0.02 and still falling. The validation loss was lowest at epoch 44 and has risen since. What is happening?",
+      "explanation": "Training loss only reports on rows that the network learns from. The turn in the validation loss shows that what it learns now does not carry over.",
+      "options": [
+        {
+          "text": "The network is now learning details that hold only for the training rows",
+          "correct": true,
+          "why": "Right. That is overfitting: better on the rows it sees, worse on rows it does not."
+        },
+        {
+          "text": "The network is underfitting and needs a longer run",
+          "correct": false,
+          "why": "An underfitting network does badly on the training rows too. A loss of 0.02 is the opposite."
+        },
+        {
+          "text": "The learning rate is too large and training has blown up",
+          "correct": false,
+          "why": "A rate that is too large shows in the training loss, which here keeps falling."
+        },
+        {
+          "text": "The validation set has been used for training by mistake",
+          "correct": false,
+          "why": "Rows used for training would improve along with the others, and not get worse."
+        }
+      ]
+    },
+    {
+      "id": "q-scale",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "Dropout with a rate of 0.2 keeps a unit that sends 2. What value does the unit pass on in training? Survivors are scaled up.",
+      "explanation": "Divide by the share that is kept: 2 / 0.8 = 2.5. On average the next layer then gets 0.8 × 2.5 = 2, as in evaluation.",
+      "answer": 2.5,
+      "tolerance": 0.01,
+      "verify": "2 / (1 - 0.2)"
+    },
+    {
+      "id": "q-eval",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "You predict twice on the same picture with a trained network and get two different answers. The network has dropout. What did you most likely forget?",
+      "explanation": "In training mode a new mask is drawn on every call. Evaluation mode switches the masks off, so all units work and the answer repeats.",
+      "options": [
+        {
+          "text": "To put the network in evaluation mode",
+          "correct": true,
+          "why": "Right. `model.eval()` in PyTorch, or `training=False` in Keras."
+        },
+        {
+          "text": "To switch off the recording of gradients",
+          "correct": false,
+          "why": "Recording costs memory and time, but it changes no answer."
+        },
+        {
+          "text": "To set the learning rate to 0",
+          "correct": false,
+          "why": "Predicting does not update weights, whatever the rate is."
+        },
+        {
+          "text": "To train for more epochs",
+          "correct": false,
+          "why": "More training changes the weights, but a mask would still be drawn on every call."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-under",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "Which result points to underfitting?",
+      "explanation": "Underfitting shows on the training data itself: the model misses a pattern that is there.",
+      "options": [
+        {
+          "text": "Training loss 2.0 and validation loss 2.1",
+          "correct": true,
+          "why": "Right. Both are high and close together."
+        },
+        {
+          "text": "Training loss 0.02 and validation loss 0.77",
+          "correct": false,
+          "why": "This large gap is the mark of overfitting."
+        },
+        {
+          "text": "Training loss 0.30 and validation loss 0.33",
+          "correct": false,
+          "why": "Both are low and close. Nothing here asks for a remedy."
+        },
+        {
+          "text": "Training loss 0.01 and validation loss 0.01",
+          "correct": false,
+          "why": "Low on both is a good fit, or a sign to check that no rows are shared."
+        }
+      ]
+    },
+    {
+      "id": "q-loss-acc",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "The validation loss rises clearly, while the validation accuracy stays almost the same. How can both be true?",
+      "explanation": "Accuracy only asks which class has the largest probability. The loss also asks how much probability the true class got, so a wrong answer can become far more expensive without becoming more wrong.",
+      "options": [
+        {
+          "text": "Answers that were already wrong have become much more confident",
+          "correct": true,
+          "why": "Right. The loss of a row is the negative logarithm of the probability of the true class."
+        },
+        {
+          "text": "Accuracy is measured with dropout and the loss without",
+          "correct": false,
+          "why": "Both should be measured in evaluation mode, and no mode explains a lasting gap of this kind."
+        },
+        {
+          "text": "The loss includes the training rows and accuracy does not",
+          "correct": false,
+          "why": "A validation loss is computed on validation rows only."
+        },
+        {
+          "text": "Accuracy is rounded, so it cannot react to any change",
+          "correct": false,
+          "why": "One changed answer in 270 already shows. The point is that few answers change."
+        }
+      ]
+    },
+    {
+      "id": "q-decay-step",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A weight is 4, the slope of the loss is 1, the rate is 0.1 and the decay is 0.5. Where is the weight after one step?",
+      "explanation": "The penalty adds 0.5 × 4 = 2 to the slope. Then 4 − 0.1 × (1 + 2) = 3.7.",
+      "answer": 3.7,
+      "tolerance": 0.01,
+      "verify": "4 - 0.1 * (1 + 0.5 * 4)"
+    },
+    {
+      "id": "q-decay-too-much",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "With a decay of 0.1 our network fits only 24% of its training labels and its validation loss is 2.054. What is the right reaction?",
+      "explanation": "A penalty that is too strong holds the weights so small that the network cannot follow even the real pattern. The strength has to be chosen.",
+      "options": [
+        {
+          "text": "Make the decay weaker, because the network now underfits",
+          "correct": true,
+          "why": "Right. It does badly on the training rows and on new rows."
+        },
+        {
+          "text": "Make the decay stronger, because it still has not converged",
+          "correct": false,
+          "why": "More pull towards 0 makes the fit worse still."
+        },
+        {
+          "text": "Keep it, because a network that fits few labels cannot overfit",
+          "correct": false,
+          "why": "Avoiding overfitting is no use if the pattern is lost too."
+        },
+        {
+          "text": "Judge it on the test set before changing anything",
+          "correct": false,
+          "why": "The test set is for the final look, not for choosing."
+        }
+      ]
+    },
+    {
+      "id": "q-augment",
+      "type": "multi",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "Which changes keep the label true, so that they are fair ways to make extra training pictures?",
+      "explanation": "Augmentation adds a fact that you know about the task. It is only a fact if the label survives the change.",
+      "options": [
+        {
+          "text": "Moving a handwritten digit one pixel to the right",
+          "correct": true,
+          "why": "A 3 that sits a little to the right is still a 3."
+        },
+        {
+          "text": "Making a photo of a cat slightly darker",
+          "correct": true,
+          "why": "The animal does not change with the light."
+        },
+        {
+          "text": "Mirroring a handwritten 3",
+          "correct": false,
+          "why": "The mirror image is not a 3, so the label would now be wrong."
+        },
+        {
+          "text": "Turning a handwritten 6 upside down",
+          "correct": false,
+          "why": "It then looks like a 9."
+        }
+      ]
+    },
+    {
+      "id": "q-early",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "Early stopping returns the weights of which epoch?",
+      "explanation": "The loss or score on the validation set is watched after every epoch, and the best copy of the weights is kept.",
+      "options": [
+        {
+          "text": "The one with the lowest validation loss",
+          "correct": true,
+          "why": "Right. In our first run that was epoch 44."
+        },
+        {
+          "text": "The one with the lowest training loss",
+          "correct": false,
+          "why": "That is usually the last epoch, the one that has memorised most."
+        },
+        {
+          "text": "The one with the highest test accuracy",
+          "correct": false,
+          "why": "Then the test set has chosen, and its score is no longer fair."
+        },
+        {
+          "text": "The last one before training was stopped",
+          "correct": false,
+          "why": "Stopping waits for a while to be sure, so the last weights are already past the best."
+        }
+      ]
+    },
+    {
+      "id": "q-choose",
+      "type": "order",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Put the steps for choosing a strength of weight decay in order.",
+      "explanation": "Validation data does the choosing. The test set is opened once, after every choice has been made.",
+      "items": [
+        "Set the test set aside",
+        "Train once for each strength on the training set",
+        "Compare the validation losses and pick a strength",
+        "Measure the chosen network once on the test set"
+      ]
+    },
+    {
+      "id": "q-mask-count",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "A layer of 256 units has a dropout rate of 0.5. How many units work in evaluation mode?",
+      "explanation": "Dropout acts during training only. In evaluation every unit works, so all 256.",
+      "answer": 256,
+      "tolerance": 0.5,
+      "verify": "256 * (1 - 0)"
+    },
+    {
+      "id": "q-seeds",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "Dropout scores 0.88 and weight decay 0.87 on average over three seeds, and single seeds differ by 5 points. What can you conclude?",
+      "explanation": "A difference that is much smaller than the spread between seeds does not rank anything. Both may well beat no remedy at all, which is a far larger gap.",
+      "options": [
+        {
+          "text": "These runs do not tell which of the two is better",
+          "correct": true,
+          "why": "Right. One point is small against that spread."
+        },
+        {
+          "text": "Dropout is the better method for digit data",
+          "correct": false,
+          "why": "Another seed or another strength could reverse the order."
+        },
+        {
+          "text": "Weight decay should be dropped from future runs",
+          "correct": false,
+          "why": "It is nearly level with dropout, and the two can also be used together."
+        },
+        {
+          "text": "The three seeds should be replaced by the best one",
+          "correct": false,
+          "why": "Picking the best seed turns luck into a result."
+        }
+      ]
+    }
+  ]
+}
