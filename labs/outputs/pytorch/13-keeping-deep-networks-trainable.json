@@ -1,0 +1,70 @@
+{
+  "id": "13-keeping-deep-networks-trainable",
+  "framework": "pytorch",
+  "source": "labs/pytorch/13-keeping-deep-networks-trainable.py",
+  "source_sha256": "a8907985adb1205dc782eb31ef882c7079ded86f41dee6a4e88798f7c4bcb3d0",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 11.3,
+  "regions": {
+    "data": {
+      "stdout": "1257 pictures to train on, 540 held out\n",
+      "figures": [],
+      "seconds": 2.31
+    },
+    "plain_deep_net": {
+      "stdout": "parameters: 129,610\npoor start, 10 epochs of Adam: held-out accuracy 0.09\nchance with 10 digits: 0.10\n",
+      "figures": [],
+      "seconds": 1.26
+    },
+    "signals": {
+      "stdout": "layer   signal up   gradient down   weight gradient\n    1     4.4e-03         2.5e-30           7.4e-31\n    5     7.1e-07         1.8e-26           7.4e-31\n   10     6.3e-12         1.1e-21           6.4e-31\n   20     1.0e-21         3.5e-12           3.7e-31\n   30     7.1e-31         9.2e-03           5.5e-31\n",
+      "figures": [
+        {
+          "file": "signals-1.png",
+          "alt": "With the poor start, the activations shrink from layer 1 to layer 30, and the gradient shrinks from layer 30 to layer 1, each by more than 20 powers of ten. The signal fades going up, the gradient going down. 2 panels. spread of activations. gradient arriving. Horizontal axis: layer.",
+          "sha256": "29732b96857ea25fa31de619f5aff35c07c36320ddaa98ac56fe051fad165323",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.28
+    },
+    "initialise": {
+      "stdout": "spread after 30 layers of 64 inputs\nstart                  ReLU      tanh\npoor, spread 0.02    1.9e-29   6.6e-25\nXavier, var 1/64     1.4e-05   1.3e-01\nHe, var 2/64         4.7e-01   5.5e-01\nHe network: spread 0.35 at layer 1, 0.15 at layer 30\nHe network: gradient 6.4e-02 at layer 1, 8.2e-02 at layer 30\nHe start, trained: held-out accuracy 0.76\n",
+      "figures": [],
+      "seconds": 0.51
+    },
+    "normalise": {
+      "stdout": "batch norm [[-1.0, -1.0, -1.0], [1.0, 1.0, 1.0]]\nlayer norm [[-0.81, -0.6, 1.41], [-0.77, -0.65, 1.41]]\npoor start with batch norm: spread 0.62 at layer 30\ngradient 2.8e+00 at layer 1, 9.2e-03 at layer 30\ntrained: held-out accuracy 0.58\n",
+      "figures": [],
+      "seconds": 1.65
+    },
+    "skip": {
+      "stdout": "poor start with skips: gradient 1.2e-02 at layer 1\ntrained: held-out accuracy 0.94\nHe start with skips, before training\n  layer  1: spread   4.8e-01\n  layer 10: spread   4.7e+01\n  layer 20: spread   8.1e+03\n  layer 30: spread   2.3e+06\nwith batch norm as well: spread 5.1 at layer 30\nclipping: whole gradient 5.1e+07 long, after clipping 1.00\nHe start with skips, trained: held-out accuracy 0.39\n",
+      "figures": [],
+      "seconds": 1.16
+    },
+    "compare": {
+      "stdout": "held-out accuracy     poor start   He start\nplain                       0.09       0.76\nbatch norm                  0.58    not run\nskips                       0.94       0.39\nbatch norm and skips        0.96       0.95\n",
+      "figures": [],
+      "seconds": 4.01
+    },
+    "mode_mistake": {
+      "stdout": "evaluation mode, mixed   0.95\nevaluation mode, sorted  0.95\ntraining mode, mixed     0.92\ntraining mode, sorted    0.13\n",
+      "figures": [],
+      "seconds": 0.14
+    },
+    "checks": {
+      "stdout": "all checks passed\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "302d549002d182d9ba7f84bc7c76d235c3ba45aac613f226e1352d1a704467a2"
+}

@@ -1,0 +1,61 @@
+---
+id: 13-keeping-deep-networks-trainable
+title: Rescue a network that will not learn
+summary: "Write He starting weights, layer norm and a residual block, stack 30 of them into a digit classifier, and show that it learns where a plain network stays at chance."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer.
+
+### 1. Two short chains
+
+A chain has 20 layers. In one, every slope is 0.9. In the other, every slope is 1.1. What arrives at the start when the gradient at the end is 1?
+
+<Details summary="Show answer">
+$0.9^{20}$ is about 0.12, and $1.1^{20}$ is about 6.7. Slopes that differ by 0.2 give results that differ by a factor of about 55.
+</Details>
+
+### 2. A spread for 512 inputs
+
+Which standard deviation does He initialisation give a ReLU layer with 512 inputs?
+
+<Details summary="Show answer">
+The variance is $2 / 512 = 1/256$, so the standard deviation is $1/16 = 0.0625$.
+</Details>
+
+### 3. A block that does nothing yet
+
+In $x + F(x)$, the last layer of $F$ starts with weights and biases at 0. What does the block return, and which weights inside $F$ get a gradient at the first step?
+
+<Details summary="Show answer">
+It returns $x$, because $F(x) = 0$. The last layer gets a gradient, since its inputs are not 0. The layers before it get exactly 0, because the only way from them to the loss goes through weights that are all 0. After one update the last layer is no longer 0, and they get a gradient too. The layers outside the block have had one from the start, through the skip.
+</Details>
+
+### 4. One row, two norms
+
+Apply layer norm, without scale and shift and with a tiny $\varepsilon$, to the row (2, 4, 6, 8). Then say what batch norm in training mode does to a batch that holds only this row.
+
+<Details summary="Show answer">
+The mean is 5 and the variance is $(9 + 1 + 1 + 9)/4 = 5$. The result is about (−1.34, −0.45, 0.45, 1.34). For batch norm each column holds one number, which is its own mean, so every value minus the mean is 0. PyTorch refuses such a batch in training mode with an error.
+</Details>
+
+## Your task
+
+The starter holds a plain network, `build_plain`, that stays at chance when it is 30 layers deep. Build one that learns, in four parts:
+
+1. `he_init(shape, seed)` draws the starting weights.
+2. `LayerNorm` rescales each row, with a learned scale and shift.
+3. `ResidualBlock` returns $x + F(x)$, with the last layer of $F$ at zero.
+4. `build_deep(depth, seed)` stacks them.
+
+The docstring of each says exactly what it has to do. It is done when all tests pass. The last one trains your 30 blocks for 5 epochs and asks for more than 0.85 held-out accuracy. Our solution reads about 0.93 to 0.95 over three seeds in each framework.
+
+Get the [starter files](#starter-files) and write the four parts in the order above.
+
+## Go further
+
+- Print the spread of the activations after each block of your model, before and after training. Does it stay where it started?
+- Remove the `LayerNorm` from inside the block, keep the zero start of the last layer, and train again. Compare the accuracy and the spread with what the lesson found for He weights with skips.

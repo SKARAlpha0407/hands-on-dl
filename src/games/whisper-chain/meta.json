@@ -1,0 +1,19 @@
+{
+  "slug": "whisper-chain",
+  "title": "Whisper Chain",
+  "lesson": "13-keeping-deep-networks-trainable",
+  "blurb": "A whisper climbs 20 stations and an echo comes back. Set one shared dial, fit levellers and bypasses, and keep both usable when the faults change.",
+  "skill": "Keeping a long product of factors near 1",
+  "howto": [
+    "Every station multiplies the volume. The dial changes all 20 factors at once.",
+    "A leveller starts the volume again at 1. A bypass adds what came in to what goes out.",
+    "You have three of each. The meters show one sample of the small faults.",
+    "Test the line: ten fresh sets of faults. Eight or more must pass. Each line won is a star."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag the dial, choose a tool, press stations" },
+    { "input": "Tab and arrow keys", "action": "Move between controls, turn the dial, pick the tool" },
+    { "input": "Enter or Space", "action": "Fit, remove and test" }
+  ],
+  "minutes": 5
+}

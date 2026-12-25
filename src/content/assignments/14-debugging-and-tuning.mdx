@@ -1,0 +1,43 @@
+---
+id: 14-debugging-and-tuning
+title: An automatic run doctor
+summary: "Write four checks that look at a model before you train it, then combine them into one diagnosis that names the fault and raises no false alarm."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+**1.** A model for 100 balanced classes shows a first loss of 4.6. Is this a warning sign?
+
+<Details summary="Show answer">
+No. $\ln(100) = 4.61$, which is what a model without a clue shows. The same value for 10 classes would be a warning, since $\ln(10) = 2.30$.
+</Details>
+
+**2.** A job passes the one-batch test and stays at chance on validation. A classmate says that the test proves the data are fine. What is your reply?
+
+<Details summary="Show answer">
+A network can memorise wrong pairs of rows and labels as well as right ones. The test shows that the model can fit what it is given. Draw a batch with its labels next.
+</Details>
+
+**3.** Your search tried 40 settings, and the best validation score is 0.93. The chosen model gets 0.89 on the test set. Which number do you report as the expected score, and why is it lower?
+
+<Details summary="Show answer">
+Report 0.89. The 0.93 was picked because it was the largest of 40 noisy numbers, so it includes luck. The test set played no part in the choice. Also say that 40 settings were tried.
+</Details>
+
+## Code: the run doctor
+
+Write `check_first_loss`, `can_overfit`, `update_ratios`, `dead_unit_share` and `diagnose`. The starter gives you `build_model`, and the docstrings state every rule. See [the starter files](#starter-files).
+
+You are done when all tests pass:
+
+- The first loss is judged against `ln(classes)` for any number of classes.
+- No function changes the model that it was given.
+- `update_ratios` returns one number for each table of weights, and exactly 0 for a frozen one.
+- `diagnose` calls every healthy setup healthy, and names at least 14 of 15 planted faults over three seeds.
+
+## Go further
+
+- Add a `"shortcut"` check: swap a block of pixels between pictures with different labels and see how far the score of a trained model falls. Plant a tag to prove that your check can fire.
+- Time the data step and the model step of one epoch, and print which of the two is larger.

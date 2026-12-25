@@ -1,0 +1,89 @@
+{
+  "lesson": "15-convolution-and-transfer",
+  "terms": [
+    {
+      "id": "convolution",
+      "term": "Convolution",
+      "short": "Sliding a small filter over a picture and taking a dot product at every position. The results form a new grid that shows where the pattern was found.",
+      "also": ["cross-correlation"]
+    },
+    {
+      "id": "filter",
+      "term": "Filter",
+      "short": "A small grid of weights that responds to one pattern, such as an edge. The same filter is used at every position in the picture.",
+      "also": ["kernel"]
+    },
+    {
+      "id": "feature-map",
+      "term": "Feature map",
+      "short": "The output of one filter: a grid with high values where the picture matches the filter and low values where it does not.",
+      "also": ["activation map"]
+    },
+    {
+      "id": "channel",
+      "term": "Channel",
+      "short": "One of the grids that are stacked to make a picture or the output of a layer. A colour photo has three: red, green and blue. Each filter produces one.",
+      "also": []
+    },
+    {
+      "id": "stride",
+      "term": "Stride",
+      "short": "How many cells a filter moves from one position to the next. With a stride of 2, the output is about half as wide and half as high.",
+      "also": []
+    },
+    {
+      "id": "padding",
+      "term": "Padding",
+      "short": "Extra cells around the edge of a picture, usually zeros. They let the filter reach the border and can keep the output as large as the input.",
+      "also": ["zero padding"]
+    },
+    {
+      "id": "pooling",
+      "term": "Pooling",
+      "short": "Replacing a patch of a feature map by one number, its largest value or its average. It keeps what was found and gives up some of where.",
+      "also": ["max pooling", "average pooling", "downsampling"]
+    },
+    {
+      "id": "weight-sharing",
+      "term": "Weight sharing",
+      "short": "Using the same weights in many places. A filter that learned a pattern in one corner of the picture then knows it everywhere.",
+      "also": ["parameter sharing"]
+    },
+    {
+      "id": "receptive-field",
+      "term": "Receptive field",
+      "short": "The part of the input that can affect one value in a layer. It grows with every convolution, so later layers see more of the picture.",
+      "also": ["field of view"]
+    },
+    {
+      "id": "transfer-learning",
+      "term": "Transfer learning",
+      "short": "Starting from a model that was trained on one task to learn another one with fewer labels. It helps when the tasks are alike and can hurt when they are not.",
+      "also": []
+    },
+    {
+      "id": "pretrained-model",
+      "term": "Pretrained model",
+      "short": "A model that already went through training on some task, often with far more data than you have. Its weights can be the start for your own task.",
+      "also": ["pretrained weights"]
+    },
+    {
+      "id": "backbone",
+      "term": "Backbone",
+      "short": "The body of a network, which turns an input into features. A small head on top of it turns the features into answers for one task.",
+      "also": ["body", "feature extractor", "base model"]
+    },
+    {
+      "id": "layer-freezing",
+      "term": "Layer freezing",
+      "short": "Keeping the weights of some layers fixed while the others learn. In PyTorch, the stored averages of batch norm need evaluation mode as well to stay fixed.",
+      "also": ["freezing", "frozen layers"]
+    },
+    {
+      "id": "fine-tuning",
+      "term": "Fine-tuning",
+      "short": "Training a pretrained model a little further on your own task, with a small learning rate so that it does not lose what it already knows.",
+      "also": ["finetuning"]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+---
+id: 14-debugging-and-tuning
+order: 14
+part: training-that-holds-up
+title: "Debugging and tuning: find what is broken"
+summary: "A training run can be wrong without raising an error. Learn a fixed order of cheap checks that finds most faults in minutes, then tune settings with a search you can defend."
+minutes: 90
+objectives:
+  - Look at a batch exactly as the model receives it
+  - Compare the first loss with its expected value, and prove a model can learn one small batch
+  - Match symptoms to likely causes and choose the cheapest test that separates them
+  - Test whether a good score rests on a shortcut
+  - Run a small random search and report it honestly
+prerequisites: [09-fit-and-callbacks, 10-honest-evaluation, 11-overfitting-and-regularisation, 12-optimisers-and-schedules, 13-keeping-deep-networks-trainable]
+game: training-clinic
+hasLab: true
+sources:
+  - title: "Karpathy: A recipe for training neural networks (2019)"
+    url: https://karpathy.github.io/2019/04/25/recipe/
+  - title: "PyTorch documentation: CrossEntropyLoss, which expects raw scores"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html
+  - title: "TensorFlow guide: Mixed precision"
+    url: https://www.tensorflow.org/guide/mixed_precision
+  - title: "Bergstra and Bengio: Random search for hyper-parameter optimization (2012)"
+    url: https://jmlr.org/papers/v13/bergstra12a.html
+  - title: "Lapuschkin and others: Unmasking Clever Hans predictors (2019)"
+    url: https://arxiv.org/abs/1902.10178
+---
+
+## Which of these runs is healthy?
+
+Here are seven training runs of the digit network, 64-32-10, ten epochs each. None of them raised an error or a warning about its fault.
+
+| Run | Last training loss | Validation accuracy |
+|---|---|---|
+| A | 0.196 | 0.92 |
+| B | 2.249 | 0.12 |
+| C | 0.766 | 0.76 |
+| D | 2.028 | 0.60 |
+| E | 1.133 | 0.82 |
+| F | 9.272 | 0.11 |
+| G | 0.043 | 0.99 |
+
+B and F are clearly ill. E reads 82% of the digits, which you might accept on a first day. G looks best of all. In fact A is the only healthy run, and **G is as broken as the rest**. A mistake of this kind is called a <Term id="silent-failure">silent failure</Term> and it is the normal way for a network to go wrong: it trains, only a bit worse, or for the wrong reason.
+
+Changing settings at random until the number improves will not tell you what is wrong. What works is a fixed order of cheap checks, each of which can rule something out.
+
+## A fixed order
+
+<Figure
+  name="check-order"
+  alt="Five steps in a row with arrows. 1 Batch, look at it, catches wrong labels. 2 First loss, near ln(K), catches raw pixels. 3 One batch, loss near 0, catches softmax twice. 4 Gauges, does it move, catches a frozen layer and a rate of 30. 5 Scale up and break clues, catches a corner tag."
+  caption="The order of the checks, with the fault that each one pins down in this lesson. Early checks cost seconds."
+/>
+
+The order goes from the data towards the full run, because a fault early in the chain spoils everything after it. It follows the advice in Andrej Karpathy's [recipe for training networks](https://karpathy.github.io/2019/04/25/recipe/).
+
+The lab plants six faults in one healthy job. The data are the 1,797 digits, split into 1,257 to train on, 270 to validate and 270 to test. Every job starts from the same weights and sees the same batches, so only the fault differs.
+
+<Details summary="Show how the data are made">
+<LabCode region="data" />
+</Details>
+
+<LabCode region="healthy_run" />
+
+<LabOutput region="healthy_run" />
+
+Now the six broken jobs. Read what each `if` does, and then forget it: in real work nobody tells you.
+
+<LabCode region="broken_runs" />
+
+<LabOutput region="broken_runs" />
+
+The rows are runs A to G of the table. The numbers quoted here are from the PyTorch run. TensorFlow gives a different last loss for raw pixels and for the rate of 30, two runs whose steps are so large that tiny differences in rounding grow.
+
+<QuickCheck id="q-order" />
+
+## Check 1: look at the batch
+
+Print or draw a few rows **exactly as the model receives them**, after all shuffling and scaling, next to their labels. Not the files, and not the table you started with: the arrays that go into the model.
+
+Your eyes are a good test for eight rows. For a test that a program can run, the lab averages ten checked digits of each kind, and asks which average each row is most similar to.
+
+<LabCode region="look_at_batch" />
+
+<LabOutput region="look_at_batch" />
+
+The healthy job agrees with 97% of its labels. The rolled job agrees with 19%, which is not far from guessing. The labels were moved by one row, so each picture carries its neighbour's label. Raw pixels pass this check, because similarity ignores brightness. The tagged job passes too: its labels are right.
+
+Pairs come apart when two arrays are shuffled separately. Repair one such pipeline:
+
+<PyRunner exercise="find-the-label-bug" />
+
+<Fact id="test-set-labels" />
+
+## Check 2: read the first loss
+
+Before the first step, a model knows nothing. With $K$ equally common classes it should give each about the same probability, $1/K$, so its loss should be near $\ln(K)$. For ten digits that is $\ln(10) = 2.303$.
+
+<LabCode region="first_loss" />
+
+<LabOutput region="first_loss" />
+
+Most jobs start between 2.20 and 2.29. Raw pixels start at 11.79: inputs 16 times too large make scores far too large, and the model is very sure of answers that it has not learned. This check takes one forward pass.
+
+<QuickCheck id="q-floor" />
+
+It also shows the limit of one check. Softmax twice starts at 2.29 and passes, because nearly equal scores give nearly equal probabilities either way.
+
+<PyRunner exercise="expected-first-loss" />
+
+## Check 3: learn one batch by heart
+
+Take 32 rows and train on nothing else. A network with 2,410 parameters can memorise 32 pictures, so the loss should go close to 0. This is the <Term id="one-batch-test">one-batch test</Term>. It does not say that the model is good. It says that data, model, loss and update are connected.
+
+<LabCode region="one_batch" />
+
+<LabOutput region="one_batch" />
+
+The healthy job reaches 0.014. Softmax twice stops at 1.653, and it can never get much lower. PyTorch's `CrossEntropyLoss` [expects raw scores](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html) and applies softmax itself. If your model has applied it already, the loss receives numbers between 0 and 1. The best that it can receive is a 1 for the right class and nine zeros, and a softmax of those gives a loss of
+
+$$\ln(e + 9) - 1 = 1.46$$
+
+In TensorFlow the lab uses the raw function `tf.nn.sparse_softmax_cross_entropy_with_logits` for the same reason. The Keras loss object would notice the softmax layer and repair the mistake without telling you.
+
+Now look at the rolled labels: 0.046. **Wrong labels can be learned by heart.** The one-batch test passes, and only a look at the batch finds this fault. No single check finds everything.
+
+<QuickCheck id="q-onebatch" />
+
+## Check 4: watch what moves
+
+A loss is one number for the whole network. Gauges look inside. The most useful one here is the <Term id="update-ratio">update ratio</Term>: how long is one update of a table of weights, compared with the table itself?
+
+$$\text{ratio} = \frac{\lVert \eta \, \text{grad} \rVert}{\lVert W \rVert}$$
+
+Here $\lVert W \rVert$ is the length of the table: square every entry, add them, take the root. For two weights, 3 and 4, it is 5. With gradients 6 and 8 and a rate of 0.1, the update has length 1, and the ratio is 1 ÷ 5 = 0.2.
+
+A second gauge counts <Term id="dead-relu">dead ReLU</Term> units, which give 0 for every example and so receive no slope.
+
+<LabCode region="gauges" />
+
+<LabOutput region="gauges" />
+
+Read the ratios against the healthy row, about 0.01 to 0.02. A ratio of exactly 0 means that layer 1 is frozen. Without this gauge you could miss it: that run still reached 0.82. At a rate of 30, one step changes a table by more than twice its own length, and 38% of the hidden units are dead. These thresholds belong to this network. What travels to your own work is the comparison: between layers, and with a run that you trust.
+
+<PyRunner exercise="update-ratio" />
+
+## Match the symptom to a cheap test
+
+Over time you learn which causes belong to which shape of loss curve. These are sketches, not measurements:
+
+<Figure
+  name="curve-gallery"
+  alt="Six sketched loss curves. Falls then flattens: healthy. Stays at the start: no signal arrives. Climbs or jumps away: rate far too high. Falls with big jags: rate a bit high or small batch. Held-out loss turns up while training loss falls: overfitting. Near zero almost at once: suspiciously fast, so a leak or shortcut."
+  caption="Six shapes and what each may mean. A shape suggests causes, and a test decides between them."
+/>
+
+| Symptom | Likely causes | Cheapest test that separates them |
+|---|---|---|
+| Loss huge at the start | unscaled inputs, large first weights | print the smallest and largest input |
+| Loss stuck well above 0 on one batch | a second softmax, frozen layer | update ratios |
+| Loss climbs | rate too high | run again with a tenth of the rate |
+| One batch learned, validation at chance | labels do not match rows | look at a batch |
+| Validation far better than real use | leak or shortcut | break the suspected clue |
+
+Good debugging is elimination. Choose the test whose possible results split the remaining causes, and among those the cheapest. Try it on patients of your own:
+
+<Game slug="training-clinic" />
+
+## A score that is too good
+
+Run G had the best score. Its files carry a tag: four pixels in the top right corner that spell the label in black and white.
+
+<Figure
+  name="shortcut-tag"
+  alt="The digit 5 drawn twice on an 8 by 8 grid. In one picture the whole shape of the digit is framed: what we hoped the model used. In the other the four pixels in the top right corner are framed: what it also used, a tag that spells the label."
+  caption="The validation pictures carried the same tag, so the validation score could not tell the difference."
+/>
+
+This is <Term id="shortcut-learning">shortcut learning</Term>. Nothing in the loss asks the model to read the shape if a tag gives the answer with less work. Splitting the data does not help, since every split has the tag. To find out, **break the clue and score again**. Here we stamp every validation picture with the tag of a wrong digit.
+
+<LabCode region="shortcut" />
+
+<LabOutput region="shortcut" />
+
+The healthy model barely notices: 0.92 becomes 0.91. The tagged model falls from 0.99 to 0.70. It did learn something about shapes, but 29 points of its score rested on the tag. You will rarely know the clue in advance. Ask what goes along with the label by accident (the camera, the site, the date, a watermark), then hide or swap that thing.
+
+<Fact id="horse-tag" />
+
+## Repair, and write it down
+
+A diagnosis is a guess until a repair works. Change **one** thing, run again, and compare.
+
+<LabCode region="repair" />
+
+<LabOutput region="repair" />
+
+Every repaired job returns to 0.92, which also means that 0.92 is the honest score of run G. If you change three things at once and the score rises, you do not know which one did it, or whether one of them did harm.
+
+Keep an <Term id="experiment-log">experiment log</Term>, one line for each run: what you changed, what you expected, what happened. A spreadsheet is enough. The same habit gives you <Term id="ablation">ablation</Term>: remove one part, such as dropout, run again, and note what the part was worth.
+
+<Fact id="moth-1947" />
+
+## Tune with random search
+
+Only a healthy job is worth tuning. In a grid you pick a few values for each setting and try every combination. With nine trials and two settings, that is three values each. If one setting matters much more than the other, you have tested only three values of the one that counts. Nine random trials test nine.
+
+<Figure
+  name="grid-vs-random"
+  alt="Two squares of nine trials each, with the learning rate along the bottom. In the grid the dots project onto only 3 places on the rate axis. Drawn at random they project onto 9 places."
+  caption="Each dot is one trial. The marks on the lower edge show how many values of the important setting were tried."
+/>
+
+This is <Term id="random-search">random search</Term>. Draw a learning rate on a **log scale**, so that 0.001 to 0.01 gets as many trials as 0.1 to 1. Drawn evenly from 0 to 1 instead, only 1 trial in 100 would fall below 0.01.
+
+<PyRunner exercise="log-uniform-search" />
+
+The lab draws 12 pairs of rate (0.001 to 1) and hidden width (8 to 64), and trains each for ten epochs.
+
+<LabCode region="random_search" />
+
+<LabOutput region="random_search" />
+
+An honest report of this search says all of the following. We tried **12** settings. The best had a validation accuracy of 0.952, with a rate of 0.9956 and 14 hidden units. Picking the best of 12 flatters that number, so we scored the chosen model **once** on the test set: 0.941. The best rate lies at the upper edge of our range, so a better one may lie above it, and the next search should reach further. The ranking holds for ten epochs only: small rates might catch up with more time. And it is one seed, so differences of one or two points between the top rows mean little.
+
+<Fact id="random-beats-grid" />
+
+## Slow, or out of memory
+
+Two more complaints have their own checks. If training is **slow**, time the data step and the model step separately before you change either. Suppose that loading a batch takes 90 ms and the model step 10 ms. A model that is twice as fast saves 5 ms out of 100. Loading needs the work: see prefetching in [lesson 8](/lessons/08-the-training-loop/).
+
+If you run **out of memory**, first use a smaller batch and add up gradients over several of them before each step, which is <Term id="gradient-accumulation">gradient accumulation</Term>. Batch norm still sees only the small batch. Then there is <Term id="mixed-precision">mixed precision</Term>: most sums in 16-bit numbers, the delicate ones in 32-bit. According to the [TensorFlow guide](https://www.tensorflow.org/guide/mixed_precision), it speeds up recent NVIDIA GPUs, TPUs and some Intel CPUs, and can be slower on other hardware. Our labs run on a plain CPU and have not run it.
+
+## What you can do now, and what is still open
+
+Go back to the seven runs. You can now say what is wrong with each: B has rolled labels, C raw pixels, D softmax twice, E a frozen layer, F a rate of 30 and G a tag. And you can say which check shows it.
+
+<KeyIdea>
+Look at the batch, read the first loss, learn one batch, watch what moves, then scale up and try to break your own score.
+</KeyIdea>
+
+Before you believe a run, ask yourself three things. Have I seen what the model is fed? Do the first loss and the one-batch test agree with what I expect? Which accident in the data could give this score, and what happens without it?
+
+One thing is left open. A healthy, tuned dense network still has a weakness that no setting repairs: move the digit a few pixels across the picture and it sees a new input. [Lesson 15](/lessons/15-convolution-and-transfer/) builds a network that knows that neighbouring pixels belong together.

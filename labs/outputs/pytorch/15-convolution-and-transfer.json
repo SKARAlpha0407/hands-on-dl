@@ -1,0 +1,77 @@
+{
+  "id": "15-convolution-and-transfer",
+  "framework": "pytorch",
+  "source": "labs/pytorch/15-convolution-and-transfer.py",
+  "source_sha256": "fd25903b824224b9a4b5781a543e059f4c1bb969198c7c16bd1fc7b634554435",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 17.6,
+  "regions": {
+    "data": {
+      "stdout": "4000 pictures of 8 shapes to train on, 1000 to test\n",
+      "figures": [
+        {
+          "file": "data-1.png",
+          "alt": "One noisy picture of each of the eight shapes, at various places. 8 panels. plus. cross. square. diamond. tee. ell. bars. slash.",
+          "sha256": "42c020d1e16c7f4d3de15586157a7ee8a2f9c6f7077093aa8f48864218a7f921",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 2.36
+    },
+    "dense_baseline": {
+      "stdout": "dense network, 52,360 parameters\ntrained top left, tested top left:     0.87\ntrained top left, tested bottom right: 0.13\ntrained anywhere, tested anywhere:     0.50\n",
+      "figures": [],
+      "seconds": 0.58
+    },
+    "convolve_by_hand": {
+      "stdout": "feature map from the loops:\n[[3 3 0]\n [3 3 0]\n [3 3 0]]\nthe library agrees: True\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "cnn": {
+      "stdout": "convolutional network, 23,928 parameters\ntrained top left, tested top left:     1.00\ntrained top left, tested bottom right: 0.87\ntrained anywhere, tested anywhere:     1.00\nshape of one batch: (5, 1, 20, 20)\n",
+      "figures": [],
+      "seconds": 11.16
+    },
+    "feature_maps": {
+      "stdout": "maps of the first layer: (16, 20, 20)\nmoved maps minus maps of the moved picture: 0.0000\n64 features: average size 2.84, average change 0.15\n",
+      "figures": [
+        {
+          "file": "feature_maps-1.png",
+          "alt": "When the plus moves, the bright cells of its feature map move too. 4 panels. plus. its map. moved.",
+          "sha256": "cbd6f39a15251fbe5ae1e5581167c70130b6ca6a35113a6330385dc1c57190f6",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.07
+    },
+    "freeze": {
+      "stdout": "trainable with a frozen body: 260\ndraw        fresh start   new head\n1           0.688         0.953\n2           0.698         0.960\n3           0.735         0.965\n4           0.877         0.980\naverage     0.749         0.964\nchange in the frozen body: 0.0\nin training mode a stored average moves by 0.006\n",
+      "figures": [],
+      "seconds": 2.6
+    },
+    "fine_tune": {
+      "stdout": "trainable after unfreezing: 23,668\nfresh start  0.749\nnew head     0.964\nfine-tuned   0.971\n",
+      "figures": [],
+      "seconds": 0.7
+    },
+    "real_backbone": {
+      "stdout": "input: (2, 3, 224, 224) from -2.12 to 2.64\noutput: (2, 4)\nparameters: 2,228,996, of which 5,124 still train\n",
+      "figures": [],
+      "seconds": 0.1
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "05961bd28b4deca0d70550b2e0adb3787e0406db1a364c2cc5d697e0a7bc5b30"
+}

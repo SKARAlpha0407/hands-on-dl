@@ -1,0 +1,59 @@
+{
+  "lesson": "14-debugging-and-tuning",
+  "terms": [
+    {
+      "id": "silent-failure",
+      "term": "Silent failure",
+      "short": "A mistake in the data or the code that raises no error. The run finishes, and only its result is worse than it should be.",
+      "also": ["silent bug"]
+    },
+    {
+      "id": "one-batch-test",
+      "term": "One-batch test",
+      "short": "Training on a single small batch to see whether the loss gets close to 0. A model that cannot even memorise one batch has a fault somewhere.",
+      "also": ["overfitting a single batch"]
+    },
+    {
+      "id": "update-ratio",
+      "term": "Update ratio",
+      "short": "The size of one update divided by the size of the weights that it changes. A layer at 0 is frozen, and one far above the others may be unstable.",
+      "also": ["update-to-weight ratio"]
+    },
+    {
+      "id": "dead-relu",
+      "term": "Dead ReLU",
+      "short": "A ReLU unit that gives 0 for every example. Its slope is 0 as well, so training can no longer change its weights.",
+      "also": ["dying ReLU", "dead unit", "dead neuron"]
+    },
+    {
+      "id": "shortcut-learning",
+      "term": "Shortcut learning",
+      "short": "Getting answers right through a clue that only happens to go with the label, such as a tag in the corner. Without the clue, the score falls.",
+      "also": ["spurious correlation", "Clever Hans effect"]
+    },
+    {
+      "id": "random-search",
+      "term": "Random search",
+      "short": "Trying settings drawn at random from ranges that you choose, often on a log scale. Every trial tests a new value of each setting, which a grid does not.",
+      "also": ["randomised search"]
+    },
+    {
+      "id": "ablation",
+      "term": "Ablation",
+      "short": "Taking one part out of a system and measuring again, to find out what that part was worth.",
+      "also": ["ablation study"]
+    },
+    {
+      "id": "experiment-log",
+      "term": "Experiment log",
+      "short": "A list of your runs: what you changed, what you expected and what came out. It keeps you from repeating work and from fooling yourself.",
+      "also": ["run log", "experiment tracking"]
+    },
+    {
+      "id": "mixed-precision",
+      "term": "Mixed precision",
+      "short": "Doing most sums with 16-bit numbers and the delicate ones with 32-bit numbers, to save memory and time on a GPU. Precision here means digits, not false alarms.",
+      "also": ["automatic mixed precision", "AMP"]
+    }
+  ]
+}

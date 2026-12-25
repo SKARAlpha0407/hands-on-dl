@@ -1,0 +1,77 @@
+{
+  "lesson": "13-keeping-deep-networks-trainable",
+  "terms": [
+    {
+      "id": "vanishing-gradient",
+      "term": "Vanishing gradient",
+      "short": "A gradient that shrinks from layer to layer on its way back, because many factors below 1 are multiplied. The first layers then hardly learn.",
+      "also": ["vanishing gradient problem"]
+    },
+    {
+      "id": "exploding-gradient",
+      "term": "Exploding gradient",
+      "short": "A gradient that grows from layer to layer on its way back, because many factors above 1 are multiplied. The steps get huge, and the loss often ends as nan.",
+      "also": ["exploding gradient problem"]
+    },
+    {
+      "id": "variance",
+      "term": "Variance",
+      "short": "The square of the standard deviation. It is handy because the variances of independent numbers add up when you add the numbers. Standard deviations do not.",
+      "also": ["sigma squared"]
+    },
+    {
+      "id": "normal-distribution",
+      "term": "Normal distribution",
+      "short": "The bell curve: most values lie close to the average and few lie far away. About 68 in 100 fall within one standard deviation of it.",
+      "also": ["Gaussian distribution", "bell curve"]
+    },
+    {
+      "id": "he-initialisation",
+      "term": "He initialisation",
+      "short": "Random starting weights with a variance of 2 divided by the number of inputs of the layer. This keeps signals at a steady size through layers with ReLU.",
+      "also": ["Kaiming initialisation", "He normal"]
+    },
+    {
+      "id": "xavier-initialisation",
+      "term": "Xavier initialisation",
+      "short": "Random starting weights with a variance of 2 divided by the number of inputs plus outputs of the layer. It was made for activations such as tanh.",
+      "also": ["Glorot initialisation", "Glorot uniform"]
+    },
+    {
+      "id": "batch-normalisation",
+      "term": "Batch normalisation",
+      "short": "Rescales every feature with its average and spread in the current batch, then applies a learned scale and shift. Evaluation mode uses averages stored during training.",
+      "also": ["batch norm", "BatchNorm", "batch normalization"]
+    },
+    {
+      "id": "layer-normalisation",
+      "term": "Layer normalisation",
+      "short": "Rescales all the features of one example with their own average and spread, then applies a learned scale and shift. It does the same in training and evaluation.",
+      "also": ["layer norm", "LayerNorm", "layer normalization"]
+    },
+    {
+      "id": "skip-connection",
+      "term": "Skip connection",
+      "short": "A path that carries the input of a block around it and adds it to the output. The gradient has the same direct way back.",
+      "also": ["residual connection", "shortcut connection"]
+    },
+    {
+      "id": "residual-block",
+      "term": "Residual block",
+      "short": "A few layers with a skip connection around them. The output is x + F(x), so the layers only have to learn what to change about x.",
+      "also": ["ResNet block"]
+    },
+    {
+      "id": "gradient-norm",
+      "term": "Gradient norm",
+      "short": "The length of a gradient as one number: square all the slopes, add them up and take the square root.",
+      "also": ["gradient magnitude"]
+    },
+    {
+      "id": "gradient-clipping",
+      "term": "Gradient clipping",
+      "short": "Shortening a gradient that is longer than a limit you set, without changing its direction. It stops explosions, but cannot help a gradient that has vanished.",
+      "also": ["clipping by norm"]
+    }
+  ]
+}

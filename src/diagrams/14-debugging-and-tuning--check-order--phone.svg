@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 470">
+<rect x="20.0" y="10.0" width="300.0" height="70.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<text x="170" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">1 Batch</text>
+<text x="170" y="55" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">look at it</text>
+<text x="170" y="74" text-anchor="middle" font-size="16" font-weight="400" fill="var(--water)">catches: wrong labels</text>
+<polyline points="170.0,82.0 170.0,98.0 164.0,92.0 170.0,98.0 176.0,92.0" fill="none" stroke="var(--ink)" stroke-width="2" />
+<rect x="20.0" y="102.0" width="300.0" height="70.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<text x="170" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">2 First loss</text>
+<text x="170" y="147" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">near ln(K)?</text>
+<text x="170" y="166" text-anchor="middle" font-size="16" font-weight="400" fill="var(--water)">catches: raw pixels</text>
+<polyline points="170.0,174.0 170.0,190.0 164.0,184.0 170.0,190.0 176.0,184.0" fill="none" stroke="var(--ink)" stroke-width="2" />
+<rect x="20.0" y="194.0" width="300.0" height="70.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<text x="170" y="218" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">3 One batch</text>
+<text x="170" y="239" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">loss near 0?</text>
+<text x="170" y="258" text-anchor="middle" font-size="16" font-weight="400" fill="var(--water)">catches: softmax twice</text>
+<polyline points="170.0,266.0 170.0,282.0 164.0,276.0 170.0,282.0 176.0,276.0" fill="none" stroke="var(--ink)" stroke-width="2" />
+<rect x="20.0" y="286.0" width="300.0" height="70.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<text x="170" y="310" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">4 Gauges</text>
+<text x="170" y="331" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">does it move?</text>
+<text x="170" y="350" text-anchor="middle" font-size="16" font-weight="400" fill="var(--water)">catches: frozen, rate 30</text>
+<polyline points="170.0,358.0 170.0,374.0 164.0,368.0 170.0,374.0 176.0,368.0" fill="none" stroke="var(--ink)" stroke-width="2" />
+<rect x="20.0" y="378.0" width="300.0" height="70.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<text x="170" y="402" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">5 Scale up</text>
+<text x="170" y="423" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">break clues</text>
+<text x="170" y="442" text-anchor="middle" font-size="16" font-weight="400" fill="var(--water)">catches: corner tag</text>
+</svg>

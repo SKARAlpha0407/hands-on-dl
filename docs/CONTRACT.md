@@ -161,7 +161,8 @@ SMOKE = os.environ.get("HODL_SMOKE") == "1"
 
 - Regions are top-level, do not nest or overlap, and have the **same names in both frameworks**.
 - `print()` what a learner should see. Call `plt.show()` for figures; the runner captures them per region.
-- Seeded. Runs on CPU. Full run at most 90 s; smoke run at most 20 s. Uses the idiomatic, current API of each framework.
+- Seeded. Runs on CPU. Full run at most 90 s; quick (smoke) run at most 20 s. A lab in which every
+  training run backs a check may leave the quick mode out; CI then does the full run, under the full limit. Uses the idiomatic, current API of each framework.
 - Ends with a `# region checks` region of `assert`s that prove the lab taught something true (for example that the loss
   fell, or that accuracy beat a stated baseline). Asserts that need full training are skipped in smoke mode, explicitly.
 - Data: synthetic, or the sets bundled inside scikit-learn (`load_digits`, `load_iris`, `load_wine`, ...). **Labs, exercises

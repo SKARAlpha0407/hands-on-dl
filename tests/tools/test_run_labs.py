@@ -309,6 +309,17 @@ def test_a_slow_lab_is_reported(tmp_path, capsys, monkeypatch):
     assert "over budget" in found
 
 
+@pytest.mark.parametrize("has_quick_mode", [True, False])
+def test_the_quick_limit_is_for_labs_with_a_quick_mode(
+    tmp_path, capsys, monkeypatch, has_quick_mode
+):
+    monkeypatch.setitem(run_labs.BUDGET, "smoke", 0.05)
+    mode = 'import os\nos.environ.get("HODL_SMOKE")\n' if has_quick_mode else ""
+    write_lab(tmp_path, region(mode + "import time\ntime.sleep(0.2)"))
+    assert run(tmp_path, "--smoke", "--timeout", "60") == 0
+    assert ("over budget" in capsys.readouterr().out) == has_quick_mode
+
+
 def test_contract_rules_are_reported(tmp_path, capsys):
     code = "import matplotlib.pyplot as plt\nplt.plot([1])\nplt.show()\nplt.plot([2])"
     source = region(code).replace("region checks", "region end") + "print('loose')\n"

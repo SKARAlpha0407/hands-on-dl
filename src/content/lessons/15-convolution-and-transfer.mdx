@@ -1,0 +1,198 @@
+---
+id: 15-convolution-and-transfer
+order: 15
+part: images-and-language
+title: "Convolution, and borrowing trained filters"
+summary: "Slide small filters across a picture so that a pattern is found wherever it appears, then reuse those trained filters on a new task with only a few labels."
+minutes: 85
+objectives:
+  - Compute a small convolution by hand and predict its output size
+  - Explain how weight sharing saves parameters and handles position
+  - Build a convolutional network in both frameworks, minding their axis orders
+  - "Reuse a trained body on new classes: freeze, train a new head, then fine-tune"
+  - Build a standard backbone and match its input size, pixel scaling and channel order
+prerequisites: [11-overfitting-and-regularisation, 13-keeping-deep-networks-trainable, 14-debugging-and-tuning]
+game: filter-finder
+hasLab: true
+sources:
+  - title: "PyTorch documentation: Conv2d"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html
+  - title: "Keras guide: Transfer learning and fine-tuning"
+    url: https://keras.io/guides/transfer_learning/
+  - title: "Torchvision documentation: mobilenet_v2"
+    url: https://docs.pytorch.org/vision/0.29/models/generated/torchvision.models.mobilenet_v2.html
+  - title: "TensorFlow documentation: mobilenet_v2.preprocess_input"
+    url: https://www.tensorflow.org/api_docs/python/tf/keras/applications/mobilenet_v2/preprocess_input
+  - title: "Yosinski and others: How transferable are features in deep neural networks? (2014)"
+    url: https://arxiv.org/abs/1411.1792
+  - title: "Raghu and others: Transfusion, understanding transfer learning for medical imaging (2019)"
+    url: https://arxiv.org/abs/1902.07208
+---
+
+## The shape moved
+
+Here are 4,000 noisy pictures of 20 by 20 pixels. Each holds one of eight shapes, such as a plus, a square or a slash. A dense network of the kind you have built since lesson 6 learns them. In these pictures the shape always sits near the top left corner, and the network reads 87% of new ones correctly. Then the same shapes move near the bottom right corner, and it reads 13%. With eight shapes, guessing gets 12.5%.
+
+<Details summary="Show how the pictures are made">
+<LabCode region="data" />
+</Details>
+
+<LabOutput region="data" />
+
+<LabCode region="dense_baseline" />
+
+<LabOutput region="dense_baseline" />
+
+Read the last three lines as three exams. The second one is the failure. The third shows that training on shapes everywhere does not rescue it: the score is 0.50. (The numbers in the text are from the PyTorch run. The Keras tab differs a little.)
+
+Why? A dense layer gives every pixel its own weight. What it learns about pixel number 45 says nothing about pixel number 250. So a plus at the top left and a plus at the bottom right are two unrelated things that it must learn one by one. You would not learn a letter again for every place on a page.
+
+## One small detector, used everywhere
+
+Take a tiny grid of weights, 3 by 3. Lay it on the top left patch of the picture, multiply cell by cell, and add up. That is one dot product, as in lesson 1. Now move it one cell along and do it again, and go on until every patch has had its turn. The little grid is a <Term id="filter">filter</Term> that both libraries call a kernel. The sliding is a <Term id="convolution">convolution</Term> and the grid of results is a <Term id="feature-map">feature map</Term> with high values where the picture matches.
+
+<Figure
+  name="sliding-filter"
+  alt="A 5 by 5 picture whose two left columns are 0 and three right columns are 1. A 3 by 3 filter has a column of minus ones, a column of zeros and a column of ones. The feature map is 3 by 3, and each of its rows reads 3, 3, 0."
+  caption="A filter for upright edges with dark on the left. It answers 3 at the edge and 0 where the patch is flat."
+/>
+
+Check the first patch by hand. Its columns are 0, 0 and 1. The filter multiplies them by −1, 0 and 1, so each row gives 1, and three rows give 3. Two steps to the right, the patch is all ones: each row gives −1 + 0 + 1 = 0. The filter does not say "bright". It says "brighter on the right than on the left".
+
+<Fact id="not-flipped" />
+
+<LabCode region="convolve_by_hand" />
+
+<LabOutput region="convolve_by_hand" />
+
+<PyRunner exercise="convolve" />
+
+## How big is the map?
+
+A 3 by 3 filter fits into a row of 5 cells in three places, so the map is smaller than the picture. Two settings change that. <Term id="padding">Padding</Term> adds a frame of zeros, $p$ cells wide, around the picture. <Term id="stride">Stride</Term> $s$ is how far the filter jumps each time. For a picture of width $n$ and a filter of width $k$:
+
+$$
+\text{output width} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1
+$$
+
+The brackets mean "round down". With $n = 20$, $k = 3$, $p = 1$ and $s = 1$ you get (20 + 2 − 3) ÷ 1 + 1 = 20: the map is as large as the picture. With $p = 0$ and $s = 2$ you get 17 ÷ 2 = 8.5, rounded down to 8, plus 1, which is 9.
+
+<QuickCheck id="q-size" />
+
+Count the weights. A dense layer from 400 pixels to 324 outputs, an 18 by 18 map, has 129,924 parameters. A 3 by 3 filter that makes a map of the same size has 9 weights and a bias. This is <Term id="weight-sharing">weight sharing</Term>. The saving is one gain. The other is larger: what the filter learns in one corner, it knows everywhere.
+
+<Game slug="filter-finder" />
+
+## Stack them, then let the position go
+
+One filter makes one map. A layer has many filters, and their maps are stacked. Each map in the stack is a <Term id="channel">channel</Term>, as a colour photo has a red, a green and a blue one. The next layer's filters look through the whole stack, so they can combine "upright edge here" with "flat edge below it" into "corner".
+
+Between the layers, <Term id="pooling">pooling</Term> shrinks the maps: keep the largest of each 2 by 2 patch. After that, one cell of the next layer covers more of the picture. The part of the input that can affect a value is its <Term id="receptive-field">receptive field</Term>. In our network it grows like this: 3, 4, 8, 10, 18, 22 cells across. The last number is wider than the picture.
+
+<PyRunner exercise="output-size" />
+
+At the end, take the largest value of each whole map. That keeps "was it found" and drops "where". Our network has three blocks with 16, 32 and 64 filters, each block being convolution, batch norm, ReLU and pooling, and then this global pooling and one dense layer.
+
+The two frameworks disagree about where the channel goes. PyTorch wants (pictures, channels, rows, columns). Keras wants (pictures, rows, columns, channels) by default. The last line of each output shows it. A wrong order does not always raise an error, so print the shape.
+
+<LabCode region="cnn" />
+
+<LabOutput region="cnn" />
+
+With 23,928 parameters, less than half of the 52,360 of the dense network, it scores 1.00 on test pictures with shapes anywhere. Trained at the top left only, it still reads 87% at the bottom right. That is far above 13%, and it is not 100%. The filters work anywhere, but pictures have borders, and a shape against the far border gives patches that training at the other corner never showed.
+
+<QuickCheck id="q-share" />
+
+## Watch the map move
+
+Feed the first layer a clean plus, and then the same plus moved 4 cells down and to the right.
+
+<LabCode region="feature_maps" />
+
+<LabOutput region="feature_maps" />
+
+The first number is 0: moving the picture and then taking the map gives the same as taking the map and then moving it. After all the pooling, the 64 features are nearly the same but not exactly, because a pooling grid cuts a moved shape in different places, and the border is nearer. So say "handles position well", not "ignores position".
+
+The demo below lets you move a digit yourself and see three filters follow it.
+
+<PyRunner exercise="edge-filters" />
+
+## Borrow the body
+
+Now there are four new shapes, and only five labelled pictures of each. Twenty pictures are very few for 23,668 parameters. But the filters of the old network find strokes, ends and corners, and the new shapes are made of those too.
+
+So split the network. The <Term id="backbone">backbone</Term> or body turns a picture into 64 features. The head is the last dense layer, which turns features into answers. Keep the body, throw the head away, and put a new one on. This is <Term id="transfer-learning">transfer learning</Term> and our old network now plays the part of a <Term id="pretrained-model">pretrained model</Term>.
+
+<Figure
+  name="freeze-then-tune"
+  alt="Two stages. First the body with 23,408 weights is frozen and a new head with 260 parameters learns. Then both learn, at a rate of 0.0003."
+  caption="First only the new head learns. Then everything moves, slowly."
+/>
+
+In the first stage you use <Term id="layer-freezing">layer freezing</Term>: the body does not change, and only the head learns. There is a trap here. Batch norm keeps stored averages that are not weights: no gradient moves them, a forward pass in training mode does. So "frozen weights" and "frozen averages" are two settings. In PyTorch, set `requires_grad` to False **and** call `body.eval()` after every `model.train()`. In Keras, set `trainable` to False and call the body with `training=False`.
+
+<LabCode region="freeze" />
+
+<LabOutput region="freeze" />
+
+Each row is a different draw of 20 labels. A fresh network averages 0.75, and the new head on the borrowed body 0.96. One draw can mislead, so compare averages. The last line shows the trap: with frozen weights in training mode, a stored average still moved.
+
+<QuickCheck id="q-freeze" />
+
+In the second stage, <Term id="fine-tuning">fine-tuning</Term> unfreezes the body and trains everything with a much smaller rate, here 0.0003 in place of 0.01. A large rate would wreck good weights on the strength of 20 pictures.
+
+<LabCode region="fine_tune" />
+
+<LabOutput region="fine_tune" />
+
+Fine-tuning adds under 1 point here, from 0.964 to 0.971. The Keras tab gains a little more than 1. The head alone had already done most of the work. That is common when the new task is close to the old one, and it is a reason to measure each stage.
+
+## When borrowing does not help
+
+Our two tasks are close: same size, same noise, same strokes. Yosinski and others measured that features transfer less well as the tasks grow apart, although in their tests even distant features did better than random ones. A study of medical images found that large pretrained networks offered little benefit over simple small ones. So always train a fresh model as well, and compare.
+
+<Fact id="distance" />
+
+<Fact id="transfusion" />
+
+## A backbone with a name
+
+In real projects the body is rarely your own. You take a published design such as MobileNetV2, load weights that were trained on a large photo collection, and add your head. Loading trained weights means a download, and **the course has not run that step**. In torchvision you pass `weights=MobileNet_V2_Weights.DEFAULT`, and in Keras `weights="imagenet"`. Our lab builds the same design with random weights, to practise the plumbing.
+
+<LabCode region="real_backbone" />
+
+<LabOutput region="real_backbone" />
+
+The new head has 1,280 × 4 + 4 = 5,124 parameters, the only ones that train.
+
+A borrowed body expects its input prepared exactly as in its own training. Check three things:
+
+| What | Torchvision MobileNetV2 | Keras MobileNetV2 |
+|---|---|---|
+| Size in the lab | 224 × 224 | 224 × 224 |
+| Pixel scaling | 0 to 1, then subtract a mean and divide by a spread | −1 to 1 |
+| Axis order | channels first | channels last |
+
+The channel order of colours matters too. Both of these want red, green, blue. Some other Keras models do not: `resnet50.preprocess_input` turns a pure red pixel into numbers that have the red one last, because those weights expect blue, green, red.
+
+A wrong rule raises no error. The numbers still have the right shape, and the accuracy is quietly worse.
+
+<PyRunner exercise="preprocess-match" />
+
+<Callout type="pitfall" title="Use the function that belongs to the weights">
+Do not type the scaling from memory. Both libraries ship it next to the model. After that, draw one prepared batch and look at its smallest and largest value.
+</Callout>
+
+The same body can carry other heads. One that predicts boxes finds objects in a picture. One that gives a label to every pixel traces their outlines. We do not build those here.
+
+## Back to the moved shape
+
+The dense network saw a plus at the top left and had no idea what one at the bottom right was: 13%. Small filters, slid everywhere with the same weights, carry what was learned in one place to the others: 87% in the same exam, and 100% when training shows all places. The body that learned this then picked up four new shapes from 20 pictures.
+
+<KeyIdea>
+A filter is one small pattern detector, shared across the whole picture. A trained stack of them is worth borrowing.
+</KeyIdea>
+
+Before you move on, can you work out a map's width, say why sharing saves parameters, and name the two things that must stay still in a frozen body?
+
+One thing is left open. Every picture here had the same size, and the order of things was fixed by the grid. Sentences come in any length, and "dog bites man" is not "man bites dog". [Lesson 16](/lessons/16-embeddings-and-recurrence/) starts there.

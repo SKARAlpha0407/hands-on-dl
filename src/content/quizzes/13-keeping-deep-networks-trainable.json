@@ -1,0 +1,299 @@
+{
+  "lesson": "13-keeping-deep-networks-trainable",
+  "checks": [
+    {
+      "id": "q-product",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "A chain of 10 layers has a slope of 0.5 at every layer. The gradient at the end is 1. What is it at the start? Give three decimal places.",
+      "explanation": "Slopes along one path are multiplied: $0.5^{10}$ is about 0.001.",
+      "answer": 0.001,
+      "tolerance": 0.0002,
+      "verify": "0.5 ** 10"
+    },
+    {
+      "id": "q-he",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A ReLU layer has 200 inputs. Which spread (standard deviation) of the starting weights does He initialisation give?",
+      "explanation": "He sets the variance to 2 / 200 = 0.01, and the spread is its square root, 0.1.",
+      "options": [
+        {
+          "text": "0.1",
+          "correct": true,
+          "why": "Right. The variance is 2 / 200 and the spread is the root of that."
+        },
+        {
+          "text": "0.01",
+          "correct": false,
+          "why": "That is the variance. The spread is its square root."
+        },
+        {
+          "text": "About 0.07",
+          "correct": false,
+          "why": "That is the root of 1 / 200, which ignores that ReLU removes about half."
+        },
+        {
+          "text": "2",
+          "correct": false,
+          "why": "A spread this large makes the signal grow at every layer."
+        }
+      ]
+    },
+    {
+      "id": "q-mode",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A model with batch norm is used on one picture at a time. What has to be true for its answers to be sensible?",
+      "explanation": "Evaluation mode uses the averages stored during training, so no other pictures are needed.",
+      "options": [
+        {
+          "text": "It is in evaluation mode, and uses the stored averages",
+          "correct": true,
+          "why": "Right. The stored mean and variance replace those of the batch."
+        },
+        {
+          "text": "It is in training mode, so that it can adapt to the picture",
+          "correct": false,
+          "why": "Training mode takes mean and variance from the batch, and one picture says nothing about a spread."
+        },
+        {
+          "text": "The learned scale and shift are switched off",
+          "correct": false,
+          "why": "They are part of the model and are used in both modes."
+        },
+        {
+          "text": "The gradients are turned off, which also changes the mode",
+          "correct": false,
+          "why": "Recording gradients and the mode of the layers are two separate switches."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "flat-gradient",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "In a deep ReLU network with small weights and zero biases, the weights of every layer get a gradient of about the same tiny size. Why is the layer next to the output not spared?",
+      "explanation": "A weight gradient combines the signal that comes in with the gradient that comes back. One of the two has faded at each end.",
+      "options": [
+        {
+          "text": "The signal that reaches it has already faded on the way up",
+          "correct": true,
+          "why": "Right. A large gradient from above is multiplied by a tiny input."
+        },
+        {
+          "text": "Its own gradient has been multiplied by thirty slopes on the way back",
+          "correct": false,
+          "why": "Next to the output the gradient has passed through almost no layers."
+        },
+        {
+          "text": "Adam shrinks the gradients of the later layers",
+          "correct": false,
+          "why": "The gradients are measured before any optimiser touches them."
+        },
+        {
+          "text": "The loss is always smaller near the output",
+          "correct": false,
+          "why": "There is one loss for the whole network."
+        }
+      ]
+    },
+    {
+      "id": "per-layer-factor",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "A ReLU layer has 100 inputs and weights with a spread of 0.1. By what factor is the average square of the signal multiplied from one layer to the next? Use inputs \u00d7 variance \u00d7 1/2.",
+      "explanation": "$100 \\times 0.01 \\times 0.5 = 0.5$, so the signal fades.",
+      "answer": 0.5,
+      "tolerance": 0.01,
+      "verify": "100 * 0.1**2 * 0.5"
+    },
+    {
+      "id": "tanh-choice",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "You build a deep network with tanh between the layers. Which starting rule was made for this kind of activation?",
+      "explanation": "Xavier keeps sizes steady for activations that pass small values almost unchanged.",
+      "options": [
+        {
+          "text": "Xavier: variance 2 / (inputs + outputs)",
+          "correct": true,
+          "why": "Right. Tanh does not remove half of the values, so no extra factor 2 for the inputs is needed."
+        },
+        {
+          "text": "He: variance 2 / inputs",
+          "correct": false,
+          "why": "He was made for ReLU, which sets about half of the values to 0."
+        },
+        {
+          "text": "All weights at 0",
+          "correct": false,
+          "why": "Then all neurons of a layer compute the same and learn the same."
+        },
+        {
+          "text": "A spread of 0.02 for every layer",
+          "correct": false,
+          "why": "A fixed spread ignores how many inputs a layer adds up."
+        }
+      ]
+    },
+    {
+      "id": "axes",
+      "type": "multi",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A batch holds 32 rows with 64 features each. Which statements are true?",
+      "explanation": "Batch norm averages down the columns, layer norm along the rows.",
+      "options": [
+        {
+          "text": "Batch norm works out 64 averages, one for each feature",
+          "correct": true,
+          "why": "Each is taken over the 32 rows."
+        },
+        {
+          "text": "Layer norm works out 32 averages, one for each row",
+          "correct": true,
+          "why": "Each is taken over the 64 features."
+        },
+        {
+          "text": "Layer norm gives different answers in evaluation mode",
+          "correct": false,
+          "why": "It only uses the row itself, so both modes do the same sum."
+        },
+        {
+          "text": "In training mode, batch norm can change a row's output when other rows change",
+          "correct": true,
+          "why": "Its average and spread come from the whole batch."
+        },
+        {
+          "text": "Batch norm works out one average for each row",
+          "correct": false,
+          "why": "That is layer norm."
+        }
+      ]
+    },
+    {
+      "id": "momentum-keras",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "A PyTorch batch-norm layer has a momentum of 0.1. Which Keras momentum updates the stored averages in the same way?",
+      "explanation": "PyTorch counts the share of the new batch, Keras the share of the old average.",
+      "options": [
+        {
+          "text": "0.9",
+          "correct": true,
+          "why": "Right. Keep 90% of the old average and take 10% of the new one."
+        },
+        {
+          "text": "0.1",
+          "correct": false,
+          "why": "In Keras that would keep only 10% of the old average."
+        },
+        {
+          "text": "0.99",
+          "correct": false,
+          "why": "That is the Keras default, which follows ten times more slowly."
+        },
+        {
+          "text": "0.01",
+          "correct": false,
+          "why": "That would replace the stored average almost completely with each batch."
+        }
+      ]
+    },
+    {
+      "id": "skip-slope",
+      "type": "numeric",
+      "objective": 4,
+      "difficulty": "warmup",
+      "prompt": "A residual block outputs x + F(x), and the slope of F at this point is 0.2. What is the slope of the block?",
+      "explanation": "The slope of x is 1, and slopes of added paths add.",
+      "answer": 1.2,
+      "tolerance": 0.01,
+      "verify": "1 + 0.2"
+    },
+    {
+      "id": "he-plus-skip",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "stretch",
+      "prompt": "A network has He weights, ReLU and skip connections, and no normalisation. Why can the activations grow enormously with depth?",
+      "explanation": "Every block adds its output to what came in, so the sizes pile up.",
+      "options": [
+        {
+          "text": "Each block adds a sizeable output on top of its input",
+          "correct": true,
+          "why": "Right. Without rescaling, thirty additions compound."
+        },
+        {
+          "text": "The skip multiplies the input by the number of the layer",
+          "correct": false,
+          "why": "The skip adds the input unchanged."
+        },
+        {
+          "text": "He weights are too large even for a plain ReLU network",
+          "correct": false,
+          "why": "In a plain stack they keep the size about steady."
+        },
+        {
+          "text": "The optimiser adds momentum to the activations",
+          "correct": false,
+          "why": "The growth is there before any training."
+        }
+      ]
+    },
+    {
+      "id": "repair-order",
+      "type": "order",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A 30-layer network stays at chance. Put these steps in a sensible order.",
+      "explanation": "Measure first, then change one thing and measure again.",
+      "items": [
+        "Measure the size of activations and gradients at every layer",
+        "Find the layer or the direction where the sizes leave a sensible range",
+        "Change one thing, such as the starting weights",
+        "Measure the sizes again before a long training run"
+      ]
+    },
+    {
+      "id": "clipping",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "The gradient that reaches the first layers is about $10^{-30}$. What does gradient clipping with a limit of 1 do?",
+      "explanation": "Clipping only shortens gradients that are longer than the limit.",
+      "options": [
+        {
+          "text": "Nothing, because the gradient is already shorter than the limit",
+          "correct": true,
+          "why": "Right. It cannot make anything longer."
+        },
+        {
+          "text": "It stretches the gradient to a length of 1",
+          "correct": false,
+          "why": "That would be rescaling. Clipping only shortens."
+        },
+        {
+          "text": "It sets the gradient to 0 to remove the noise",
+          "correct": false,
+          "why": "Clipping keeps the direction and removes nothing small."
+        },
+        {
+          "text": "It moves the lost length to the later layers",
+          "correct": false,
+          "why": "Clipping does not move gradient between layers."
+        }
+      ]
+    }
+  ]
+}

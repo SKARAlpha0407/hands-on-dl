@@ -1,0 +1,94 @@
+{
+  "id": "14-debugging-and-tuning",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/14-debugging-and-tuning.py",
+  "source_sha256": "b5255e869adb1e369a12932cfce19f71c7ae601aa93d48374d21887836cc49fb",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 32.6,
+  "regions": {
+    "data": {
+      "stdout": "1257 to train on, 270 to validate, 270 to test\n",
+      "figures": [],
+      "seconds": 5.2
+    },
+    "healthy_run": {
+      "stdout": "healthy: loss 2.44 -> 0.20\nvalidation accuracy 0.92\n",
+      "figures": [],
+      "seconds": 0.88
+    },
+    "broken_runs": {
+      "stdout": "job             last loss  validation\nhealthy             0.196        0.92\nrolled labels       2.249        0.12\nraw pixels          0.221        0.89\nsoftmax twice       2.028        0.60\nfrozen layer        1.133        0.82\nrate 30             8.300        0.08\ncorner tag          0.043        0.99\n",
+      "figures": [
+        {
+          "file": "broken_runs-1.png",
+          "alt": "The healthy loss falls while the loss at a rate of 30 stays high. At a rate of 30 the loss ends above its start. Horizontal axis: epoch, vertical axis: training loss.",
+          "sha256": "2bcd442f1174c9eec86f119a084192086af6767e2ef7c968eff8a9ae682ca601",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 5.53
+    },
+    "look_at_batch": {
+      "stdout": "healthy        labels that fit their picture: 97%\nrolled labels  labels that fit their picture: 19%\nraw pixels     labels that fit their picture: 97%\nsoftmax twice  labels that fit their picture: 97%\nfrozen layer   labels that fit their picture: 97%\nrate 30        labels that fit their picture: 97%\ncorner tag     labels that fit their picture: 100%\n",
+      "figures": [
+        {
+          "file": "look_at_batch-1.png",
+          "alt": "Eight digits of the rolled job, most with a wrong label. The labels do not fit. 8 panels. label 3. label 9. label 7. label 8. label 1.",
+          "sha256": "afff78edf2869182f8def4ce49f36f105bfccc64b8d485f56700ceaf6868ae46",
+          "text_px": 27.8
+        }
+      ],
+      "seconds": 0.12
+    },
+    "first_loss": {
+      "stdout": "expected for 10 classes: ln(10) = 2.303\nhealthy        first loss    2.23\nrolled labels  first loss    2.20\nraw pixels     first loss   11.79\nsoftmax twice  first loss    2.29\nfrozen layer   first loss    2.23\nrate 30        first loss    2.23\ncorner tag     first loss    2.26\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "one_batch": {
+      "stdout": "healthy        loss on its one batch after 600 steps: 0.014\nrolled labels  loss on its one batch after 600 steps: 0.046\nraw pixels     loss on its one batch after 600 steps: 1.723\nsoftmax twice  loss on its one batch after 600 steps: 1.653\nfrozen layer   loss on its one batch after 600 steps: 0.391\nrate 30        loss on its one batch after 600 steps: 7.551\ncorner tag     loss on its one batch after 600 steps: 0.009\nfloor with softmax twice: 1.46\n",
+      "figures": [],
+      "seconds": 7.94
+    },
+    "gauges": {
+      "stdout": "job              layer 1  layer 2  dead units\nhealthy           0.0084   0.0190          6%\nrolled labels     0.0066   0.0157          6%\nraw pixels        0.3707   0.7676         28%\nsoftmax twice     0.0008   0.0019          6%\nfrozen layer      0.0000   0.0190          6%\nrate 30           2.5255   5.6947         38%\ncorner tag        0.0096   0.0219          6%\n",
+      "figures": [],
+      "seconds": 0.07
+    },
+    "shortcut": {
+      "stdout": "healthy    as fed 0.92   wrong tag 0.91\ncorner tag as fed 0.99   wrong tag 0.70\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "repair": {
+      "stdout": "rolled labels  repaired: validation accuracy 0.92\nraw pixels     repaired: validation accuracy 0.92\nsoftmax twice  repaired: validation accuracy 0.92\nfrozen layer   repaired: validation accuracy 0.92\nrate 30        repaired: validation accuracy 0.92\ncorner tag     repaired: validation accuracy 0.92\n",
+      "figures": [],
+      "seconds": 4.34
+    },
+    "random_search": {
+      "stdout": "   rate  width  validation\n 0.9956     14       0.952\n 0.5313     16       0.944\n 0.1117     43       0.941\n 0.2063     32       0.941\n 0.3366     19       0.937\n 0.4487     11       0.926\n 0.0519     14       0.856\n 0.0201     39       0.833\n 0.0334     12       0.796\n 0.0057     21       0.315\n 0.0036     20       0.222\n 0.0014     14       0.089\nchosen: rate 0.9956, width 14\nvalidation 0.952, test 0.941\n",
+      "figures": [
+        {
+          "file": "random_search-1.png",
+          "alt": "Twelve random trials: accuracy against learning rate. Small rates fall behind in ten epochs. Horizontal axis: learning rate (log scale), vertical axis: validation accuracy.",
+          "sha256": "018fc800261a7d43b2f75c034cab51d50ae182e8750275016c8ed5793475c82d",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 8.49
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "3338c8c9a2e576a5f1a3c9bdb8e82eab4ece33d41825e0939414bd6978f73b41"
+}

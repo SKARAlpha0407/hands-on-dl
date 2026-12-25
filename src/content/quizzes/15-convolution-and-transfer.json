@@ -1,0 +1,276 @@
+{
+ "lesson": "15-convolution-and-transfer",
+ "checks": [
+  {
+   "id": "q-size",
+   "type": "numeric",
+   "prompt": "A picture is 28 cells wide. A filter of width 5 slides over it with padding 0 and stride 2. How wide is the feature map?",
+   "answer": 12,
+   "tolerance": 0.1,
+   "verify": "(28 - 5) // 2 + 1",
+   "explanation": "(28 - 5) / 2 = 11.5, rounded down to 11, plus 1 is 12.",
+   "objective": 0,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-share",
+   "type": "single",
+   "prompt": "Why does a filter that learned a stroke near one corner also find it near another?",
+   "options": [
+    {
+     "text": "The same weights are used at every position",
+     "correct": true,
+     "why": "One set of weights visits every patch, so what it detects does not depend on the place."
+    },
+    {
+     "text": "It has a separate copy of the weights for each place",
+     "correct": false,
+     "why": "Separate weights for each place is what a dense layer does, and each copy would have to learn on its own."
+    },
+    {
+     "text": "Batch norm moves every shape to the middle",
+     "correct": false,
+     "why": "Batch norm rescales values. It does not move anything in the picture."
+    },
+    {
+     "text": "ReLU removes the information about position",
+     "correct": false,
+     "why": "ReLU acts on each value where it stands. The map still shows where."
+    }
+   ],
+   "explanation": "Weight sharing is what carries a learned pattern across the picture.",
+   "objective": 1,
+   "difficulty": "warmup"
+  },
+  {
+   "id": "q-freeze",
+   "type": "single",
+   "prompt": "You freeze the weights of a PyTorch body with batch norm, then call `model.train()` and train the head. What still changes in the body?",
+   "options": [
+    {
+     "text": "The stored averages of batch norm",
+     "correct": true,
+     "why": "They are updated by forward passes in training mode, not by gradients. Call `body.eval()` as well."
+    },
+    {
+     "text": "The filter weights, through the gradients",
+     "correct": false,
+     "why": "With `requires_grad` False they get no update."
+    },
+    {
+     "text": "Nothing, because every weight is frozen",
+     "correct": false,
+     "why": "Stored averages are not weights, so freezing weights does not cover them."
+    },
+    {
+     "text": "The number of filters in each layer",
+     "correct": false,
+     "why": "Training never changes the shape of a network."
+    }
+   ],
+   "explanation": "Frozen weights and frozen averages are two different settings.",
+   "objective": 3,
+   "difficulty": "core"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q-dot",
+   "type": "numeric",
+   "prompt": "A filter has the columns −1, 0, 1 in each of three rows. A 3 by 3 patch has the columns 5, 2, 1 in each row. What is the output at this position?",
+   "answer": -12,
+   "tolerance": 0.1,
+   "verify": "3 * (-5 + 0 + 1)",
+   "explanation": "Each row gives -5 + 0 + 1 = -4, and three rows give -12. The sign says that the left side is brighter.",
+   "objective": 0,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-same",
+   "type": "numeric",
+   "prompt": "A picture is 32 wide and the filter 5 wide, with stride 1. How much padding on each side keeps the map 32 wide?",
+   "answer": 2,
+   "tolerance": 0.1,
+   "verify": "(5 - 1) / 2",
+   "explanation": "(32 + 2p - 5) + 1 = 32 gives p = 2.",
+   "objective": 0,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-params",
+   "type": "numeric",
+   "prompt": "A convolution layer has 8 filters of size 3 by 3, reads 1 channel and has no bias. How many parameters does it have?",
+   "answer": 72,
+   "tolerance": 0.1,
+   "verify": "8 * 3 * 3 * 1",
+   "explanation": "Each filter has 9 weights, whatever the size of the picture.",
+   "objective": 1,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-position",
+   "type": "single",
+   "prompt": "Which statement about a convolution followed by global max pooling is right?",
+   "options": [
+    {
+     "text": "The map moves with the input, and pooling then drops the place",
+     "correct": true,
+     "why": "The convolution follows the movement, and taking the maximum over all places forgets where it was."
+    },
+    {
+     "text": "The map stays still when the input moves",
+     "correct": false,
+     "why": "The bright cells of the map move together with the pattern."
+    },
+    {
+     "text": "Pooling keeps the exact place of the largest value",
+     "correct": false,
+     "why": "Global max pooling returns one number for each map and no place."
+    },
+    {
+     "text": "A shifted input needs newly trained filters",
+     "correct": false,
+     "why": "The same filters work at the new place."
+    }
+   ],
+   "explanation": "First the position is carried along, then it is given up.",
+   "objective": 1,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-axes",
+   "type": "single",
+   "prompt": "A batch of 16 grey pictures of 20 by 20 goes into a Keras `Conv2D` with default settings. Which shape is right?",
+   "options": [
+    {
+     "text": "(16, 20, 20, 1)",
+     "correct": true,
+     "why": "Keras puts channels last by default."
+    },
+    {
+     "text": "(16, 1, 20, 20)",
+     "correct": false,
+     "why": "This is the PyTorch order, with channels first."
+    },
+    {
+     "text": "(16, 20, 20)",
+     "correct": false,
+     "why": "The channel axis is missing, and the layer needs four axes."
+    },
+    {
+     "text": "(1, 16, 20, 20)",
+     "correct": false,
+     "why": "The batch comes first, not the channel."
+    }
+   ],
+   "explanation": "PyTorch: channels first. Keras: channels last by default.",
+   "objective": 2,
+   "difficulty": "warmup"
+  },
+  {
+   "id": "q-order",
+   "type": "order",
+   "prompt": "Put the steps of transfer learning into order.",
+   "items": [
+    "Keep the trained body and replace the head",
+    "Freeze the body",
+    "Train the new head",
+    "Unfreeze the body",
+    "Train everything with a small learning rate"
+   ],
+   "explanation": "The head learns first, so that large early errors do not push the borrowed weights around.",
+   "objective": 3,
+   "difficulty": "warmup"
+  },
+  {
+   "id": "q-rate",
+   "type": "single",
+   "prompt": "Why is the learning rate made much smaller for fine-tuning?",
+   "options": [
+    {
+     "text": "Large steps could damage the borrowed weights",
+     "correct": true,
+     "why": "The weights are already useful, and a few labels are weak evidence for moving them far."
+    },
+    {
+     "text": "The new head cannot learn at any larger rate",
+     "correct": false,
+     "why": "The head has only learned at a larger rate."
+    },
+    {
+     "text": "A small rate keeps the batch-norm averages still",
+     "correct": false,
+     "why": "The mode decides that. The rate has no effect on the averages."
+    },
+    {
+     "text": "More weights always need a larger rate, not smaller",
+     "correct": false,
+     "why": "This is backwards here, and the number of weights does not set the rate by itself."
+    }
+   ],
+   "explanation": "Fine-tuning is a gentle adonlyment.",
+   "objective": 3,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-scaling",
+   "type": "single",
+   "prompt": "A borrowed Keras MobileNetV2 is fed pixels from 0 to 255 without preparation. What should you expect?",
+   "options": [
+    {
+     "text": "It runs without an error and scores worse",
+     "correct": true,
+     "why": "Shapes and types are fine, so nothing complains, but the values are far from what the weights saw."
+    },
+    {
+     "text": "It stops with an error about the value range",
+     "correct": false,
+     "why": "Layers accept any numbers. No range check happens."
+    },
+    {
+     "text": "It rescales the pixels to the right range itself",
+     "correct": false,
+     "why": "This model leaves that to `preprocess_input`."
+    },
+    {
+     "text": "It scores the same, because batch norm repairs any input",
+     "correct": false,
+     "why": "The stored averages were measured on differently scaled data, so they do not repair it."
+    }
+   ],
+   "explanation": "Use the preparation that belongs to the weights.",
+   "objective": 4,
+   "difficulty": "core"
+  },
+  {
+   "id": "q-check",
+   "type": "multi",
+   "prompt": "Which of these must match what a borrowed backbone saw in its own training?",
+   "options": [
+    {
+     "text": "The pixel scaling",
+     "correct": true,
+     "why": "The weights expect values in one range."
+    },
+    {
+     "text": "The order of the colour channels",
+     "correct": true,
+     "why": "A filter for red would otherwise read blue."
+    },
+    {
+     "text": "The number of classes in your task",
+     "correct": false,
+     "why": "You replace the head, so your classes are free."
+    },
+    {
+     "text": "Your learning rate",
+     "correct": false,
+     "why": "You choose it for your own training."
+    }
+   ],
+   "explanation": "The input must look like before. The head is new.",
+   "objective": 4,
+   "difficulty": "core"
+  }
+ ]
+}

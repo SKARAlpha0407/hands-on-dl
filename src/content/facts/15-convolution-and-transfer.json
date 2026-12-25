@@ -1,0 +1,32 @@
+{
+ "lesson": "15-convolution-and-transfer",
+ "facts": [
+  {
+   "id": "distance",
+   "title": "Distant features still beat random ones",
+   "body": "A study of 2014 took layers from one trained network into another. The features transferred less well as the two tasks grew apart. Even then, borrowing from a distant task could be better than starting from random features.",
+   "source": {
+    "title": "Yosinski and others (2014)",
+    "url": "https://arxiv.org/abs/1411.1792"
+   }
+  },
+  {
+   "id": "transfusion",
+   "title": "Borrowing that brought little",
+   "body": "Researchers compared pretrained and fresh networks on two large sets of medical images. They report that transfer offered little benefit, and that simple, light models did about as well as large designs made for everyday photos.",
+   "source": {
+    "title": "Raghu and others: Transfusion (2019)",
+    "url": "https://arxiv.org/abs/1902.07208"
+   }
+  },
+  {
+   "id": "not-flipped",
+   "title": "The convolution that is not one",
+   "body": "The PyTorch documentation of its convolution layer names the operation a cross-correlation. Textbook convolution turns the filter round first. A network learns its filters, so it can learn them either way round.",
+   "source": {
+    "title": "PyTorch documentation: Conv2d",
+    "url": "https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html"
+   }
+  }
+ ]
+}

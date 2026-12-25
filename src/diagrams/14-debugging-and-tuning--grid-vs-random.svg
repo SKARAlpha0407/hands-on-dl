@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+<text x="190.0" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Grid: 9 trials</text>
+<rect x="60.0" y="40.0" width="260.0" height="260.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<polyline points="104.2,255.8 104.2,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="104.2" cy="255.8" r="7" fill="var(--blaze)"/>
+<circle cx="104.2" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="104.2,170.0 104.2,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="104.2" cy="170.0" r="7" fill="var(--blaze)"/>
+<circle cx="104.2" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="104.2,84.2 104.2,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="104.2" cy="84.2" r="7" fill="var(--blaze)"/>
+<circle cx="104.2" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="190.0,255.8 190.0,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="190.0" cy="255.8" r="7" fill="var(--blaze)"/>
+<circle cx="190.0" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="190.0,170.0 190.0,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="190.0" cy="170.0" r="7" fill="var(--blaze)"/>
+<circle cx="190.0" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="190.0,84.2 190.0,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="190.0" cy="84.2" r="7" fill="var(--blaze)"/>
+<circle cx="190.0" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="275.8,255.8 275.8,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="275.8" cy="255.8" r="7" fill="var(--blaze)"/>
+<circle cx="275.8" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="275.8,170.0 275.8,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="275.8" cy="170.0" r="7" fill="var(--blaze)"/>
+<circle cx="275.8" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="275.8,84.2 275.8,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="275.8" cy="84.2" r="7" fill="var(--blaze)"/>
+<circle cx="275.8" cy="300.0" r="5" fill="var(--water)"/>
+<text x="190.0" y="322" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">learning rate (matters) →</text>
+<text x="190.0" y="346" text-anchor="middle" font-size="16" font-weight="700" fill="var(--water)">3 rates tried</text>
+<text transform="translate(50,170.0) rotate(-90)" text-anchor="middle" font-size="16" fill="var(--ink)">matters little →</text>
+<text x="550.0" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Random: 9 trials</text>
+<rect x="420.0" y="40.0" width="260.0" height="260.0" rx="6" fill="var(--surface)" stroke="var(--contour)" stroke-width="1.5" />
+<polyline points="433.3,84.8 433.3,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="433.3" cy="84.8" r="7" fill="var(--blaze)"/>
+<circle cx="433.3" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="463.0,287.0 463.0,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="463.0" cy="287.0" r="7" fill="var(--blaze)"/>
+<circle cx="463.0" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="486.3,229.2 486.3,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="486.3" cy="229.2" r="7" fill="var(--blaze)"/>
+<circle cx="486.3" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="525.2,258.1 525.2,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="525.2" cy="258.1" r="7" fill="var(--blaze)"/>
+<circle cx="525.2" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="543.3,171.4 543.3,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="543.3" cy="171.4" r="7" fill="var(--blaze)"/>
+<circle cx="543.3" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="577.0,113.7 577.0,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="577.0" cy="113.7" r="7" fill="var(--blaze)"/>
+<circle cx="577.0" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="608.1,142.6 608.1,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="608.1" cy="142.6" r="7" fill="var(--blaze)"/>
+<circle cx="608.1" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="635.5,200.3 635.5,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="635.5" cy="200.3" r="7" fill="var(--blaze)"/>
+<circle cx="635.5" cy="300.0" r="5" fill="var(--water)"/>
+<polyline points="667.1,55.9 667.1,300.0" fill="none" stroke="var(--contour)" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="667.1" cy="55.9" r="7" fill="var(--blaze)"/>
+<circle cx="667.1" cy="300.0" r="5" fill="var(--water)"/>
+<text x="550.0" y="322" text-anchor="middle" font-size="16" font-weight="400" fill="var(--ink)">learning rate (matters) →</text>
+<text x="550.0" y="346" text-anchor="middle" font-size="16" font-weight="700" fill="var(--water)">9 rates tried</text>
+<text transform="translate(410,170.0) rotate(-90)" text-anchor="middle" font-size="16" fill="var(--ink)">matters little →</text>
+</svg>

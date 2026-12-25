@@ -1,0 +1,43 @@
+---
+id: 15-convolution-and-transfer
+title: Learn new classes from a few labels
+summary: "Build a small convolutional network, give its trained body a new head, and learn four new shapes from five labelled pictures of each."
+minutes: 90
+hasCode: true
+---
+
+## Think first
+
+**1.** A picture is 20 wide. What width comes out of a filter of width 5 with padding 2 and stride 2?
+
+<Details summary="Show answer">
+$\lfloor (20 + 4 - 5) / 2 \rfloor + 1 = 9 + 1 = 10$.
+</Details>
+
+**2.** A dense layer and a convolution layer both turn a 20 by 20 picture into a 20 by 20 map. Which has fewer parameters, and why?
+
+<Details summary="Show answer">
+The convolution. With one 3 by 3 filter it has 10 parameters, because the same weights serve every position. The dense layer has 400 × 400 + 400 = 160,400.
+</Details>
+
+**3.** Your frozen PyTorch body has the same weights after training, yet its outputs have changed. What happened?
+
+<Details summary="Show answer">
+It was in training mode. The stored averages of batch norm moved, and batch norm used the batch in place of them. Call `body.eval()` after `model.train()`.
+</Details>
+
+## Code: borrow a body
+
+Write four functions in the [starter file](#starter-files). The tests train a small body for you in a few seconds, so nothing is downloaded.
+
+1. `conv_output_size(n, k, padding, stride)`.
+2. `build_cnn(classes)`, with at most 30,000 parameters.
+3. `replace_head(model, classes)`, which copies the body and leaves the old model alone.
+4. `transfer(...)`, which trains the new head with the body frozen and then fine-tunes. The batch-norm averages must not move in either stage.
+
+You are done when the tests pass. The last one asks for an average accuracy above 0.85 over three draws of labels, and 7 points above a network that starts fresh. Our solution reached about 0.96 in both frameworks.
+
+## Go further
+
+- Skip the first stage and fine-tune at once with the rate 0.01. Compare the accuracy over several draws.
+- Give `transfer` 1, 2, 5 and 20 labels of each shape and plot both curves, borrowed and fresh. Where does the gap close, if it does?

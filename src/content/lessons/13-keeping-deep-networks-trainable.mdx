@@ -1,0 +1,188 @@
+---
+id: 13-keeping-deep-networks-trainable
+order: 13
+part: training-that-holds-up
+title: Keeping deep networks trainable
+summary: "Watch a 30-layer network sit at chance, measure where its signal and gradient go, and repair it with better first weights, normalisation and skip connections."
+minutes: 80
+objectives:
+  - Measure activation and gradient size at every layer
+  - Explain vanishing and exploding gradients as a long product of slopes
+  - Choose Xavier or He starting weights to match the activation
+  - Say what batch norm and layer norm each average over, and why batch norm has two modes
+  - Explain the direct path that a skip connection gives a gradient
+prerequisites: [06-hidden-layers, 07-backpropagation, 08-the-training-loop, 12-optimisers-and-schedules]
+game: whisper-chain
+hasLab: true
+sources:
+  - title: "Glorot and Bengio: Understanding the difficulty of training deep feedforward neural networks (2010)"
+    url: https://proceedings.mlr.press/v9/glorot10a.html
+  - title: "He and others: Delving deep into rectifiers (2015)"
+    url: https://arxiv.org/abs/1502.01852
+  - title: "Ba and others: Layer normalization (2016)"
+    url: https://arxiv.org/abs/1607.06450
+  - title: "He and others: Deep residual learning for image recognition (2015)"
+    url: https://arxiv.org/abs/1512.03385
+  - title: "PyTorch documentation: BatchNorm1d"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.BatchNorm1d.html
+  - title: "Keras documentation: BatchNormalization layer"
+    url: https://keras.io/api/layers/normalization_layers/batch_normalization/
+---
+
+## Thirty multiplications
+
+Take a calculator and multiply 0.8 by itself, until you have used it 30 times. You get about 0.0012. Now do the same with 1.2. You get about 237. The two numbers that you started with were close, and the results differ by a factor of almost 200,000.
+
+A network with 30 layers does this to every picture on the way forward, and to every slope on the way back. Here is one, built to show the trouble. It sends the digits through a first layer and then 30 more hidden layers, each of 64 neurons with ReLU, and starts with small random weights of spread 0.02. Then it gets 10 epochs of Adam, the optimiser that did so well in lesson 12.
+
+<Details summary="Show how the data and the random numbers are made">
+<LabCode region="data" />
+</Details>
+
+<LabCode region="plain_deep_net" />
+
+<LabOutput region="plain_deep_net" />
+
+It has 129,610 parameters and it reads 9% of the held-out digits. Guessing gets 10%. The loop is the one you know, and it raises no error. Something else is wrong.
+
+## Look inside
+
+When a network does not learn, measure it. For each layer we take three numbers on one batch of 256 pictures, before any training. The first is the spread of what the layer hands on. The second is the <Term id="gradient-norm">gradient norm</Term> of the slopes that arrive at that output on the way back: square them all, add, and take the root. The third is the same length for the slopes of the layer's weights.
+
+<LabCode region="signals" />
+
+<LabOutput region="signals" />
+
+Read the first column downwards: the signal shrinks by about ten times at every layer, from 0.0044 after the first block to about $10^{-30}$ after the last. Read the second column upwards: the gradient starts at 0.0092 at the output and shrinks in the same way on its way back. The third column is the surprise. The weights of **every** layer get a slope of about $10^{-30}$. A slope for a weight is what arrives from below times what arrives from above, so near the input the gradient is tiny and near the output the signal is. No optimiser can use that.
+
+This is the <Term id="vanishing-gradient">vanishing gradient</Term> problem. Its opposite, where the factors are above 1 and the numbers grow without limit, is the <Term id="exploding-gradient">exploding gradient</Term> problem. In the chain rule of lesson 7 you multiplied the slopes along a path. A long path means a long product:
+
+$$\text{gradient at the start} = s_1 \times s_2 \times \dots \times s_{30} \times \text{gradient at the end}$$
+
+Here each $s_i$ stands for the slope of one layer. With thirty slopes of 0.8 you get your 0.0012 again.
+
+<QuickCheck id="q-product" />
+
+<PyRunner exercise="skip-gradient" />
+
+That exercise also shows the repair that we meet at the end. First we repair the numbers that go into the product.
+
+## Start at the right size
+
+How large is the output of a layer? Each neuron adds up 64 products of a weight and an input. The <Term id="variance">variance</Term> is the square of the spread, and it has a handy property: when you add independent random numbers, their variances add. So 64 terms give about 64 times the variance of one term.
+
+The weights come from a <Term id="normal-distribution">normal distribution</Term>, the bell curve, with mean 0. ReLU sets about half of the values to 0, which halves the average of their squares. So from one layer to the next, the average square is multiplied by
+
+$$\text{inputs} \times \text{variance of a weight} \times \tfrac12$$
+
+With our poor start that is $64 \times 0.02^2 \times 0.5 = 0.0128$. The spread changes by the square root, about 0.11, at every layer. You saw it: ten times smaller each time. To get a factor of 1, the variance of the weights has to be $2 / n_{\text{in}}$, where $n_{\text{in}}$ is the number of inputs of the layer. This rule is <Term id="he-initialisation">He initialisation</Term> and for 64 inputs it gives a spread of about 0.18.
+
+The older <Term id="xavier-initialisation">Xavier initialisation</Term> uses $2 / (n_{\text{in}} + n_{\text{out}})$, which is $1/64$ here. It does not allow for the half that ReLU removes, so each layer halves the average square. It was made for activations such as tanh, which pass small values almost unchanged.
+
+<Figure
+  name="fading-signal"
+  alt="A chart of the spread of the signal against the layer number, from 1 to 30, on a scale of powers of ten. With a weight spread of 0.02 the line falls steeply to about 10 to the power of minus 29. With He weights, spread 0.18, the line stays level near 0.5. With a spread of 0.25 the line climbs to about 10,000."
+  caption="The same 256 pictures sent through 30 random layers with ReLU. Only the spread of the weights differs."
+/>
+
+<LabCode region="initialise" />
+
+<LabOutput region="initialise" />
+
+In the table, He keeps the signal near 0.5 for both activations. Xavier with ReLU loses a factor of about 30,000, which is $\sqrt{0.5}$ taken 30 times. With tanh it does far better, though not perfectly. And the He network learns: 76% of the held-out digits in our PyTorch run, 83% in TensorFlow. A good start is worth a great deal, and it is still not the end.
+
+<QuickCheck id="q-he" />
+
+<PyRunner exercise="signal-through-depth" />
+
+<Fact id="thesis-1991" />
+
+## Rescale on the way
+
+A good start fixes the sizes at step 0. Training then changes the weights. What if the network rescaled the values itself, at every layer, all the time?
+
+<Term id="batch-normalisation">Batch normalisation</Term> takes one feature and looks down the batch. It subtracts the average, divides by the spread, and then applies a scale and a shift that are learned. <Term id="layer-normalisation">Layer normalisation</Term> does the same sum along the other direction: across all features of one example.
+
+<Figure
+  name="norm-axes"
+  alt="Two tables of 4 rows and 5 features. In the batch norm table one column is marked: one feature, all rows. In the layer norm table one row is marked: one row, all features."
+  caption="Each mark shows the values that share one average and one spread."
+/>
+
+<LabCode region="normalise" />
+
+<LabOutput region="normalise" />
+
+In the small table, batch norm turns each column into −1 and 1, so the large third feature is no longer large. Layer norm works on each row alone, and the third feature stays the largest in both rows.
+
+Then we put batch norm inside all 30 layers and keep the poor start. The spread at layer 30 is a healthy 0.62. But look at the gradient: it is about 300 times longer at layer 1 than at layer 30. Batch norm has traded a fading gradient for a growing one. The network learns something, 58% in PyTorch and 78% in TensorFlow, and these runs vary a lot with the random numbers. It does not reach the other repairs.
+
+<PyRunner exercise="layer-norm" />
+
+<Fact id="smoother" />
+
+## Give the gradient a second road
+
+Here is another idea. Do not ask a layer to make the next values from nothing. Ask it for a change, and add that change to what came in. The block then outputs $x + F(x)$, where $F$ is the layer. The added path is a <Term id="skip-connection">skip connection</Term> and the block with it is a <Term id="residual-block">residual block</Term>.
+
+The slope of $x + F(x)$ is $1 + F'(x)$. When the layer passes almost nothing, $F'(x)$ is close to 0 and the slope of the block is close to 1. Thirty factors close to 1 do not vanish.
+
+<Figure
+  name="skip-path"
+  alt="A block. The input x goes down through the layers F to a plus sign. A second arrow goes around the layers straight to the plus sign, labelled skip, slope 1. The output is x plus F of x. The gradient that goes back is 1 plus the slope of F, times what arrives from above."
+  caption="The gradient comes back along both roads, and the two are added."
+/>
+
+<LabCode region="skip" />
+
+<LabOutput region="skip" />
+
+With the same poor start, the gradient at layer 1 is now 0.012 instead of $10^{-30}$, and the network reads 94% of the held-out digits.
+
+Then look at the second half of the output. He weights keep a plain layer steady, so He weights plus skips should be better still. They are not. Each block now adds its output **on top of** what came in, so every block makes the values larger. The spread grows from 0.48 at layer 1 to about 2 million at layer 30, the gradient is tens of millions long, and training ends at 39%. Two good repairs, put together without measuring, broke the network.
+
+<Callout type="pitfall" title="Clipping is not a cure">
+<Term id="gradient-clipping">Gradient clipping</Term> shortens a gradient that is longer than a limit, and keeps its direction. In the output it cuts a length of about 51 million down to 1. That stops one wild step, but the signal inside is still 2 million in size. For a vanished gradient clipping does nothing, because there is nothing to shorten.
+</Callout>
+
+With batch norm in the blocks as well, the spread stays near 5. Here are all the runs:
+
+<LabCode region="compare" />
+
+<LabOutput region="compare" />
+
+The table shows one PyTorch run, and single runs move by several points. In TensorFlow the same table has 83% for He alone, 78% for batch norm alone and 36% for He with skips. The pattern holds in both. From the poor start, skips do most of the work, and adding batch norm changes little. With the He start, batch norm is what lets the skips work.
+
+<Game slug="whisper-chain" />
+
+<Fact id="ten-thousand" />
+
+## One network, two modes
+
+Batch norm has a habit that no other layer in this course has had so far: the answer for one picture depends on the other pictures in the batch. When you use a model you may have only one picture, so the layer also keeps running averages of the mean and variance during training. In <Term id="evaluation-mode">evaluation mode</Term> it uses those stored numbers. In training mode it uses the batch.
+
+The two frameworks use the word momentum for these averages in opposite ways. In PyTorch, a momentum of 0.1 (the default) is the share of the **new** batch. In Keras, momentum is the share of the **old** average, so the same behaviour is 0.9. The Keras default is 0.99, which follows very slowly, so our lab sets 0.9.
+
+What happens if you forget to switch? We take the trained network and measure it four ways: in each mode, with the held-out pictures mixed and then sorted by digit.
+
+<LabCode region="mode_mistake" />
+
+<LabOutput region="mode_mistake" />
+
+In evaluation mode the order makes no difference: 0.95 both times. In training mode with mixed batches you lose a little, and might never notice. With sorted batches the accuracy falls to 0.13. A batch of nothing but sevens has its average taken from sevens, and subtracting it removes much of what makes them sevens.
+
+<QuickCheck id="q-mode" />
+
+Layer norm has no such trap. It only ever looks at one example, so it does the same sum in both modes. It is the one you will meet inside the text models of lesson 17.
+
+## What you can do now, and what is still open
+
+Back to the thirty multiplications. A deep network is a long product, and what matters is that its factors stay close to 1. You can set them there at the start (He for ReLU, Xavier for tanh), hold them there with normalisation, and give the gradient a road that does not pass through the product at all.
+
+<KeyIdea>
+Depth multiplies. Before you change the optimiser, measure whether the signal and the gradient arrive.
+</KeyIdea>
+
+When a deep network will not learn, ask three things. How large are the activations at each layer? How large is the gradient that arrives there? Is every layer in the mode that fits what you are doing?
+
+Much is still open. We looked at one width, one data set and one kind of block, and normalisation can be placed in other spots than ours. And you now have initialisation, normalisation, skips, clipping, optimisers and schedules. With so many moving parts, how do you find which one is broken? [Lesson 14](/lessons/14-debugging-and-tuning/) is about exactly that.

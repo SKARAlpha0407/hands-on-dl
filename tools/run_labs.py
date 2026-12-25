@@ -723,7 +723,9 @@ class Runner:
                 outcome.notes.append(f"deprecated: {line.strip()}")
         # CI machines vary a lot in speed, so ci.yml allows more time than the contract.
         scale = float(os.environ.get("HODL_BUDGET_SCALE", "1"))
-        budget = BUDGET["smoke" if self.smoke else "full"] * scale
+        # A lab without a quick mode does its full run even here.
+        quick = self.smoke and b"HODL_SMOKE" in lab.path.read_bytes()
+        budget = BUDGET["smoke" if quick else "full"] * scale
         if result["seconds"] > budget:
             outcome.notes.append(
                 f"over budget: it took {result['seconds']} s, "

@@ -1,0 +1,17 @@
+{
+  "slug": "training-clinic",
+  "title": "Training Clinic",
+  "lesson": "14-debugging-and-tuning",
+  "blurb": "A training run is sick and raised no error. Order tests that cost minutes, rule causes out on your chart and name the fault before the time is gone.",
+  "skill": "Finding a fault by elimination",
+  "howto": [
+    "Each patient is a small network with one fault. You have 9 minutes of tests, and every test really runs.",
+    "A result crosses out the causes that would have shown something else. Choose the next test from what is left.",
+    "Name the fault. A proven answer earns 100 points, a lucky one 30, a wrong one none. There are 3 patients."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Tap a test to run it, then tap a cause to name it" },
+    { "input": "Tab and Enter", "action": "Move between the tests and the causes and press one" }
+  ],
+  "minutes": 6
+}
