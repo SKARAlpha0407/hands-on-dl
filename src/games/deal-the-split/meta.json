@@ -1,0 +1,19 @@
+{
+  "slug": "deal-the-split",
+  "title": "Deal the Split",
+  "lesson": "10-honest-evaluation",
+  "blurb": "Deal patient cards into training, validation and test. A nearest-neighbour model is scored on your trays, then on patients it has never seen. Make the scores agree.",
+  "skill": "Splitting data the way the model will be used",
+  "howto": [
+    "Every card starts in training. Choose a tray, then tap the cards that should go there.",
+    "Train and score: a model looks up the nearest training card for every validation and test card.",
+    "Then it meets later patients. You win points when your scores agree with that one, not when they are high.",
+    "Play 3 rounds. An honest test score earns 60 points and an honest validation score 40. Agreeing by luck earns none."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Choose a tray, then tap a card. Tap again to take it back" },
+    { "input": "Tab and Enter", "action": "Move between cards and send one to the chosen tray" },
+    { "input": "Keys 1, 2, 3", "action": "Send the selected card to training, validation or test" }
+  ],
+  "minutes": 6
+}

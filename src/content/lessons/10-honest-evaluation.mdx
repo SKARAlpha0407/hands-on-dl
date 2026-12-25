@@ -1,0 +1,223 @@
+---
+id: 10-honest-evaluation
+order: 10
+part: training-that-holds-up
+title: "Honest evaluation: scores you can believe"
+summary: "Score far above chance on pure noise, then find the leak that did it. Split data the way the model will be used, pick metrics that match the cost of mistakes, and say how sure you are."
+minutes: 110
+objectives:
+  - Say what the training, validation and test sets are each for
+  - Split by person or by time when rows are not independent
+  - Find leakage from selection, scaling and repeated records, and show its effect
+  - Read a confusion matrix and choose a threshold from the cost of each mistake
+  - Report a score for each group, with a baseline and an uncertainty range
+  - Use cross-validation when data is scarce, and compare a network with simpler models
+prerequisites: [05-neurons-and-classification, 08-the-training-loop, 09-fit-and-callbacks]
+game: deal-the-split
+hasLab: true
+sources:
+  - title: "scikit-learn: Common pitfalls and recommended practices"
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+  - title: "scikit-learn: Cross-validation, with grouped and time series splits"
+    url: https://scikit-learn.org/stable/modules/cross_validation.html
+  - title: "Guo and others: On calibration of modern neural networks (2017)"
+    url: https://arxiv.org/abs/1706.04599
+  - title: "Princeton: Leakage and the reproducibility crisis in ML-based science"
+    url: https://reproducible.cs.princeton.edu/
+---
+
+## A triumph on held-out data
+
+Here is a result to be proud of. We had 100 people, with 5,000 measurements for each, and a label of 0 or 1. We picked the 20 most promising measurements, split the people into 70 for training and 30 for testing, and trained a single neuron. On the 30 people it had not trained on, it was right 90% of the time, as an average of five runs.
+
+Now the catch. The labels were coin flips, and the measurements were random noise. There was nothing to find. An honest score is about 0.50.
+
+No line of the code raises an error, and the test people never took part in a training step. Still, the test score is worthless. This lesson shows how that happens and how to build a score that means something.
+
+## Three sets, three jobs
+
+Until now you held some rows back to check the model. From [lesson 9](/lessons/09-fit-and-callbacks/) you also use a validation set to make choices, such as when to stop. A choice made by looking at a score bends that score upwards: you keep what happened to do well. So we need a third part, the <Term id="test-set">test set</Term> that you open once.
+
+<Figure
+  name="three-sets"
+  alt="Three boxes joined by arrows. Training: the model learns here, at every step. Validation: you choose here, as often as you like. Test: you only report here, once, at the end."
+  caption="Fit on training data, choose on validation data, report on the test set."
+/>
+
+If you look at the test score, change something and look again, it has turned into a second validation score. You cannot undo that look.
+
+The lab starts with a simulated clinic: 80 patients with 10 visits each. The function `group_split` gives out whole patients, for a reason that comes soon.
+
+<LabCode region="split" />
+
+<LabOutput region="split" />
+
+<QuickCheck id="q-three" />
+
+## Find the leak
+
+Back to the coin flips. The first version chose the 20 measurements where the two classes differed most, using all 100 people. Then it split.
+
+<LabCode region="leak_on_noise" />
+
+<LabOutput region="leak_on_noise" />
+
+Among 5,000 random columns, some happen to line up with the labels, in all 100 people, test people included. Choosing those columns hands the test answers to the model before training starts. This is <Term id="data-leakage">data leakage</Term>: training gets information that it will not have in real use.
+
+The repair moves one step. Split first, and choose the columns from the training rows only.
+
+<LabCode region="honest_noise" />
+
+<LabOutput region="honest_noise" />
+
+The mean is 0.53, which is what coin flips deserve. Look at the single runs too: they go from 0.43 to 0.67. A test set of 30 wobbles a lot, and you will measure how much near the end.
+
+<KeyIdea>
+Anything that learns from data has to learn from the training rows only. That includes choosing columns, scaling, and filling gaps.
+</KeyIdea>
+
+Scaling is the quiet case. The mean and spread you subtract and divide by are part of the model, as you saw in lesson 4. Work them out on the training rows, then apply the same two numbers to the other rows.
+
+<Figure
+  name="leak-paths"
+  alt="Four ways in which test rows reach training and choices: choosing columns on all rows, scaling with all rows, the same person or a copy on both sides, and tuning on the test score."
+  caption="Four leaks. Each one makes the score look better than the model is."
+/>
+
+<PyRunner exercise="fit-scaler-on-train" />
+
+<Fact id="sklearn-coin-flips" />
+
+<QuickCheck id="q-leak" />
+
+## The same patient on both sides
+
+The second leak needs no extra code at all. In the simulated clinic, a patient is ill or healthy, and every visit of one patient looks much alike. There is a weak sign of illness in two of the 20 measurements. Split the visits at random, as you would with digits, and train. Then score the model on 1,000 patients that nobody has seen.
+
+<LabCode region="random_split" />
+
+<LabOutput region="random_split" />
+
+The test set promised 0.99. New patients got 0.65. With a split by visit, most patients have some visits in training and some in the test set. The network only has to recognise the person and repeat what it learned about them. That helps with nobody new.
+
+A <Term id="group-split">group split</Term> keeps all rows of one patient on one side:
+
+<LabCode region="patient_split" />
+
+<LabOutput region="patient_split" />
+
+The test score now says 0.67, and new patients get 0.64. The model has not become better: compare the last column, 0.65 before and 0.64 now. Only the promise has become honest. One seed still misses by 7 points, because 24 test patients are few.
+
+The same thought applies to time. If a model will be used next month, test it on the latest month and train on earlier ones. A random split lets it study the future. Ask one question of every split: how will the model be used, and does the test set look like that?
+
+<Figure
+  name="split-types"
+  alt="Three copies of a table with patients A to F as rows and months 1 to 6 as columns, with test cells marked T. A random split marks scattered cells. A patient split marks all of rows B and E. A time split marks all of months 5 and 6."
+  caption="Three ways to hold out rows of one table."
+/>
+
+Copies are the third trap. The same scan saved twice, or one person registered under two numbers, puts near twins on both sides even when you split by number. You will meet them in the game.
+
+<Game slug="deal-the-split" />
+
+<PyRunner exercise="patient-split" />
+
+<QuickCheck id="q-group" />
+
+## Is 0.64 any good?
+
+A score needs something to stand beside. The lowest bar is to answer with the commonest class every time. A better one is a simple model, such as logistic regression, which is your single neuron from lesson 5.
+
+The lab also turns to real data: 569 breast tumours with 30 measurements and one row for each patient. With so few rows, one test set is a matter of luck. <Term id="cross-validation">Cross-validation</Term> cuts the rows into five parts and trains five times, each time holding out another part. Scaling is redone inside every round, from that round's training rows. If patients had several rows, the parts would have to keep each patient together.
+
+<LabCode region="baseline" />
+
+<LabOutput region="baseline" />
+
+On the simulated patients, the simple line gets 0.63, about the same as the network, and the commonest class gets 0.51. On the tumours, logistic regression averages 0.98 and the network 0.97. The network has not earned its place here. On tables, try logistic regression and gradient-boosted trees (many small decision trees, each repairing the last) before you choose a network. Our lab does not run the trees.
+
+## Accuracy can praise a useless model
+
+Suppose 1% of cases are positive, for example a rare disease. A detector that never raises an alarm is right 99 times in 100. This is <Term id="class-imbalance">class imbalance</Term>, and under it accuracy says little. A <Term id="confusion-matrix">confusion matrix</Term> counts the four things that can happen. Two scores read it from the side that matters. <Term id="precision">Precision</Term> asks: of those flagged, how many are positive? <Term id="recall">Recall</Term> asks: of the positive ones, how many were flagged?
+
+<Figure
+  name="confusion-grid"
+  alt="A two by two table. Ill and flagged: 126 found. Ill and not flagged: 24 missed. Healthy and flagged: 187 false alarms. Healthy and not flagged: 1,663 left alone. Precision is 126 of the 313 flagged, 0.40. Recall is 126 of the 150 ill, 0.84."
+  caption="The four outcomes on the screening test set you will meet below."
+/>
+
+<LabCode region="metrics" />
+
+<LabOutput region="metrics" />
+
+The detector that flags scores above 2 is right 97% of the time, less often than doing nothing. It finds 301 of the 1,000 positives, so recall is 0.30, and only 0.12 of its alarms are real. The <Term id="f1-score">F1 score</Term> joins the two as 2 × precision × recall ÷ (precision + recall).
+
+The <Term id="roc-auc">ROC AUC</Term> of 0.85 sounds good. It is the chance that a random positive gets a higher score than a random negative, over all thresholds at once. With rare positives, even a small share of false alarms is a large number of them. Average precision, which summarises precision over all levels of recall, is 0.10. Read them side by side.
+
+<PyRunner exercise="confusion-counts" />
+
+<QuickCheck id="q-precision" />
+
+## You choose the threshold
+
+The model gives a probability. Acting on it needs a <Term id="decision-threshold">decision threshold</Term>, and 0.5 is only a habit. Say that a missed case costs 10 and a false alarm costs 1. For a person who is ill with probability $p$, flagging costs $(1-p) \times 1$ on average and not flagging costs $p \times 10$. Flagging is cheaper once $p > 1 \div 11$, which is 0.09.
+
+That rule trusts the probabilities. You can also find the threshold by trying: compute the total cost on the validation set for every value, and take the lowest. Then use it, unchanged, on the test set. The data here is a simulated screening with 8,000 people, 4,000 to train, 2,000 to choose and 2,000 to test.
+
+<LabCode region="threshold" />
+
+<LabOutput region="threshold" />
+
+The search gives 0.10, close to the sum. Against 0.5, it finds 40 more ill people (126 against 86) for 161 more false alarms (187 against 26). The total cost falls from 666 to 427. The model did not change.
+
+<Figure
+  name="threshold-tradeoff"
+  alt="Two pictures of the same two bell curves, healthy people and ill people, which overlap. A high threshold line gives many missed cases and few false alarms. A low threshold line gives few missed cases and many false alarms."
+  caption="Moving the line trades one mistake for the other. The curves are sketches, not to scale."
+/>
+
+The last line of the output is a small check of <Term id="calibration">calibration</Term>. Of the 69 people given between 60% and 95%, 78% were ill, which fits. If you put extra weight on the rare class during training, the probabilities are pushed up and lose that meaning. So try moving the threshold first.
+
+<Fact id="too-sure" />
+
+<PyRunner exercise="pick-threshold" />
+
+<QuickCheck id="q-threshold" />
+
+## An average can hide a group
+
+About 1 in 7 of these people were screened at a remote site with an older device that sees less. When one class is rare, give each part the same share of it, which is a <Term id="stratified-split">stratified split</Term>. Our parts are large, so we did without. Then report every group by itself.
+
+<LabCode region="groups" />
+
+<LabOutput region="groups" />
+
+Overall recall is 0.84. At the main site it is 0.87, and at the remote site 0.65: there, about one ill person in three is missed. Nothing in the average tells you. Note also that accuracy, 0.89, is below the 0.93 of never raising an alarm. With these costs that is the right trade, and it is why you report more than accuracy.
+
+## How sure are you?
+
+A test score is measured on a sample. Another sample would give another number. The <Term id="standard-error">standard error</Term> says how far it typically moves. For an accuracy $p$ on $n$ cases it is
+
+$$
+\text{SE} = \sqrt{\frac{p(1-p)}{n}}
+$$
+
+With $p = 0.8$ and $n = 100$ that is the square root of 0.0016, which is 0.04. A rough range is two standard errors each way, here 0.72 to 0.88. The lab checks the formula by drawing new test sets from the old one, 2,000 times.
+
+<LabCode region="uncertainty" />
+
+<LabOutput region="uncertainty" />
+
+Recall rests on the 150 ill people only, so its range, 0.78 to 0.90, is much wider than that of accuracy. For the remote site, with its few ill people, it would be wider still. The formula also assumes that rows are independent. With ten visits per patient, count patients, not visits.
+
+<PyRunner exercise="score-wobble" />
+
+<Fact id="leakage-in-science" />
+
+## What you can do now, and what is still open
+
+Back to the 90% on coin flips. The measurements were chosen with the test people in view. Once the split came first, the score fell to 0.53.
+
+Before you believe a score, yours or somebody else's, ask three things. Did anything learn from the rows that are scored, including choices, scaling and copies? Do the test rows stand to training as future cases will: new people, later months? And what is it beside: a baseline, the groups, and a range?
+
+One thing is left open. Now that the scores are honest, you will often see the training loss keep falling while the validation loss turns and rises. [Lesson 11](/lessons/11-overfitting-and-regularisation/) starts from that picture.

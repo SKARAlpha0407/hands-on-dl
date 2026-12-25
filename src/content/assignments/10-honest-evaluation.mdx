@@ -1,0 +1,57 @@
+---
+id: 10-honest-evaluation
+title: An evaluation module you can trust
+summary: "Write a split by patient, a scaler that learns from training rows only, a report with counts, groups and an error range, and a training run whose score holds on new patients."
+minutes: 120
+hasCode: true
+---
+
+## Think first
+
+### 1. A rare case
+
+Of 1,000 people, 20 are ill. A test flags 50, among them 16 of the ill. Find accuracy, precision and recall. What does "never flag" score?
+
+<Details summary="Show answer">
+There are 16 found, 34 false alarms, 4 missed and 946 left alone. Accuracy is (16 + 946) ÷ 1000 = 0.962. Precision is 16 ÷ 50 = 0.32 and recall 16 ÷ 20 = 0.80. Never flagging is right for 980 people, 0.98. It beats the test on accuracy and finds nobody.
+</Details>
+
+### 2. Where is the leak?
+
+A team fills gaps in a column with the average of that column, then splits the rows, then trains. What is wrong?
+
+<Details summary="Show answer">
+The average was worked out from all rows, so test rows shaped the training data. Split first, take the average from the training rows, and fill both parts with it.
+</Details>
+
+### 3. How big a test set?
+
+A model is right about 90% of the time. How many cases do you need for a standard error of 0.01?
+
+<Details summary="Show answer">
+The square of the standard error is p(1 − p) ÷ n, so n = 0.9 × 0.1 ÷ 0.0001 = 900 cases. For half that error you need four times as many, 3,600.
+</Details>
+
+### 4. A cheaper threshold
+
+A missed case costs 4 and a false alarm costs 1. Above which probability should you flag, if the probabilities are well calibrated?
+
+<Details summary="Show answer">
+Flagging costs 1 − p on average and not flagging costs 4p. They are equal at p = 1 ÷ 5 = 0.2.
+</Details>
+
+## Your task
+
+Finish the four parts described at the top of [your starter file](#starter-files): `group_split`, `Standardiser`, `report` and `train_and_report`.
+
+Your work is done when:
+
+- no patient is ever in two parts, and the shares count patients;
+- the scaler learns from the training rows and never again;
+- the counts and scores match scikit-learn, and nothing flagged gives 0, not an error;
+- averaged over three seeds, the accuracy you report is within 0.10 of the accuracy on patients held back by the test.
+
+## Go further
+
+- Replace the single split in `train_and_report` with five folds that keep each patient together, and report the spread across folds.
+- Choose the threshold on a validation part, from a cost of 10 for a missed case, and see how recall and precision move.

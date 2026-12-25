@@ -1,0 +1,100 @@
+{
+  "id": "10-honest-evaluation",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/10-honest-evaluation.py",
+  "source_sha256": "6ca5bc6178159ff791cc712cca427145ada47574e32609b559a1d3a5e530af26",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 7.6,
+  "regions": {
+    "split": {
+      "stdout": "training   480 visits of 48 patients\nvalidation 160 visits of 16 patients\ntest       160 visits of 16 patients\n",
+      "figures": [],
+      "seconds": 3.94
+    },
+    "leak_on_noise": {
+      "stdout": "test accuracy on coin flips: 0.90 0.97 0.97 0.83 0.83\nmean of the five: 0.90\n",
+      "figures": [],
+      "seconds": 0.3
+    },
+    "honest_noise": {
+      "stdout": "test accuracy on coin flips: 0.67 0.47 0.53 0.57 0.43\nmean of the five: 0.53\n",
+      "figures": [
+        {
+          "file": "honest_noise-1.png",
+          "alt": "Choosing columns first gives 0.90 on coin flips, splitting first gives 0.53. Only the leak beats a coin. Vertical axis: accuracy.",
+          "sha256": "bcf4ed3fbbae5eb27a62f0ce30f5def748ba2151e77b3ec6340507dfcd71d1c8",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.26
+    },
+    "random_split": {
+      "stdout": "data seed   test score   new patients\n       10         0.99           0.63\n     1010         1.00           0.62\n     2010         1.00           0.70\n     mean         0.99           0.65\n",
+      "figures": [],
+      "seconds": 0.89
+    },
+    "patient_split": {
+      "stdout": "data seed   test score   new patients\n       10         0.68           0.61\n     1010         0.56           0.62\n     2010         0.76           0.70\n     mean         0.67           0.64\n",
+      "figures": [
+        {
+          "file": "patient_split-1.png",
+          "alt": "The test set promised 0.99, new patients gave 0.65. Random split: the promise is broken. Vertical axis: accuracy.",
+          "sha256": "85598c42855d19c07c5d9b41137531f0fb4a0804a0fd50666d0c132c7345f690",
+          "text_px": 38.9
+        },
+        {
+          "file": "patient_split-2.png",
+          "alt": "The test set promised 0.67, new patients gave 0.64. Patient split: the promise roughly holds. Vertical axis: accuracy.",
+          "sha256": "04b5d0b89313ba9799fdcbbf1398a3385e2700d84053c9f16d5ee0579d7149ec",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.96
+    },
+    "baseline": {
+      "stdout": "new patients, commonest class:     0.51\nnew patients, logistic regression: 0.63\nfold   commonest   logistic   network\n   1        0.64       0.96      0.95\n   2        0.57       0.98      0.98\n   3        0.61       0.98      0.97\n   4        0.70       0.99      0.99\n   5        0.61       0.96      0.97\nmean        0.63       0.98      0.97\n",
+      "figures": [],
+      "seconds": 0.69
+    },
+    "metrics": {
+      "stdout": "never raise an alarm: accuracy 0.99\nalarm above 2: found 301, false alarms 2286, missed 699\naccuracy  0.97\nprecision 0.12   recall 0.30\nROC AUC 0.85   average precision 0.10\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "threshold": {
+      "stdout": "threshold chosen on the validation set: 0.10\non the test set   found  false alarms  missed   cost\nthreshold 0.50       86            26      64    666\nthreshold 0.10      126           187      24    427\ngiven 60% to 95%: 69 people, 0.78 were ill\n",
+      "figures": [
+        {
+          "file": "threshold-1.png",
+          "alt": "The total cost is lowest at a threshold of 0.10, far below 0.5. A half is not the cheapest threshold. Horizontal axis: threshold, vertical axis: cost on validation set.",
+          "sha256": "69b9bcd359737f6e3871fac5a14888edc8c00547f71a0c6a6e6e78461dbe6159",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.55
+    },
+    "groups": {
+      "stdout": "group      people  ill  accuracy  recall  precision\neveryone     2000  150      0.89    0.84       0.40\nmain         1698  127      0.92    0.87       0.47\nremote        302   23      0.77    0.65       0.20\nnever raise an alarm, accuracy: 0.93\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "uncertainty": {
+      "stdout": "accuracy 0.894 on 2000 cases\n  formula 0.007   resampled 0.007\n  two errors each way: 0.88 to 0.91\nrecall   0.840 on  150 cases\n  formula 0.030   resampled 0.030\n  two errors each way: 0.78 to 0.90\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "1d14de5e736c2f58661539ffba33587e8f8f4be726360fda1b47b2a2b2b4a1ae"
+}

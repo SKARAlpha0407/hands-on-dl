@@ -1,0 +1,23 @@
+{
+  "lesson": "10-honest-evaluation",
+  "facts": [
+    {
+      "id": "leakage-in-science",
+      "title": "Leakage has reached many fields",
+      "body": "A list kept at Princeton University gathers studies that found leakage in published work. It counts 41 papers from 30 fields where errors have been found, together affecting 648 papers. The table was last updated in May 2024.",
+      "source": { "title": "Leakage and the reproducibility crisis in ML-based science", "url": "https://reproducible.cs.princeton.edu/" }
+    },
+    {
+      "id": "too-sure",
+      "title": "Newer networks were surer than they should be",
+      "body": "In 2017, Guo and others reported that modern neural networks, unlike those of a decade before, were poorly calibrated. A repair with a single number, called temperature scaling, worked surprisingly well on most of their data sets.",
+      "source": { "title": "Guo and others: On calibration of modern neural networks (2017)", "url": "https://arxiv.org/abs/1706.04599" }
+    },
+    {
+      "id": "sklearn-coin-flips",
+      "title": "The library's own warning uses coin flips",
+      "body": "The scikit-learn guide shows the same trap as this lesson. With random targets, choosing features on all the data before the split gives a test accuracy of 0.76, although about 0.5 is all that anybody can honestly reach.",
+      "source": { "title": "scikit-learn: Common pitfalls and recommended practices", "url": "https://scikit-learn.org/stable/common_pitfalls.html" }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "lesson": "10-honest-evaluation",
+  "terms": [
+    {
+      "id": "test-set",
+      "term": "Test set",
+      "short": "Held-out data that you open once, after every choice has been made. Its score is your estimate of how the model will do on new data.",
+      "also": ["test data", "holdout set"]
+    },
+    {
+      "id": "data-leakage",
+      "term": "Data leakage",
+      "short": "Training gets information that the model will not have in real use, such as test rows inside the scaling. The score then looks better than the model is.",
+      "also": ["leakage", "target leakage"]
+    },
+    {
+      "id": "stratified-split",
+      "term": "Stratified split",
+      "short": "A split that keeps the share of every class the same in each part. It matters most when one class is rare.",
+      "also": ["stratified sampling"]
+    },
+    {
+      "id": "group-split",
+      "term": "Group split",
+      "short": "A split that keeps all rows of one person, machine or place in the same part, so that the score is about new people and not about familiar ones.",
+      "also": ["grouped split", "split by patient"]
+    },
+    {
+      "id": "class-imbalance",
+      "term": "Class imbalance",
+      "short": "One class is much rarer than another. Accuracy then misleads, because a model that never names the rare class can still score high.",
+      "also": ["imbalanced data", "skewed classes"]
+    },
+    {
+      "id": "confusion-matrix",
+      "term": "Confusion matrix",
+      "short": "A table that counts the predictions by true class and predicted class. With two classes it holds four counts: true and false positives, true and false negatives.",
+      "also": ["error matrix"]
+    },
+    {
+      "id": "precision",
+      "term": "Precision",
+      "short": "Of all the cases that the model flagged, the share that really were positive. Low precision means many false alarms.",
+      "also": ["positive predictive value"]
+    },
+    {
+      "id": "recall",
+      "term": "Recall",
+      "short": "Of all the cases that really were positive, the share that the model found. Low recall means that many were overlooked.",
+      "also": ["sensitivity", "true positive rate", "hit rate"]
+    },
+    {
+      "id": "decision-threshold",
+      "term": "Decision threshold",
+      "short": "The probability above which you act, for example raise an alarm. You choose it from what each kind of mistake would cost. The trained model stays the same.",
+      "also": ["cut-off", "operating point"]
+    },
+    {
+      "id": "calibration",
+      "term": "Calibration",
+      "short": "How well the predicted probabilities match what happens. Of all the cases that were given 80%, about 80 in 100 should turn out to be true.",
+      "also": ["reliability"]
+    },
+    {
+      "id": "standard-error",
+      "term": "Standard error",
+      "short": "How far a score typically wobbles if you measure it again on another test set of the same size. Four times as many cases make it half as large.",
+      "also": ["SE"]
+    },
+    {
+      "id": "f1-score",
+      "term": "F1 score",
+      "short": "Precision and recall rolled into one number, their harmonic mean. It is high only when both are high, and it ignores the true negatives.",
+      "also": ["F1", "F-measure"]
+    },
+    {
+      "id": "roc-auc",
+      "term": "ROC AUC",
+      "short": "The chance that a random positive case gets a higher score than a random negative one: 0.5 is guessing, 1 is perfect. It can look fine although positives are rare and precision is low.",
+      "also": ["AUC", "AUROC", "area under the ROC curve"]
+    },
+    {
+      "id": "cross-validation",
+      "term": "Cross-validation",
+      "short": "Cutting the data into k parts and training k times, with a different part held out each time. Every row is held out once, which helps when data is scarce.",
+      "also": ["k-fold cross-validation", "CV"]
+    }
+  ]
+}
