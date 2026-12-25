@@ -1,0 +1,310 @@
+{
+ "lesson": "09-fit-and-callbacks",
+ "checks": [
+  {
+   "id": "q-labels",
+   "type": "single",
+   "objective": 1,
+   "difficulty": "warmup",
+   "prompt": "Your Keras model ends in a `Dense(10)` with no activation, and the labels are class numbers such as 3. Which loss fits?",
+   "options": [
+    {
+     "text": "`SparseCategoricalCrossentropy(from_logits=True)`",
+     "correct": true,
+     "why": "Right: class numbers need the sparse loss, and raw scores need `from_logits=True`."
+    },
+    {
+     "text": "`SparseCategoricalCrossentropy()`",
+     "correct": false,
+     "why": "Without `from_logits=True` the loss takes the raw scores for probabilities."
+    },
+    {
+     "text": "`CategoricalCrossentropy(from_logits=True)`",
+     "correct": false,
+     "why": "This one expects one-hot rows, not class numbers."
+    },
+    {
+     "text": "`MeanSquaredError()`",
+     "correct": false,
+     "why": "This treats the class numbers as amounts, as if 9 were further from 0 than 1 is."
+    }
+   ],
+   "explanation": "Match the loss to what the model puts out and to how the labels are written."
+  },
+  {
+   "id": "q-history",
+   "type": "single",
+   "objective": 4,
+   "difficulty": "core",
+   "prompt": "A history says the training loss of an epoch was 0.135. `evaluate` on the same training data, right after it, says 0.128. Why can both be right?",
+   "options": [
+    {
+     "text": "The history averages batches measured while the weights were still changing",
+     "correct": true,
+     "why": "Right. The early batches of the epoch were measured with worse weights."
+    },
+    {
+     "text": "`evaluate` takes one more training step before it measures",
+     "correct": false,
+     "why": "`evaluate` changes no weight."
+    },
+    {
+     "text": "The history leaves out the last short batch of each epoch",
+     "correct": false,
+     "why": "`fit` includes the short batch and weighs it by its rows."
+    },
+    {
+     "text": "`evaluate` measures on the validation set instead",
+     "correct": false,
+     "why": "It measures on the data you hand to it, here the training data."
+    }
+   ],
+   "explanation": "The loss in the history is a running average over an epoch in which the model kept changing."
+  },
+  {
+   "id": "q-patience",
+   "type": "numeric",
+   "objective": 3,
+   "difficulty": "core",
+   "prompt": "Validation losses for epochs 1 to 7 are 0.90, 0.60, 0.70, 0.55, 0.58, 0.57, 0.40. Patience is 2. After which epoch does training stop?",
+   "answer": 6,
+   "tolerance": 0.1,
+   "verify": "4 + 2",
+   "explanation": "Epoch 4 is the last improvement. Epochs 5 and 6 do not beat 0.55, so the run stops after epoch 6 and never sees 0.40."
+  }
+ ],
+ "questions": [
+  {
+   "id": "q-average",
+   "type": "numeric",
+   "objective": 1,
+   "difficulty": "warmup",
+   "prompt": "A batch of 30 rows has a mean loss of 0.2, and a last batch of 10 rows has a mean loss of 1.0. What is the mean loss over all rows?",
+   "answer": 0.4,
+   "tolerance": 0.005,
+   "verify": "(30 * 0.2 + 10 * 1.0) / 40",
+   "explanation": "Weigh each batch mean by its rows. The plain average, 0.6, counts the small batch too much."
+  },
+  {
+   "id": "q-params",
+   "type": "numeric",
+   "objective": 2,
+   "difficulty": "core",
+   "prompt": "How many parameters do dense layers of sizes 20, 8 and 3 have, biases included?",
+   "answer": 195,
+   "tolerance": 0.5,
+   "verify": "20 * 8 + 8 + 8 * 3 + 3",
+   "explanation": "The first layer has 168 and the second has 27."
+  },
+  {
+   "id": "q-style",
+   "type": "single",
+   "objective": 0,
+   "difficulty": "warmup",
+   "prompt": "A model sends its input down two paths and joins them again. Its shape never depends on the data. Which style is the simplest one that can express it?",
+   "options": [
+    {
+     "text": "The functional API",
+     "correct": true,
+     "why": "Right: you can branch and join by calling layers on outputs."
+    },
+    {
+     "text": "A `Sequential` model with a longer list of layers",
+     "correct": false,
+     "why": "A list has one way through and cannot branch."
+    },
+    {
+     "text": "A subclass with its own `call`",
+     "correct": false,
+     "why": "It works, but it is more than you need, and Keras knows less about such a model."
+    },
+    {
+     "text": "A custom training loop",
+     "correct": false,
+     "why": "The loop is about training, not about the shape of the network."
+    }
+   ],
+   "explanation": "Take the simplest style that can express the model."
+  },
+  {
+   "id": "q-subclass",
+   "type": "single",
+   "objective": 0,
+   "difficulty": "stretch",
+   "prompt": "In which case do you most need a subclass or your own forward code?",
+   "options": [
+    {
+     "text": "The number of times a layer is applied depends on the input",
+     "correct": true,
+     "why": "Right: that is a loop decided by data, which is code."
+    },
+    {
+     "text": "The network is very deep, with many more than ten layers in it",
+     "correct": false,
+     "why": "A list can be as long as you like."
+    },
+    {
+     "text": "The network takes two separate inputs and joins them later on",
+     "correct": false,
+     "why": "The functional API handles several inputs."
+    },
+    {
+     "text": "You want to use early stopping",
+     "correct": false,
+     "why": "Callbacks work with all three styles."
+    }
+   ],
+   "explanation": "Code of your own is for paths that are decided while the data flows."
+  },
+  {
+   "id": "q-compile",
+   "type": "single",
+   "objective": 4,
+   "difficulty": "warmup",
+   "prompt": "What happens when you call `model.compile(...)` in Keras?",
+   "options": [
+    {
+     "text": "The optimiser, loss and metrics are noted, and no training runs",
+     "correct": true,
+     "why": "Right: `fit` does the training."
+    },
+    {
+     "text": "The model is trained for one first epoch, to check the loss",
+     "correct": false,
+     "why": "Only `fit` trains."
+    },
+    {
+     "text": "The weights are reset to new random values",
+     "correct": false,
+     "why": "Compiling leaves the weights alone."
+    },
+    {
+     "text": "The training data is split into batches",
+     "correct": false,
+     "why": "Batches are made by `fit`, which gets the data."
+    }
+   ],
+   "explanation": "`compile` states what to optimise. It sees no data."
+  },
+  {
+   "id": "q-restore",
+   "type": "single",
+   "objective": 3,
+   "difficulty": "core",
+   "prompt": "`EarlyStopping(patience=10)` stops a run, and there is no other callback. Which weights does the model hold?",
+   "options": [
+    {
+     "text": "Those of the last epoch that ran",
+     "correct": true,
+     "why": "Right: `restore_best_weights` is False unless you ask for it."
+    },
+    {
+     "text": "Those of the epoch with the lowest validation loss so far",
+     "correct": false,
+     "why": "Only with `restore_best_weights=True`."
+    },
+    {
+     "text": "The first weights, from before training",
+     "correct": false,
+     "why": "Stopping does not undo training."
+    },
+    {
+     "text": "The average of the last ten epochs",
+     "correct": false,
+     "why": "Nothing is averaged."
+    }
+   ],
+   "explanation": "Stopping and restoring are two separate decisions."
+  },
+  {
+   "id": "q-long-patience",
+   "type": "single",
+   "objective": 3,
+   "difficulty": "core",
+   "prompt": "A run stands still for about 30 epochs and then improves a lot. What does a patience of 10 do?",
+   "options": [
+    {
+     "text": "It ends the run before that gain",
+     "correct": true,
+     "why": "Right: the count reaches 10 long before the 30 epochs are over."
+    },
+    {
+     "text": "It waits 10 epochs and then lowers the learning rate for you",
+     "correct": false,
+     "why": "Early stopping does not touch the rate."
+    },
+    {
+     "text": "It skips the flat epochs and goes on",
+     "correct": false,
+     "why": "No callback skips epochs."
+    },
+    {
+     "text": "It restores the best weights and continues training",
+     "correct": false,
+     "why": "Restoring happens when training ends, and the run does end."
+    }
+   ],
+   "explanation": "Set patience from how long your loss really stands still."
+  },
+  {
+   "id": "q-fit-or-loop",
+   "type": "multi",
+   "objective": 4,
+   "difficulty": "core",
+   "prompt": "Which of these tasks are good reasons to write your own loop or training step? Choose all that apply.",
+   "options": [
+    {
+     "text": "Two networks that take turns, each trained against the other",
+     "correct": true,
+     "why": "This step does not fit the usual one model and one loss."
+    },
+    {
+     "text": "A new rule of your own for how the weights change",
+     "correct": true,
+     "why": "`fit` uses an optimiser, and your rule changes what a step is."
+    },
+    {
+     "text": "Stopping when the validation loss stalls",
+     "correct": false,
+     "why": "A callback does this inside `fit`."
+    },
+    {
+     "text": "Saving the best weights",
+     "correct": false,
+     "why": "A checkpoint callback does this."
+    }
+   ],
+   "explanation": "Keep `fit` unless the step itself is unusual."
+  },
+  {
+   "id": "q-defaults",
+   "type": "single",
+   "objective": 4,
+   "difficulty": "stretch",
+   "prompt": "The same network learns much faster in Keras than in PyTorch, both with plain SGD and no rate written. What is the likeliest reason?",
+   "options": [
+    {
+     "text": "Keras has a larger default rate",
+     "correct": true,
+     "why": "Right: 0.01 against 0.001 in the versions of this course."
+    },
+    {
+     "text": "Keras SGD is Adam under another name",
+     "correct": false,
+     "why": "They are different optimisers."
+    },
+    {
+     "text": "PyTorch ignores the gradients of all the biases by default",
+     "correct": false,
+     "why": "Every parameter that you hand to the optimiser is updated."
+    },
+    {
+     "text": "Keras takes each step twice",
+     "correct": false,
+     "why": "One batch gives one step in both."
+    }
+   ],
+   "explanation": "Check the settings you did not write before you compare results."
+  }
+ ]
+}

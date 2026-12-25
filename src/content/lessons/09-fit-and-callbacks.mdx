@@ -1,0 +1,216 @@
+---
+id: 09-fit-and-callbacks
+order: 9
+part: engine-room
+title: "The Keras way: let fit run the loop"
+summary: "Describe the layers, choose the loss and optimiser, and let fit run the loop. Callbacks act for you while it runs, and a small PyTorch version shows what is inside."
+minutes: 80
+objectives:
+  - Build models with the Sequential and functional styles and know when to subclass
+  - Choose a loss and metric that match the labels and the output layer
+  - Read a model summary and check its parameter counts by hand
+  - Use callbacks to save the best weights and stop early
+  - Decide when to use fit and when to write your own loop
+prerequisites: [05-neurons-and-classification, 08-the-training-loop]
+game: autopilot
+hasLab: true
+sources:
+  - title: "Keras documentation: Model training APIs (compile, fit, evaluate)"
+    url: https://keras.io/api/models/model_training_apis/
+  - title: "Keras documentation: EarlyStopping"
+    url: https://keras.io/api/callbacks/early_stopping/
+  - title: "Keras: Introducing Keras 3.0"
+    url: https://keras.io/keras_3/
+  - title: "Keras: About Keras 3"
+    url: https://keras.io/getting_started/about/
+  - title: "Martin Fowler: Inversion of Control"
+    url: https://martinfowler.com/bliki/InversionOfControl.html
+---
+
+## Two readings of one model
+
+You copy the loop of [lesson 8](/lessons/08-the-training-loop/) into a new project. It trains the digit network for five epochs on 1,257 pictures. To see how good the weights are, it goes through the pictures once more, takes the loss of every batch, and averages those losses. It reports **0.5082**.
+
+Then a colleague puts all 1,257 pictures through the same weights in one go and gets **0.5106**.
+
+The model is the same, the data is the same, and nothing was trained between the two readings. No error was raised. The gap is small, and it is still a wrong number in a report. Here is the code that made both.
+
+<Details summary="Show how the data and the first weights are made">
+<LabCode region="data" />
+</Details>
+
+<LabCode region="averaging_bug" />
+
+<LabOutput region="averaging_bug" />
+
+With batches of 32, the 1,257 rows give 39 full batches and one batch of 9. The plain average of 40 numbers gives each batch one vote, so each of those 9 rows counts for more than three times as much as any other row. Here the short batch happens to be easier than the rest, 0.3782, so it pulls the reported loss down.
+
+The repair is to weigh each batch mean by its number of rows. Take a small case that you can do by hand: 32 rows with a mean loss of 0.2, and 1 row with a loss of 2.0. The plain average is 1.1. The mean over rows is (32 × 0.2 + 1 × 2.0) ÷ 33 = 8.4 ÷ 33, about 0.25.
+
+<PyRunner exercise="average-of-averages" />
+
+A slip like this comes from writing the same loop again and again. Most of that loop never changes. So it makes sense to write it once, test it well, and then only say what is different this time.
+
+## Say what, then let go
+
+In Keras that tested loop is called the <Term id="fit-method">fit method</Term> of a model. You use it in three moves:
+
+1. **Build** the model: which layers, in which order.
+2. **<Term id="compile">Compile</Term>** it: which optimiser, which loss, and which numbers you want to watch.
+3. **Fit** it: which data, how many epochs, and which batch size.
+
+PyTorch has no `fit` of its own. In the PyTorch tab you write a small `Trainer` class with the same three moves, about forty lines of it. That is a good way to see that nothing magic happens inside. Libraries built on PyTorch offer ready trainers. This course has not run any of them.
+
+<Figure
+  name="fit-unrolled"
+  alt="Two columns joined row by row. For each epoch is set by epochs=20. For each batch of 32 rows is set by batch_size=32. Clear, predict and measure use the loss given to compile. Go backward and step use the optimiser given to compile. Measuring held-out data comes from validation_data. The list of losses is the History object."
+  caption="Every line of the lesson 8 loop has a place in the call. You state it, and fit does it."
+/>
+
+## Three ways to describe a network
+
+The first move has three styles in Keras. All three below make the same 64-32-10 network.
+
+<Figure
+  name="three-styles"
+  alt="Three panels, each showing the same network of 64, 32 and 10. Sequential: a list of layers, one way in and one way out. Functional: you call layers on outputs, which allows branches and joins. Subclass: your own call method, with any Python inside."
+  caption="One network, three ways to write it."
+/>
+
+A <Term id="sequential-model">Sequential model</Term> is a plain list. Use it when the data goes straight through, which covers a lot of models. With the <Term id="functional-api">functional API</Term> you call each layer on the output of an earlier one. You need it when the path splits or two paths join, as in the skip connections of lesson 14. A **subclass** is the style you know from PyTorch: you write the forward pass as code. Choose it when the path depends on the data, for example with an `if` or a loop of your own. Take the simplest style that can express your model, because Keras knows more about a list or a graph of layers than about your code. PyTorch has the list, `nn.Sequential`, and the subclass, and its tab shows those two.
+
+<LabCode region="build" />
+
+<LabOutput region="build" />
+
+The difference is 0. The style changes how you write the network, not what it computes.
+
+## Read the summary, then check it
+
+Before you train, look at what you built.
+
+<LabCode region="summary" />
+
+<LabOutput region="summary" />
+
+A dense layer has one weight for each pair of input and output, and one bias for each output. So the first layer has 64 × 32 + 32 = 2,080 parameters and the second has 32 × 10 + 10 = 330, together 2,410. Do this sum for your own models. A count that is ten times what you expected is often a wrong shape, and it is cheaper to find it now than after an hour of training.
+
+## Choose a loss that fits the labels
+
+`compile` states what to optimise. It runs nothing. The loss has to match two things: what the model puts out, and how the labels are written.
+
+Our model puts out raw scores, the <Term id="logit">logits</Term> of lesson 5. In Keras you say so with `from_logits=True`. Without it the loss expects probabilities. In PyTorch, `CrossEntropyLoss` always expects raw scores.
+
+The labels can be class numbers, such as 3, or <Term id="one-hot-encoding">one-hot</Term> rows, with a 1 in place 3 and 0 everywhere else. Keras has one loss for each: `SparseCategoricalCrossentropy` for numbers and `CategoricalCrossentropy` for rows. PyTorch uses one loss for both.
+
+<LabCode region="compile" />
+
+<LabOutput region="compile" />
+
+Both ways give 2.2961, close to the ln(10) = 2.303 of a model that has learnt nothing. The <Term id="metric">metric</Term>, here accuracy, is a different thing. The loss steers the training. The metric is for you to read. Accuracy could not steer anything, because it does not change at all when you nudge a weight a little.
+
+<QuickCheck id="q-labels" />
+
+## Fit, and read what comes back
+
+Now one call does the work. You also hand it a <Term id="validation-set">validation set</Term>: the 540 pictures that the training never learns from, measured after every epoch.
+
+<LabCode region="fit" />
+
+<LabOutput region="fit" />
+
+The rows are already in random order, and we keep that order (`shuffle=False`) so that both tabs show the same numbers. By default, `fit` shuffles the training data before each epoch, and in your own work that is what you want.
+
+What `fit` returns is the <Term id="training-history">training history</Term>: one list for the loss, one for the accuracy, and one more for each on the validation set. Read the columns together. Both losses fall, and the validation accuracy reaches 0.954.
+
+Now compare the last two lines. The history says that the training loss of epoch 20 was 0.1348. Measured again with the final weights, it is 0.1276. Both are right. The history averages the batches **while the weights are still moving**, so the early batches were measured with worse weights. The validation loss is measured after the epoch, with the weights standing still. Do not be surprised if a training loss in a history looks a little worse than it should, especially in the first epochs.
+
+<QuickCheck id="q-history" />
+
+## Callbacks: decisions written down in advance
+
+With your own loop you could watch the numbers and add an `if` wherever you liked. With `fit` you have handed the loop over. What you keep is the right to be called.
+
+A <Term id="callback">callback</Term> is a piece of your code that the loop calls at fixed moments: when training begins, at the end of every epoch, when training ends, and more. It can read the losses, save the weights, or ask the loop to stop.
+
+<Figure
+  name="callback-timeline"
+  alt="A timeline of one run. on_train_begin: forget the last run. Then the first epoch with its batches and validation. on_epoch_end: save if best, count patience. Then more epochs. At a later on_epoch_end a callback sets stop_training to True. on_train_end: put the best weights back."
+  caption="The loop owns the timeline. A callback only says what to do when its moment comes."
+/>
+
+<Fact id="hollywood" />
+
+Write the smallest version of this idea yourself.
+
+<PyRunner exercise="mini-fit" />
+
+## Stop early, and keep the best
+
+Why would a run need stopping? Give the network 128 hidden units and only 200 pictures. It can learn those by heart. The training loss keeps falling for as long as you let it, while the loss on the other 540 pictures stops getting better.
+
+Two callbacks handle this. A <Term id="checkpoint">checkpoint</Term> callback saves the weights whenever the validation loss is the lowest so far. <Term id="early-stopping">Early stopping</Term> ends the run when the validation loss has not improved for a number of epochs in a row. That number is the <Term id="patience">patience</Term>. A second setting, `min_delta`, is the smallest gain that counts as an improvement. It is 0 unless you say otherwise.
+
+<LabCode region="callbacks" />
+
+<LabOutput region="callbacks" />
+
+The best epoch was 63. The run waited 10 more epochs for something better, gave up after epoch 73 of the 150 it was allowed, and put the weights of epoch 63 back. Their loss on the validation set is the lowest in the whole history.
+
+Be honest about the size of the effect. The loss at epoch 73 was 0.2682, hardly worse than the best one, about 0.268. Here early stopping mostly saved time: the run did not spend the other 77 epochs. With other data or a longer run, the validation loss can climb a long way, and then the restored weights matter much more.
+
+The numbers also move with the random seed. We ran the same code with two other seeds, which changes the order of the pictures and the first weights. The best epoch was 66 with one and 19 with the other. No single number of epochs would have suited all three.
+
+`restore_best_weights` is off unless you ask for it. Leave it off and you keep the weights of the last epoch, which is `patience` epochs after the best one.
+
+Now write the counting rule yourself. It is only a few lines, and each comparison matters.
+
+<PyRunner exercise="patience-counter" />
+
+Patience is a bet. Too short, and a run that stands still for a while is cut off before it falls again. Too long, and you pay for epochs that bring nothing. Place that bet in the game. You see one practice run, you write the rules, and then you cannot touch anything.
+
+<Game slug="autopilot" />
+
+<QuickCheck id="q-patience" />
+
+<KeyIdea>
+A callback decides for you when you are not looking. Set patience from how long your loss really stands still, and keep the best weights.
+</KeyIdea>
+
+## Libraries do not agree on the defaults
+
+If you train the same network in both frameworks and get different results, look first at what you did not write.
+
+<LabCode region="defaults" />
+
+<LabOutput region="defaults" />
+
+Read the two tabs side by side. Plain SGD starts with a learning rate of 0.001 in PyTorch and 0.01 in Keras, ten times more. Adam's small guard number is 1e-8 in one and 1e-7 in the other. A new Keras `Dense` layer starts with zero biases, and a new PyTorch `Linear` layer does not. The weights are drawn from different ranges. A Keras `fit` shuffles and uses batches of 32. A PyTorch `DataLoader` does neither until you ask.
+
+None of these is wrong. When you compare two runs, write the settings out, as the lab does with the learning rate and the first weights.
+
+<Fact id="keras-backends" />
+
+## When to use fit, and when to write the loop
+
+Use `fit` when training is the usual thing: batches of examples, one loss, one optimiser. You get correct averaging, validation, a history and a stack of callbacks that many people have used before you.
+
+Write your own loop when a step is not the usual thing. In lesson 20, two networks take turns and each is trained against the other. A new idea about how to change the weights is another such case. There is also a middle road in Keras: override `train_step` in a subclass and keep `fit` for everything around it. That code is tied to one backend, and this course does not need it yet.
+
+<Fact id="horn" />
+
+## What you can do now, and what is still open
+
+Go back to the two readings. The copied loop said 0.5082 and the check said 0.5106, because a batch of 9 had the same vote as a batch of 32. `fit` weighs by rows, and so does the `Trainer` that you have read.
+
+Before you start a run with `fit`, ask yourself:
+
+- Does the loss match the output layer and the way the labels are written?
+- Does the parameter count in the summary match my own sum?
+- Which callback stops this run, and which weights will I hold when it does?
+
+One thing is open, and it is a big one. `fit` reported a validation accuracy of 0.954. But you used the validation set to choose when to stop and which weights to keep. Can you still believe the score it gives? [Lesson 10](/lessons/10-honest-evaluation/) takes that question apart.
+
+<KeyIdea>
+State the model, the loss and the rules, and let the loop run. Then check the numbers it hands back as if a stranger had written them.
+</KeyIdea>

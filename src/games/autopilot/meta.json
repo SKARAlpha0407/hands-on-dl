@@ -1,0 +1,19 @@
+{
+  "slug": "autopilot",
+  "title": "Autopilot",
+  "lesson": "09-fit-and-callbacks",
+  "blurb": "Study one practice run, set the early-stopping rules, then let go. The next run plays out on its own.",
+  "skill": "Choosing patience, a smallest improvement and a checkpoint",
+  "howto": [
+    "Look at the practice run. How long does the loss stand still before it falls again?",
+    "Set the patience, the smallest improvement that counts, and whether to keep the best weights.",
+    "Launch. A new run with the same shape and new noise plays out, and you cannot touch it.",
+    "Points are for low loss on new data at the end, and fewer points for wasted epochs. Three rounds."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag the slider, pick from the list, tick the box, press Launch" },
+    { "input": "Tab and arrow keys", "action": "Move between the rules and change them" },
+    { "input": "Enter or Space", "action": "Press the buttons" }
+  ],
+  "minutes": 4
+}

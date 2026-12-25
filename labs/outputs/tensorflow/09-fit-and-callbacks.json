@@ -1,0 +1,71 @@
+{
+  "id": "09-fit-and-callbacks",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/09-fit-and-callbacks.py",
+  "source_sha256": "ec6ff76f686e6f4d1e7f9c07a807d52ca0d6e5f1fecb0b52ebd6543a6fa59b07",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 6.9,
+  "regions": {
+    "data": {
+      "stdout": "1257 pictures to train on, 540 for validation\n",
+      "figures": [],
+      "seconds": 3.16
+    },
+    "averaging_bug": {
+      "stdout": "40 batches, the last one of 9 rows\nloss of the last batch:         0.3782\naverage of the batch averages:  0.5082\naverage over the rows:          0.5106\nall 1257 rows in one go:        0.5106\n",
+      "figures": [],
+      "seconds": 0.27
+    },
+    "build": {
+      "stdout": "largest difference between the three styles: 0.000000\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "summary": {
+      "stdout": "Model: \"sequential_1\"\n┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓\n┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃\n┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩\n│ dense_2 (Dense)                 │ (None, 32)             │         2,080 │\n├─────────────────────────────────┼────────────────────────┼───────────────┤\n│ dense_3 (Dense)                 │ (None, 10)             │           330 │\n└─────────────────────────────────┴────────────────────────┴───────────────┘\n Total params: 2,410 (9.41 KB)\n Trainable params: 2,410 (9.41 KB)\n Non-trainable params: 0 (0.00 B)\nby hand: (64 * 32 + 32) + (32 * 10 + 10) = 2410\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "compile": {
+      "stdout": "labels as class numbers, (540,): loss 2.2961\nlabels as one-hot rows, (540, 10): loss 2.2961\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "fit": {
+      "stdout": "epoch    loss  val_loss  val_accuracy\n    1  2.1896    2.0562         0.524\n    2  1.8332    1.5803         0.698\n    5  0.6040    0.5461         0.878\n   10  0.2546    0.2618         0.920\n   20  0.1348    0.1574         0.954\ntraining loss, measured again after epoch 20: 0.1276\n",
+      "figures": [],
+      "seconds": 0.96
+    },
+    "callbacks": {
+      "stdout": "stopped after epoch 73 of 150\nbest epoch: 63, validation loss 0.2675\nat the last epoch run: 0.2682\nafter restoring the best weights: 0.2675\ntraining loss at the end: 0.0082\n",
+      "figures": [
+        {
+          "file": "callbacks-1.png",
+          "alt": "Validation loss is lowest at epoch 63, then stays flat. Training loss keeps falling, validation loss levels off. Horizontal axis: epoch, vertical axis: loss.",
+          "sha256": "f243f805ea3816c230a6ee7243775a2b916477dc240ce98fcbdf2f88c286358a",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 2.49
+    },
+    "defaults": {
+      "stdout": "SGD learning rate: 0.01\nAdam eps: 1e-07\nlargest first weight of Dense(32) on 64 inputs: 0.250\nlargest first bias: 0.000\nfit: batch size 32, shuffle True, unless you say otherwise\nthe loss takes probabilities unless you set from_logits=True\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "bb6c496deb39225ce34b7c128fd6b11d3d0125a7b5f7c2c29e67130255d31ca7"
+}

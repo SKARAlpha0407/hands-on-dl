@@ -1,0 +1,70 @@
+{
+  "id": "09-fit-and-callbacks",
+  "framework": "pytorch",
+  "source": "labs/pytorch/09-fit-and-callbacks.py",
+  "source_sha256": "4631e9f4950f7ed0ab25b153987cb220e8222d9e40fb7f70813792be8199447a",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 2.9,
+  "regions": {
+    "data": {
+      "stdout": "1257 pictures to train on, 540 for validation\n",
+      "figures": [],
+      "seconds": 1.85
+    },
+    "averaging_bug": {
+      "stdout": "40 batches, the last one of 9 rows\nloss of the last batch:         0.3782\naverage of the batch averages:  0.5082\naverage over the rows:          0.5106\nall 1257 rows in one go:        0.5106\n",
+      "figures": [],
+      "seconds": 0.68
+    },
+    "build": {
+      "stdout": "largest difference between the two styles: 0.000000\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "summary": {
+      "stdout": "layer 0: Linear(in_features=64, out_features=32, bias=True)   2080\nlayer 2: Linear(in_features=32, out_features=10, bias=True)    330\ntotal parameters: 2410\nby hand: (64 * 32 + 32) + (32 * 10 + 10) = 2410\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "compile": {
+      "stdout": "labels as class numbers, (540,): loss 2.2961\nlabels as one-hot rows, (540, 10): loss 2.2961\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "fit": {
+      "stdout": "epoch    loss  val_loss  val_accuracy\n    1  2.1896    2.0562         0.524\n    2  1.8332    1.5803         0.698\n    5  0.6040    0.5461         0.878\n   10  0.2546    0.2618         0.920\n   20  0.1348    0.1574         0.954\ntraining loss, measured again after epoch 20: 0.1276\n",
+      "figures": [],
+      "seconds": 0.12
+    },
+    "callbacks": {
+      "stdout": "stopped after epoch 73 of 150\nbest epoch: 63, validation loss 0.2676\nat the last epoch run: 0.2682\nafter restoring the best weights: 0.2676\ntraining loss at the end: 0.0082\n",
+      "figures": [
+        {
+          "file": "callbacks-1.png",
+          "alt": "Validation loss is lowest at epoch 63, then stays flat. Training loss keeps falling, validation loss levels off. Horizontal axis: epoch, vertical axis: loss.",
+          "sha256": "89c2bcbda2cd009fda4349b90a390030ddd7e890ac390fdaa2bb5f9de1c2fa79",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.17
+    },
+    "defaults": {
+      "stdout": "SGD learning rate: 0.001\nAdam eps: 1e-08\nlargest first weight of Linear(64, 32): 0.125\nlargest first bias: 0.123\nDataLoader batch size: 1\nDataLoader shuffles: False\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "6e1d09226889ffbe248dbe2298f8bfa7c81f2b8cdcc1b4815cf03d6a1261897d"
+}

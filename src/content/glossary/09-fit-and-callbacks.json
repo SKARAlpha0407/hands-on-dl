@@ -1,0 +1,71 @@
+{
+  "lesson": "09-fit-and-callbacks",
+  "terms": [
+    {
+      "id": "compile",
+      "term": "Compile",
+      "short": "The Keras call that fixes the optimiser, the loss and the metrics before training. Do not mix it up with torch.compile, which makes a PyTorch model run faster.",
+      "also": ["model.compile"]
+    },
+    {
+      "id": "fit-method",
+      "term": "Fit method",
+      "short": "The Keras call that runs the whole training loop for you: batches, gradients, updates, epochs and the check on held-out data.",
+      "also": ["model.fit"]
+    },
+    {
+      "id": "callback",
+      "term": "Callback",
+      "short": "A function that the training loop calls at fixed moments, such as the end of every epoch. It can save the weights, write a log or stop the run.",
+      "also": ["hook"]
+    },
+    {
+      "id": "metric",
+      "term": "Metric",
+      "short": "A number that people read to judge a model, such as accuracy. It does not steer the training. That is the job of the loss.",
+      "also": ["evaluation measure"]
+    },
+    {
+      "id": "training-history",
+      "term": "Training history",
+      "short": "The record that fit returns: the loss and every metric after each epoch, for the training data and for the validation set.",
+      "also": ["History object"]
+    },
+    {
+      "id": "sequential-model",
+      "term": "Sequential model",
+      "short": "A model written as a plain list of layers, each one feeding the next. It has one input, one output and no branches.",
+      "also": ["Sequential"]
+    },
+    {
+      "id": "functional-api",
+      "term": "Functional API",
+      "short": "The Keras style in which you call each layer on the output of another one. The model can then branch, join, or take several inputs.",
+      "also": ["functional model"]
+    },
+    {
+      "id": "validation-set",
+      "term": "Validation set",
+      "short": "Held-out data that you look at while you train, to choose settings and to decide when to stop.",
+      "also": ["validation data", "development set", "dev set"]
+    },
+    {
+      "id": "checkpoint",
+      "term": "Checkpoint",
+      "short": "A saved copy of the weights from one moment in training. With it you can go back to the best moment, or carry on after a crash.",
+      "also": ["snapshot"]
+    },
+    {
+      "id": "early-stopping",
+      "term": "Early stopping",
+      "short": "Ending a run when the validation loss has stopped getting better, and going back to the weights that did best.",
+      "also": []
+    },
+    {
+      "id": "patience",
+      "term": "Patience",
+      "short": "How many epochs in a row early stopping waits for an improvement before it ends the run.",
+      "also": []
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "lesson": "09-fit-and-callbacks",
+  "facts": [
+    {
+      "id": "hollywood",
+      "title": "Don't call us, we'll call you",
+      "body": "Martin Fowler gives the idea behind callbacks a longer name, Inversion of Control, and notes that it is also known as the Hollywood Principle: \"Don't call us, we'll call you\". In a framework, it is the framework that calls your code, not the other way round.",
+      "source": { "title": "Martin Fowler: Inversion of Control", "url": "https://martinfowler.com/bliki/InversionOfControl.html" }
+    },
+    {
+      "id": "keras-backends",
+      "title": "Keras can run on top of PyTorch",
+      "body": "Keras 3 is a full rewrite that can run on top of JAX, TensorFlow or PyTorch, and of OpenVINO for making predictions only. This course runs it on TensorFlow and has not tried the others.",
+      "source": { "title": "Keras: Introducing Keras 3.0", "url": "https://keras.io/keras_3/" }
+    },
+    {
+      "id": "horn",
+      "title": "Keras means horn",
+      "body": "The name is the ancient Greek word for horn. It points to an image from the Odyssey: deceiving dreams arrive through a gate of ivory, and dreams that announce what will come to pass arrive through a gate of horn.",
+      "source": { "title": "Keras: About Keras 3", "url": "https://keras.io/getting_started/about/" }
+    }
+  ]
+}
