@@ -2,7 +2,7 @@
   "id": "11-overfitting-and-regularisation",
   "framework": "tensorflow",
   "source": "labs/tensorflow/11-overfitting-and-regularisation.py",
-  "source_sha256": "dd9506b4c44ae301bda842e1a1eaa445514f4443cf394b227f32d175861df801",
+  "source_sha256": "8c9a2e91f4162d3034d2df291002e49dd0180d668dcfe473542ccdd7acf4daa6",
   "smoke": false,
   "python": "3.11.16",
   "versions": {
@@ -11,17 +11,17 @@
     "scikit-learn": "1.9.1",
     "matplotlib": "3.11.2"
   },
-  "seconds": 25.8,
+  "seconds": 26.1,
   "regions": {
     "data": {
       "stdout": "train 300, validation 270, test 270\nwrong labels in the training set: 60\n",
       "figures": [],
-      "seconds": 4.45
+      "seconds": 3.09
     },
     "memorise": {
       "stdout": "seed  fits labels  fits wrong ones  test accuracy\n  11         1.00             1.00           0.79\n1011         1.00             1.00           0.83\n2011         1.00             1.00           0.78\n",
       "figures": [],
-      "seconds": 4.39
+      "seconds": 4.45
     },
     "learning_curves": {
       "stdout": "epoch  training loss  validation loss\n    1          1.812            1.751\n    5          1.110            0.877\n   44          0.295            0.561\n   50          0.240            0.605\n  100          0.046            0.709\n  150          0.021            0.774\nvalidation accuracy: 0.84 at the best epoch, 0.78 at the end\n",
@@ -33,22 +33,22 @@
           "text_px": 38.9
         }
       ],
-      "seconds": 0.11
+      "seconds": 0.1
     },
     "weight_decay": {
       "stdout": "decay  fits labels  validation loss (seed 11)\n    0         1.00            0.774\n0.001         1.00            0.712\n 0.01         0.87            0.627\n  0.1         0.24            2.054\nchosen by validation loss: 0.01\n",
       "figures": [],
-      "seconds": 6.41
+      "seconds": 7.71
     },
     "dropout": {
       "stdout": "rate  fits labels  validation loss (seed 11)\n   0         1.00            0.774\n 0.2         1.00            0.677\n 0.5         0.97            0.549\n 0.8         0.80            0.679\nchosen by validation loss: 0.5\n",
       "figures": [],
-      "seconds": 6.46
+      "seconds": 6.81
     },
     "mode_switch": {
       "stdout": "training mode: values [0.0, 2.0] mean 1.01\nevaluation mode: values [1.0]\ntraining mode, two calls: 80 of 270 answers differ\ntest accuracy 0.75 with dropout on, 0.84 off\nevaluation mode, two calls give the same scores: True\n",
       "figures": [],
-      "seconds": 0.02
+      "seconds": 0.01
     },
     "augment": {
       "stdout": "seed  fits labels  validation loss\n  11         0.97            0.511\n1011         0.98            0.442\n2011         0.96            0.477\n",
@@ -60,7 +60,7 @@
           "text_px": 38.9
         }
       ],
-      "seconds": 3.86
+      "seconds": 3.8
     },
     "early_stop": {
       "stdout": "seed  best epoch  test at best  test at the end\n  11          44          0.85             0.79\n1011          33          0.88             0.83\n2011          39          0.85             0.78\n",
@@ -77,7 +77,7 @@
           "text_px": 38.9
         }
       ],
-      "seconds": 0.06
+      "seconds": 0.05
     },
     "checks": {
       "stdout": "All checks passed.\n",
@@ -85,5 +85,5 @@
       "seconds": 0.0
     }
   },
-  "output_sha256": "a4b9cfbfee79eb15b2a2583fc6beb1358070b41e12cbd67153a25e646d712e59"
+  "output_sha256": "570ce48a97a5f4259bd564c8bb97fa2ffe577a3e683c21d063fc8f221e1e243a"
 }
