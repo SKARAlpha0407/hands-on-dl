@@ -1,0 +1,272 @@
+{
+  "lesson": "18-tiny-gpt",
+  "checks": [
+    {
+      "id": "q-shift",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "The input window is `the hu`. What is the target window, if the text goes on with `t`?",
+      "options": [
+        {
+          "text": "`he hut`",
+          "correct": true,
+          "why": "Right. Every target is the character one place after its input."
+        },
+        {
+          "text": "`the hu`",
+          "correct": false,
+          "why": "Then the model would only have to copy its input."
+        },
+        {
+          "text": "`t`",
+          "correct": false,
+          "why": "That is the target of the last position only. Every position has one."
+        },
+        {
+          "text": "`the hut`",
+          "correct": false,
+          "why": "Input and target have the same length, so the first character drops out."
+        }
+      ],
+      "explanation": "The target is the input moved one place later, so each position is asked for its next character."
+    },
+    {
+      "id": "q-temperature",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "You lower the temperature from 1 to 0.5. What happens to the probabilities of the next character?",
+      "options": [
+        {
+          "text": "The likely ones become likelier, and the order stays",
+          "correct": true,
+          "why": "Right. Dividing by 0.5 doubles every gap between scores."
+        },
+        {
+          "text": "Every probability is halved",
+          "correct": false,
+          "why": "The scores are divided, not the probabilities, which must still add up to 1."
+        },
+        {
+          "text": "They move closer together",
+          "correct": false,
+          "why": "That is what a temperature above 1 does."
+        },
+        {
+          "text": "Only the k best characters keep any",
+          "correct": false,
+          "why": "That is top-k. Temperature removes no character."
+        }
+      ],
+      "explanation": "Temperature divides the raw scores before softmax. Below 1 it widens the gaps, above 1 it shrinks them."
+    },
+    {
+      "id": "q-copied",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "A generator writes 200 valid log lines. 90% of them stand word for word in its training text, which covers 9% of the possible lines. What do you conclude?",
+      "options": [
+        {
+          "text": "It mostly repeats training lines and invents little",
+          "correct": true,
+          "why": "Right. Free invention would hit the training set about 9% of the time."
+        },
+        {
+          "text": "It is excellent, since valid lines are what counts",
+          "correct": false,
+          "why": "Validity says nothing about whether a line is new."
+        },
+        {
+          "text": "Nothing, since any model copies that much by chance",
+          "correct": false,
+          "why": "Chance here is about 9%, far below 90%."
+        }
+      ],
+      "explanation": "Compare the share of copies with the share that chance would give. A large excess points to memorisation."
+    }
+  ],
+  "questions": [
+    {
+      "id": "windows",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "A text has 100 tokens and the context is 8. How many different input windows with a full target exist?",
+      "answer": 92,
+      "tolerance": 0.5,
+      "verify": "100 - 8",
+      "explanation": "A window needs 9 tokens, 8 of input and one more for the last target. It can start at 100 - 8 = 92 places."
+    },
+    {
+      "id": "examples",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A batch has 16 windows of 32 tokens. How many next-token predictions enter the loss?",
+      "answer": 512,
+      "tolerance": 0.5,
+      "verify": "16 * 32",
+      "explanation": "Every position of every window is an example."
+    },
+    {
+      "id": "positions",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "You remove the position embedding from a model with one block. What can it no longer tell apart at the last position?",
+      "options": [
+        {
+          "text": "Two orders of the same earlier tokens",
+          "correct": true,
+          "why": "Right. Attention over one block sees a set of earlier tokens, not their order."
+        },
+        {
+          "text": "Two different last tokens",
+          "correct": false,
+          "why": "The last token still has its own embedding and makes its own query."
+        },
+        {
+          "text": "Past tokens from future ones",
+          "correct": false,
+          "why": "The causal mask still blocks the future."
+        },
+        {
+          "text": "Short inputs from long ones, which now crash",
+          "correct": false,
+          "why": "Nothing crashes. The embeddings of the tokens do not depend on length."
+        }
+      ],
+      "explanation": "Attention weighs earlier tokens by their content. Without positions, swapping two of them changes nothing in a single block."
+    },
+    {
+      "id": "leak",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "During training the loss falls almost to 0, far below the floor that chance allows. What do you check first?",
+      "options": [
+        {
+          "text": "Whether later tokens change earlier outputs",
+          "correct": true,
+          "why": "Right. A missing causal mask lets the model read its target from the input."
+        },
+        {
+          "text": "Whether the learning rate is too small",
+          "correct": false,
+          "why": "A small rate makes the loss fall slowly, not below what is possible."
+        },
+        {
+          "text": "Whether the temperature was too low",
+          "correct": false,
+          "why": "Temperature is used when writing, not in the training loss."
+        }
+      ],
+      "explanation": "A loss below what chance permits means that the answer leaks into the input."
+    },
+    {
+      "id": "uniform",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "A tokeniser has 30 tokens. What loss does a model get that gives each the same probability? Two decimals.",
+      "answer": 3.4,
+      "tolerance": 0.01,
+      "verify": "math.log(30)",
+      "explanation": "The loss is -ln(1/30) = ln(30) = 3.40."
+    },
+    {
+      "id": "perplexity",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "The average loss is 0.7. What is the perplexity? Two decimals.",
+      "answer": 2.01,
+      "tolerance": 0.01,
+      "verify": "math.exp(0.7)",
+      "explanation": "Perplexity is the exponential of the average loss: e to the 0.7 is 2.01."
+    },
+    {
+      "id": "odds",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Two tokens have the scores 2 and 0. At temperature 2, what probability does the first get? Two decimals.",
+      "answer": 0.73,
+      "tolerance": 0.01,
+      "verify": "math.exp(1) / (math.exp(1) + 1)",
+      "explanation": "The scores become 1 and 0, and softmax gives e / (e + 1) = 0.73."
+    },
+    {
+      "id": "topk",
+      "type": "multi",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Which statements about top-k sampling with k = 3 are true?",
+      "options": [
+        {
+          "text": "A token ranked fourth is never drawn",
+          "correct": true,
+          "why": "Its probability is set to 0."
+        },
+        {
+          "text": "The three kept probabilities add up to 1 again",
+          "correct": true,
+          "why": "Softmax runs over what is left."
+        },
+        {
+          "text": "The three kept tokens become equally likely",
+          "correct": false,
+          "why": "Their scores keep their gaps, so their ratios stay."
+        },
+        {
+          "text": "It changes the weights of the model",
+          "correct": false,
+          "why": "It is applied to the scores while writing. Nothing is trained."
+        }
+      ],
+      "explanation": "Top-k removes the tail and leaves the ratios among the kept tokens as they were."
+    },
+    {
+      "id": "fluent",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "warmup",
+      "prompt": "A generated line reads `Ada: 15 km to Red Ford in fog, easy.` What is wrong, and what finds it?",
+      "options": [
+        {
+          "text": "The grade, found by a check of the content",
+          "correct": true,
+          "why": "Right. 15 km is hard, and only a rule about the content shows it."
+        },
+        {
+          "text": "The form, found by comparing with the pattern",
+          "correct": false,
+          "why": "The form is perfect. That is why it looks right."
+        },
+        {
+          "text": "Nothing, since the model gave it a high score",
+          "correct": false,
+          "why": "A likely line can still be false."
+        }
+      ],
+      "explanation": "Fluent text can be false. Test what it says as well as how it looks."
+    },
+    {
+      "id": "loop",
+      "type": "order",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "Put the steps of writing one new character in order.",
+      "items": [
+        "Feed the last tokens of the text to the model",
+        "Take the raw scores at the last position",
+        "Divide by the temperature and apply softmax",
+        "Draw one token",
+        "Append it to the text"
+      ],
+      "explanation": "The model predicts, you pick, you append, and then the same question is asked about the longer text."
+    }
+  ]
+}

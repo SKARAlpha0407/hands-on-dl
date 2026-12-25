@@ -1,0 +1,48 @@
+---
+id: 18-tiny-gpt
+title: Your GPT, your sampler
+summary: "Cut text into inputs and targets, build a small GPT that cannot look ahead, and write the loop that generates with temperature and top-k."
+minutes: 90
+hasCode: true
+---
+
+## Think first
+
+**1.** A model of 40 tokens starts training with a loss of 9. What does that tell you?
+
+<Details summary="Show answer">
+A model without a clue scores ln(40) = 3.69. A first loss of 9 means that it starts out sure of wrong answers. Look at the size of the first output weights, and at whether the targets are what you think.
+</Details>
+
+**2.** Your loss reaches 0.01 on text in which chance alone forbids anything below 0.25. Name the likeliest cause.
+
+<Details summary="Show answer">
+The future leaks. Either the causal mask is missing or wrong, or the target is the input itself. Change one later token and see whether an earlier output moves.
+</Details>
+
+**3.** Two scores are 3 and 1. What is the probability of the second at temperature 1, and at temperature 2?
+
+<Details summary="Show answer">
+At 1 the gap is 2, so it gets 1 / (1 + e²) = 0.12. At 2 the gap is 1, so it gets 1 / (1 + e) = 0.27.
+</Details>
+
+**4.** Your model writes only valid lines. Why is that not yet success?
+
+<Details summary="Show answer">
+The lines may be few and repeated, or copied from the training text. Also count different lines and copies, and compare the copies with what chance would give.
+</Details>
+
+## Code: a GPT and a sampler
+
+Fill in the [starter file](#starter-files).
+
+1. `make_windows(ids, context)`, every input window with its target.
+2. `TinyGPT(config)`, with token and position embeddings, pre-norm blocks, a last layer norm and an output layer. You may use the attention layer of your framework.
+3. `generate(model, prompt, n, temperature, top_k, seed)`.
+
+You are done when all tests pass. They check that the targets line up, that later tokens cannot change earlier outputs, that 200 steps of training bring the held-out loss under 70% of the pair model's, and that `generate` keeps to the top k, the temperature, the context and the seed.
+
+## Go further
+
+- Write a LoRA layer around a linear layer: freeze the old weights, add `A @ B` with a small rank and `B` filled with 0. Check that its first output equals that of the old layer, and count the numbers that train.
+- Set `context` to 16 in the lab, train again, and count the valid lines. The grade stands far from the distance. Find the number that it depends on, and see whether the model can still reach it.

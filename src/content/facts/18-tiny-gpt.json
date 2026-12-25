@@ -1,0 +1,41 @@
+{
+  "lesson": "18-tiny-gpt",
+  "facts": [
+    {
+      "id": "bpe-compression",
+      "title": "A compression trick that cuts words",
+      "body": "In 2015 Sennrich and two colleagues had a problem in machine translation: rare and unknown words. Their answer was to write such words as sequences of smaller units. To find the units they used byte pair encoding, which was known as a way to compress data.",
+      "source": {
+        "title": "Sennrich and others, Neural Machine Translation of Rare Words with Subword Units (2015)",
+        "url": "https://arxiv.org/abs/1508.07909"
+      }
+    },
+    {
+      "id": "gpt2-extraction",
+      "title": "Phone numbers came back out",
+      "body": "Researchers queried GPT-2, a model trained on public web pages, and got back hundreds of pieces of its training text word for word. Among them were names, phone numbers and email addresses. Each of these had appeared in only one document. They also found that larger models were more vulnerable than smaller ones.",
+      "source": {
+        "title": "Carlini and others, Extracting Training Data from Large Language Models (2020)",
+        "url": "https://arxiv.org/abs/2012.07805"
+      }
+    },
+    {
+      "id": "lora-size",
+      "title": "Ten thousand times fewer numbers to train",
+      "body": "The authors of LoRA worked with GPT-3, which has 175 billion parameters. Compared with training all of them further, their method could cut the number of trained parameters by up to 10,000 times, and the memory needed on the graphics card by 3 times.",
+      "source": {
+        "title": "Hu and others, LoRA: Low-Rank Adaptation of Large Language Models (2021)",
+        "url": "https://arxiv.org/abs/2106.09685"
+      }
+    },
+    {
+      "id": "likeliest-is-dull",
+      "title": "Why the likeliest words make dull text",
+      "body": "You might expect the best text from always choosing what a good language model finds likely. Holtzman and others reported in 2019 that for open-ended writing this gives text that is bland and strangely repetitive. They proposed to draw from a small set of likely tokens instead.",
+      "source": {
+        "title": "Holtzman and others, The Curious Case of Neural Text Degeneration (2019)",
+        "url": "https://arxiv.org/abs/1904.09751"
+      }
+    }
+  ]
+}

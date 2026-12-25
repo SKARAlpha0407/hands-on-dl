@@ -1,0 +1,19 @@
+{
+  "slug": "next-letter",
+  "title": "Next Letter, Please",
+  "lesson": "18-tiny-gpt",
+  "blurb": "Name the hidden next character of a trail log. Wrong guesses cost points, and so does more context. Race three models that see one letter, four letters and the whole line.",
+  "skill": "Context moves the right next character up the list",
+  "howto": [
+    "A character of a trail log is hidden. You see the one before it. Guess until you hit it.",
+    "Each wrong guess costs one point. Each further letter that you uncover costs one point too.",
+    "Uncover when the last letter leaves many choices open, and guess when the field guide already narrows them down.",
+    "Three rounds of four. After each letter, see how far down their own lists the three models found it."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Press a character, or the button that uncovers one more" },
+    { "input": "Keyboard", "action": "Type the character you guess. Left arrow uncovers one more" },
+    { "input": "Tab and Enter", "action": "Reach and press any button" }
+  ],
+  "minutes": 5
+}

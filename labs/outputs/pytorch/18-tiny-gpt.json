@@ -1,0 +1,81 @@
+{
+  "id": "18-tiny-gpt",
+  "framework": "pytorch",
+  "source": "labs/pytorch/18-tiny-gpt.py",
+  "source_sha256": "b5dbbad5d4c0ffba25dc00f2d84bb6309600ceb6c45d6902eb2435202bb2116d",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 20.1,
+  "regions": {
+    "corpus": {
+      "stdout": "Kofi: 5 km to Owl Rock in wind, fair.\nKofi: 7 km to the old mill in sun, fair.\nLena: 14 km to High Moor in snow, hard.\n58,139 characters to train on, 11,572 held out\n53 different characters\n16,416 different lines are possible\n",
+      "figures": [],
+      "seconds": 0.04
+    },
+    "batches": {
+      "stdout": "input:  'Kofi: 5 km to Owl Rock i'\ntarget: 'ofi: 5 km to Owl Rock in'\none window holds 64 examples, one at every position\nheld-out text: 180 windows, 11,520 characters to predict\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "baseline": {
+      "stdout": "Guno he i: ine h hain hutod, to km t in km Pin, Br\nIn s: tord, km Rearn he i: tord, Lo thain h Pa: fi\nIngen ilun 2 rd fard.\nloss of uniform guessing: 3.97\nloss of the pair model:   1.58\nlowest loss to hope for:  0.25\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "model": {
+      "stdout": "240,245 parameters\nscores for one window: (1, 64, 53)\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "causal_check": {
+      "stdout": "change before position 40: 0.000000\nposition 40 onwards changed: True\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "train": {
+      "stdout": "first loss 4.31, ln(53) = 3.97\nheld-out loss after 600 steps: 0.29\nperplexity: 1.34, pair model: 4.87\n",
+      "figures": [
+        {
+          "file": "train-1.png",
+          "alt": "The training loss falls below the pair model towards the floor. The GPT passes the pair model. Horizontal axis: step, vertical axis: training loss.",
+          "sha256": "bc2471404308f7cff32484eed5ac10e329b5a2844f5aed6fbf94129b0cc10b06",
+          "text_px": 27.8
+        }
+      ],
+      "seconds": 14.69
+    },
+    "sample": {
+      "stdout": "Hana: 3 km to Red Ford in snow, easy.\nDev: 9 km to Elk Lake in wind, fair.\nAda: 9 km to the tarn in hail, fair.\nAda: 17 km to the tarn in sun, hard.\nJuno: 13 km to Owl Rock in rain, hard.\n",
+      "figures": [],
+      "seconds": 0.05
+    },
+    "temperature": {
+      "stdout": "--- temperature 0.05\nElif: 14 km to the tarn in sun, hard.\nElif: 17 km to the old mill in snow, hard.\nHana: 15 km to the tarn in sun, hard.\n--- temperature 0.5\nDev: 17 km to the hut in wind, hard.\nElif: 18 km to Pine Ridge in rain, hard.\nJuno: 12 km to High Moor in rain, hard.\n--- temperature 1.0\nDev: 6 km to Fox Pass in wind, fair.\nDev: 13 km to Long Bridge in rain, hard.\nJuno: 12 km to Fox Pass in snow, hard.\n--- temperature 1.2\nDev: 7 km to Fox Pass in wind, fair.\nDev: 13 km to High Moor in wind, hard.\nJuno: 12 km to Fox Pass in snow, hard.\n--- temperature 2.0\nDev: 8 km to Fox PPass inin sun, faiir.kaf: 3 km k\nDev: 3 km Long Bridge in f7 4 km to , easy.\nKofi: 12 km to Fo8hhrd M ElilC, hard.\n--- temperature 2.0, top-k 3\nCleo: 7 km taro Caun, fair.\nCleo: 17 km to Long Bridge in wind,  hard.\nHana: 15 km to Long Brid in rain, hard.\n",
+      "figures": [],
+      "seconds": 3.76
+    },
+    "measure": {
+      "stdout": "temperature     valid  copied  different\n0.05             100%     24%         50\n0.5              100%     10%        196\n1.0               91%      6%        200\n1.2               64%      6%        200\n2.0                0%      0%        200\n2.0, top-k 3      29%      2%        192\npair model: 0% of 200 lines are valid\neach temperature wrote 200 lines\n",
+      "figures": [
+        {
+          "file": "measure-1.png",
+          "alt": "The share of valid lines falls as the temperature rises. More temperature, more broken lines. Horizontal axis: temperature, vertical axis: lines that obey the rules, %.",
+          "sha256": "5e174df18e48214960c44ba3177a7fc2487680381443260198cf165a564138a6",
+          "text_px": 27.8
+        }
+      ],
+      "seconds": 0.06
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "0fab949aa621ab4496b4995d353128949900b8965c48ff89d8a00b9e90ac33a6"
+}

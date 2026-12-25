@@ -1,0 +1,9 @@
+.game-next-letter .status { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.game-next-letter .status p { margin: 0; }
+.game-next-letter .title { font-weight: 700; }
+.game-next-letter .guide { font-size: 0.9rem; margin: 0.75rem 0; }
+.game-next-letter .guide p { margin: 0.3rem 0; }
+.game-next-letter .line { font-family: var(--font-code); font-size: 1.4rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); padding: 0.6rem 0.8rem; }
+.game-next-letter .keys { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.75rem 0; }
+.game-next-letter .keys button { min-width: 2.4rem; min-height: 2.4rem; font-family: var(--font-code); font-size: 1.05rem; color: var(--ink); background: var(--surface); border: 1px solid var(--ink); border-radius: 4px; cursor: pointer; }
+.game-next-letter .keys button:disabled { opacity: 0.35; text-decoration: line-through; cursor: default; }

@@ -1,0 +1,244 @@
+---
+id: 18-tiny-gpt
+order: 18
+part: images-and-language
+title: "Build a tiny GPT"
+summary: "Stack your transformer blocks into a model that predicts the next character, train it on your laptop, let it write, and check by code whether what it writes is right."
+minutes: 90
+objectives:
+  - Turn text into input and next-character target pairs
+  - Assemble a small GPT from embeddings, blocks and an output layer
+  - Beat uniform guessing and a character-pair model on held-out text
+  - Generate text with temperature and top-k, and explain what each changes
+  - Measure how much of the output is valid, and how much is copied
+prerequisites: [12-optimisers-and-schedules, 14-debugging-and-tuning, 16-embeddings-and-recurrence, 17-attention-and-transformers]
+game: next-letter
+hasLab: true
+sources:
+  - title: "Sennrich and others: Neural machine translation of rare words with subword units (2015)"
+    url: https://arxiv.org/abs/1508.07909
+  - title: "Holtzman and others: The curious case of neural text degeneration (2019)"
+    url: https://arxiv.org/abs/1904.09751
+  - title: "Ouyang and others: Training language models to follow instructions with human feedback (2022)"
+    url: https://arxiv.org/abs/2203.02155
+  - title: "Carlini and others: Extracting training data from large language models (2020)"
+    url: https://arxiv.org/abs/2012.07805
+  - title: "Hu and others: LoRA, low-rank adaptation of large language models (2021)"
+    url: https://arxiv.org/abs/2106.09685
+---
+
+## It looks like a trail log
+
+The mountain hut keeps trail logs, and you want a program that writes new ones. Here is a first try. It looks at one character, asks which characters tend to follow it, and draws one of them. Then it does the same again. These are three lines that it wrote:
+
+```text
+Guno he i: ine h hain hutod, to km t in km Pin, Br
+In s: tord, km Rearn he i: tord, Lo thain h Pa: fi
+Ingen ilun 2 rd fard.
+```
+
+The colons, the "km" and the commas are there. Nothing else is. There is no walker called Guno, no distance and no grade. Of 200 such lines, the lab found 0% that obey the rules of the log.
+
+The program forgets too much. When it stands on a space, it cannot know whether a name, a distance or a place comes next. In this lesson you build a model that looks back up to 64 characters, out of the blocks from [lesson 17](/lessons/17-attention-and-transformers/). It is a small relative of the GPT models.
+
+## One question, asked again and again
+
+A <Term id="language-model">language model</Term> reads the text so far and gives a probability to every token that may come next. A <Term id="tokeniser">tokeniser</Term> decides what a token is. Ours is as simple as possible: one character is one token.
+
+The logs are made up, by a short grammar in the lab. The grade follows from the distance: `easy` below 5 km, `fair` below 10, `hard` from 10 on. We know the rules, so code can check what a model writes. With real text you rarely can.
+
+<LabCode region="corpus" />
+
+<LabOutput region="corpus" />
+
+There are 16,416 possible lines, and training sees 1,500 draws from them. Each of the 300 held-out lines appears nowhere in the training text.
+
+Where do the targets come from? From the text itself. Take a stretch of characters as the input. The target is the same stretch, moved one place later.
+
+<Figure
+  name="shifted-by-one"
+  alt="Two rows of boxes. The input row spells Ada, colon, space, 3, space, k. The target row is the same text moved one place: da, colon, space, 3, space, km. An arrow leads from each input box down to its target."
+  caption="Eight positions, eight questions, and the answers are already in the text."
+/>
+
+<LabCode region="batches" />
+
+<LabOutput region="batches" />
+
+The number 64 is the <Term id="context-window">context window</Term> of our model, the most that it can see at once. Every position in a window is its own example: at position 5 the model predicts character 6 from the first five. One batch of 32 windows therefore holds 32 × 64 = 2,048 questions.
+
+<PyRunner exercise="shift-targets" />
+
+<QuickCheck id="q-shift" />
+
+## Set the bar first
+
+Before you train anything, work out what a poor model scores. The loss is the cross-entropy of [lesson 5](/lessons/05-neurons-and-classification/): minus the logarithm of the probability given to the true next character, averaged over all positions.
+
+A model without a clue gives each of the 53 characters the same probability. Its loss is ln(53) = 3.97. The model from the opening is a <Term id="bigram-model">bigram model</Term>: a table of 53 rows and 53 columns, filled by counting pairs. We start every count at 1, so that no pair gets probability 0.
+
+<LabCode region="baseline" />
+
+<LabOutput region="baseline" />
+
+There is also a lowest loss to hope for. The name, the distance, the place and the weather are pure chance: 12 × 19 × 12 × 6 = 16,416 choices, each equally likely. No model can guess them before they begin. Everything else follows from them. Spread the surprise of one line, ln(16,416) = 9.71, over its characters, and about 0.25 for each character remains.
+
+So the pair model sits at 1.58, and the floor at 0.25. Your GPT has to live between them.
+
+<PyRunner exercise="pair-model" />
+
+## Put the blocks together
+
+The model is a short chain. A table holds one <Term id="embedding">embedding</Term> for each character, and a second table holds one for each position, because attention alone does not know the order. Their sum goes through two blocks. Each block is the one from lesson 17: layer norm, attention with a <Term id="causal-mask">causal mask</Term> and a skip connection, then layer norm, a small network and another skip. A last layer turns every position into 53 raw scores.
+
+<Figure
+  name="gpt-stack"
+  alt="A stack from top to bottom: characters, token table plus position table, block 1, block 2, layer norm and linear layer, softmax. The shapes go from batch by time, to batch by time by 96, to batch by time by 53, and end in 53 probabilities for each position."
+  caption="The whole model. The batch and time axes never change on the way through."
+/>
+
+<LabCode region="model" />
+
+<LabOutput region="model" />
+
+The model has 240,245 parameters. About 224,000 of them sit in the two blocks.
+
+One thing must be true before any training: a later character must not change an earlier output. If it could, the model would read the answer off the input, and the training loss would look wonderful. So test it. Change the character at position 40 and compare.
+
+<LabCode region="causal_check" />
+
+<LabOutput region="causal_check" />
+
+Nothing before position 40 moved, and something from there on did. You need both halves. A model that ignores its input would pass the first one.
+
+## Train it
+
+The loop is the one you know, with AdamW, 50 steps of warm-up and then a falling rate, as in [lesson 12](/lessons/12-optimisers-and-schedules/).
+
+<LabCode region="train" />
+
+<LabOutput region="train" />
+
+The first loss is 4.31 in PyTorch and 4.34 in Keras. That is close to ln(53) = 3.97, a little above it because the fresh output layer already prefers some characters by accident. After 600 steps the loss on the held-out lines is 0.29, far below the 1.58 of the pair model and close to the floor of 0.25.
+
+The <Term id="perplexity">perplexity</Term> says the same in another unit. It is the exponential of the loss. The pair model, at 4.87, is as unsure as if it picked among about five equally likely characters at each step. The GPT, at 1.34, mostly knows what comes next.
+
+<KeyIdea>
+The text supplies its own targets. Predict the next token at every position, and compare the loss with uniform guessing and with a pair model.
+</KeyIdea>
+
+## Let it write
+
+To write, the model predicts one character, you pick one from its probabilities, you append it, and you ask again. Such a model is called <Term id="autoregressive">autoregressive</Term>.
+
+<Figure
+  name="sampling-loop"
+  alt="A loop of four boxes: text so far, model gives scores, temperature and top-k, pick one character. An arrow leads from the last box back to the first, labelled append."
+  caption="Writing is the same question in a loop."
+/>
+
+Picking is a choice of yours, and not part of the trained model. The <Term id="temperature">temperature</Term> divides the raw scores before softmax. Take four characters with the scores 2, 1, 0 and −1:
+
+<Figure
+  name="temperature-bars"
+  alt="Three bar charts of the same four scores. At temperature 0.5 the first character gets 0.86. At temperature 1 it gets 0.64. At temperature 2 it gets 0.46, and the four bars are much closer together."
+  caption="Low temperature sharpens the choice. High temperature flattens it. The order never changes."
+/>
+
+<Term id="top-k-sampling">Top-k sampling</Term> adds a cut: keep the k highest scores, give all others probability 0, and share the whole among what is left.
+
+<LabCode region="sample" />
+
+<LabOutput region="sample" />
+
+These lines read like the log. At temperature 0.8, the model has learned the form, the places and the grades.
+
+<PyRunner exercise="sample-token" />
+
+<QuickCheck id="q-temperature" />
+
+## Check what it says
+
+Reading five good lines proves little. Write 200 lines at each setting, and let code judge each one: is the form right, do the words exist, is the distance between 1 and 19, and does the grade fit it?
+
+<LabCode region="temperature" />
+
+<LabOutput region="temperature" />
+
+<LabCode region="measure" />
+
+<LabOutput region="measure" />
+
+Here are both frameworks side by side. Their random first weights differ, so their numbers do too.
+
+| Temperature | Valid, PyTorch | Valid, Keras | Copied, PyTorch | Copied, Keras |
+|---|---|---|---|---|
+| 0.05 | 100% | 96% | 24% | 0% |
+| 0.5 | 100% | 98% | 10% | 12% |
+| 1.0 | 91% | 84% | 6% | 9% |
+| 1.2 | 64% | 60% | 6% | 5% |
+| 2.0 | 0% | 2% | 0% | 0% |
+| 2.0, top-k 3 | 29% | 32% | 2% | 6% |
+
+Read the table from the top:
+
+- **Near 0** the model almost always takes its favourite character. It is mostly correct and dull: of 200 lines, only 50 are different in PyTorch and 12 in Keras. Do not count on correct: a favourite can be a wrong one.
+- **Around 0.5** nearly every line is valid, and the lines vary.
+- **Above 1** unlikely characters get their chance. One wrong character spoils a line, so the share of valid lines falls fast.
+- **Top-k 3 at temperature 2** removes the worst choices and rescues about three lines in ten. It cannot undo the flattening among the three that remain.
+
+Which setting is best depends on what you need. Researchers have found that always taking the likeliest choices gives open-ended text that is bland and repetitive, which is one reason to draw at random.
+
+<Fact id="likeliest-is-dull" />
+
+Fluent is not the same as true. A line such as `Ben: 12 km to Owl Rock in sun, easy.` looks as good as any other. Only a check of its content shows that it is wrong. For real text there is rarely a ten-line function that does this, and the reader has to be told so.
+
+<Callout type="pitfall" title="Valid does not mean new">
+The column "copied" counts lines that stand word for word in the training text. The 1,500 training draws hold 1,438 different lines, which is 9% of all possible ones. So a model that invents freely would also hit about that share by chance. A share far above it points to <Term id="memorisation">memorisation</Term> instead.
+</Callout>
+
+Our logs are harmless. Real training text holds names, addresses and protected work, and a model can give them back. Look for private text before you train, and check the output for copies afterwards.
+
+<Fact id="gpt2-extraction" />
+
+<QuickCheck id="q-copied" />
+
+## Play it yourself
+
+You have seen what one character of context can do. Feel it from the inside.
+
+<Game slug="next-letter" />
+
+## What real systems add
+
+The plan of a large language model is the one you built. The scale and a few parts differ.
+
+**Sub-word tokens.** Real tokenisers cut text into pieces, often larger than a character. One way starts from characters and joins the most common pair of neighbours, again and again. Try one round:
+
+<PyRunner exercise="merge-pairs" />
+
+<Fact id="bpe-compression" />
+
+**Much more data, then more training.** A model that predicts web text continues your text. It does not yet follow your instructions. One published recipe trains it further on examples written by people, and then on their rankings of its answers. That is why most projects start from a model that somebody else trained. This course has not run that step: everything here starts from random weights.
+
+<Details summary="Optional depth: do not compute the same thing twice">
+Our `write_lines` runs the model on the whole text for every new character. To write 50 characters it processes 1 + 2 + ... + 50 = 1,275 positions. Because of the causal mask, the keys and values of earlier positions never change. Real systems store them, and then each new token needs only its own query, key and value. That would be 50 positions here. The price is memory.
+</Details>
+
+<Details summary="Optional depth: LoRA">
+Suppose you want to adapt a trained model to a new task. <Term id="lora">LoRA</Term> freezes its weights. Beside a weight table `W` of 96 × 96 it adds two thin tables, `A` of 96 × 4 and `B` of 4 × 96, and uses `W + A @ B`. Only `A` and `B` learn: 768 numbers instead of 9,216. If `B` starts at 0, the model starts out exactly as it was.
+
+<Fact id="lora-size" />
+</Details>
+
+## What you can do now, and what is still open
+
+Back to Guno and his "Pin, Br". One character of context could not hold a line together. A model with 64 characters of it, two blocks and 600 steps of training writes lines that a ten-line checker accepts, nearly all of the time at temperature 0.5.
+
+Ask yourself three things about any generator. What do uniform guessing and a simple count model score, and how far below them are you? At which temperature and top-k were the samples made? Who checked whether they are true, and whether they are copied?
+
+<KeyIdea>
+Fluent text is cheap to admire. Measure whether it is valid, new and safe to show.
+</KeyIdea>
+
+Some things stay open. Our text comes from a tiny grammar, so the numbers say nothing about real language. And this model makes one token at a time, from left to right. How would you make a whole picture at once? [Lesson 19](/lessons/19-autoencoders-and-vaes/) starts on that.

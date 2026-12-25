@@ -1,0 +1,65 @@
+{
+  "lesson": "18-tiny-gpt",
+  "terms": [
+    {
+      "id": "language-model",
+      "term": "Language model",
+      "short": "A model that reads the text so far and gives a probability to every token that may come next.",
+      "also": ["LM"]
+    },
+    {
+      "id": "context-window",
+      "term": "Context window",
+      "short": "The largest number of tokens that a model can look at when it predicts the next one. Text further back is out of its sight.",
+      "also": ["context length", "block size"]
+    },
+    {
+      "id": "tokeniser",
+      "term": "Tokeniser",
+      "short": "The program that cuts text into tokens and turns them into numbers, and numbers back into text. It is fixed before the model is trained.",
+      "also": ["tokenizer"]
+    },
+    {
+      "id": "bigram-model",
+      "term": "Bigram model",
+      "short": "A language model that looks only at the last token. It counts which token follows which in the training text and predicts from those counts.",
+      "also": ["character-pair model", "pair model"]
+    },
+    {
+      "id": "autoregressive",
+      "term": "Autoregressive",
+      "short": "Making a sequence one token at a time, where each new token is added to the input before the next one is predicted.",
+      "also": []
+    },
+    {
+      "id": "perplexity",
+      "term": "Perplexity",
+      "short": "The exponential of the average loss for each token. At a perplexity of 4, the model is as unsure as if it had to pick among 4 equally likely tokens.",
+      "also": []
+    },
+    {
+      "id": "temperature",
+      "term": "Temperature",
+      "short": "A number that divides the scores before softmax. Below 1, likely tokens become even likelier. Above 1, the choice becomes more random.",
+      "also": []
+    },
+    {
+      "id": "top-k-sampling",
+      "term": "Top-k sampling",
+      "short": "Drawing the next token only from the k tokens with the highest probability, so that very unlikely ones never appear.",
+      "also": ["top-k"]
+    },
+    {
+      "id": "memorisation",
+      "term": "Memorisation",
+      "short": "A model repeats pieces of its training text word for word. This can reveal private or protected text, so measure how much of the output is copied.",
+      "also": ["memorization", "regurgitation"]
+    },
+    {
+      "id": "lora",
+      "term": "LoRA",
+      "short": "A way of fine-tuning that leaves the original weights alone. It trains two thin matrices instead, and adds their product to the original weights.",
+      "also": ["low-rank adaptation"]
+    }
+  ]
+}
