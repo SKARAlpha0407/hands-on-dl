@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULTS, FEATURES, formatConfig, MAX_NEURONS, parseConfig, type Config } from '../../src/components/game/playground/config';
+import { DEFAULTS, FEATURES, formatConfig, holdsConfig, MAX_NEURONS, parseConfig, type Config } from '../../src/components/game/playground/config';
 import { EXPERIMENTS } from '../../src/components/game/playground/experiments';
 import { bestTest, overfits, POINTS, Session, type Moment } from '../../src/components/game/playground/session';
 import { describeChance, describeNeuron, describeTraining } from '../../src/components/game/playground/words';
@@ -26,6 +26,11 @@ describe('a setup in the address', () => {
     expect(parseConfig('hidden=').hidden).toEqual(DEFAULTS.hidden);
     expect(parseConfig('noise=0').noise).toBe(0);
     expect(parseConfig('in=x2.x1').features).toEqual(['x1', 'x2']);
+  });
+
+  it('is told apart from a jump inside the page', () => {
+    for (const setup of [`#${formatConfig(DEFAULTS)}`, '#data=moons', 'hidden=none']) expect(holdsConfig(setup), setup).toBe(true);
+    for (const other of ['', '#', '#main', '#experiments', '#main=1']) expect(holdsConfig(other), other).toBe(false);
   });
 
   it('never hands out arrays that belong to the defaults', () => {

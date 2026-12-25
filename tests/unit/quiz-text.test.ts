@@ -20,8 +20,19 @@ describe('richText', () => {
     expect(html.match(/class="katex"/g)).toHaveLength(2);
     expect(html).toContain('<mfrac>');
     expect(html.startsWith('The slope is <span')).toBe(true);
-    expect(html.endsWith('</span>.')).toBe(true);
+    expect(html.endsWith('</span>.</span>')).toBe(true);
     expect(richText('$x < y$')).toContain('&lt;');
+  });
+
+  it('keeps punctuation on the line of the formula in front of it', () => {
+    const html = richText('It is $3 + 4 = 7$. A slope ($h$), or $x$ and "$y$"');
+    expect(html.match(/math-tied/g)).toHaveLength(3);
+    // Everything but the last box of a formula may still move to the next line.
+    expect(html.match(/<span class="math-head">/g)).toHaveLength(1);
+    expect(html).toMatch(/<span class="math-head">.*=.*<\/span><span class="katex-base">.*7<\/span><\/span><\/span><\/span>\.<\/span> A slope \(/);
+    expect(html).toContain('),</span> or <span class="katex">');
+    expect(html).toMatch(/&quot;<\/span>$/);
+    expect(html.replace(/<math[\s\S]*?<\/math>|<[^>]*>/g, '')).toBe('It is 3+4=7. A slope (h), or x and &quot;y&quot;');
   });
 
   it('tells money from math', () => {

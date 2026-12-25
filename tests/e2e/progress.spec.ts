@@ -17,6 +17,16 @@ test('a finished lesson stays finished, here and on the progress page', async ({
   await open(page, '/progress/');
   await expect(page.locator('[data-lessons-done]')).toHaveText('1');
   await expect(page.locator(`[data-row="${lessonId(lesson!)}"]`)).toContainText('Quiz');
+  // The trail shows the whole course, with this lesson where it belongs.
+  const dots = page.locator('[data-stop]');
+  expect(await dots.count()).toBeGreaterThanOrEqual(22);
+  await expect(page.locator('[data-stop][data-done]')).toHaveAttribute('data-stop', lessonId(lesson!));
+  await expect(page.locator('[data-lead]')).toContainText(`1 of ${await dots.count()} lessons finished`);
+  if (exists('/roadmap/')) {
+    await open(page, '/roadmap/');
+    await expect(page.locator('prereq-map [data-stop][data-done]')).toHaveAttribute('data-stop', lessonId(lesson!));
+    await expect(page.locator(`prereq-map [data-stop="${lessonId(lesson!)}"]`)).toContainText(', done');
+  }
 
   await open(page, lesson!);
   await page.getByRole('button', { name: 'Mark as not done' }).click();
@@ -66,6 +76,21 @@ test('an assignment can be marked as done, and the mark can be taken back', asyn
   await expect(page.locator('[data-done-badge]')).toBeHidden();
   await open(page, '/assignments/');
   await expect(item.locator('[data-done]')).toBeHidden();
+});
+
+test('after every lesson that is ready, the home page offers something one can do now', async ({ page }) => {
+  await open(page, '/');
+  const { ready, planned } = await page.locator('[data-home]').evaluate((home: HTMLElement) => ({ ready: JSON.parse(home.dataset.lessons!).map(({ id }: { id: string }) => id) as string[], planned: Number(home.dataset.planned) }));
+  await page.evaluate((ids) => localStorage.setItem('hodl:v1', JSON.stringify({ version: 1, lessons: Object.fromEntries(ids.map((id) => [id, '2026-12-01'])) })), ready);
+  await page.reload();
+  const button = page.locator('[data-continue]');
+  if (ready.length === planned) await expect(button).toHaveText(/capstone/);
+  else {
+    await expect(button).toHaveText(/assignment|Review|playground/);
+    await expect(page.locator('[data-where]')).toContainText('More are being written.');
+  }
+  await button.click();
+  await expect(page.locator('h1')).toBeVisible();
 });
 
 test('damaged or blocked storage does not break a page', async ({ page }) => {

@@ -19,6 +19,7 @@ const FACTS = `src/content/facts/${ID}.json`;
 const GLOSSARY = `src/content/glossary/${ID}.json`;
 const BRIEF = `src/content/assignments/${ID}.mdx`;
 const DIAGRAM = `src/diagrams/${ID}--hill.svg`;
+const PHONE = `src/diagrams/${ID}--hill--phone.svg`;
 const TORCH = `labs/pytorch/${ID}.py`;
 const KERAS = `labs/tensorflow/${ID}.py`;
 
@@ -30,6 +31,13 @@ const single = (id: string, objective = 0) => ({
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const lab = '# %%\n# region model\nprint("hi")\n# endregion\n\n# %%\n# region checks\nassert True\n# endregion\n';
 const run = json({ versions: { torch: '2.16.0' }, python: '3.11', seconds: 1, smoke: false, source_sha256: sourceHash(Buffer.from(lab)), regions: { model: { stdout: 'hi\n', figures: [] } } });
+
+const drawing = (width: number) => `<svg viewBox="0 0 ${width} 360" xmlns="http://www.w3.org/2000/svg">
+  <style>.label { font-size: 16px; fill: var(--ink); }</style>
+  <path d="M0 0L10 10" fill="none" stroke="var(--contour)" />
+  <text class="label" x="10" y="20">down</text>
+</svg>
+`;
 
 const GOOD: Record<string, string> = {
   [LESSON]: `---
@@ -126,13 +134,15 @@ hasCode: true
 ---
 
 ## Questions
-${['One', 'Two', 'Three'].map((n) => `\n${n}?\n\n<Details summary="Show answer">\nBecause it is.\n</Details>\n`).join('')}`,
-  [DIAGRAM]: `<svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg">
-  <style>.label { font-size: 16px; fill: var(--ink); }</style>
-  <path d="M0 0L10 10" fill="none" stroke="var(--contour)" />
-  <text class="label" x="10" y="20">down</text>
-</svg>
+${['One', 'Two', 'Three'].map((n) => `\n${n}?\n\n<Details summary="Show answer">\nBecause it is.\n</Details>\n`).join('')}
+The [starter files](#starter-files) wait.
+
+## Go further
+
+Walk up again.
 `,
+  [DIAGRAM]: drawing(720),
+  [PHONE]: drawing(340),
   [TORCH]: lab,
   [KERAS]: lab,
   [`labs/outputs/pytorch/${ID}.json`]: run,
@@ -236,6 +246,8 @@ describe('mistakes in a lesson', () => {
     ['a heading that is too big', '## Walking down', '# Walking down', /Start at "##"/],
     ['a skipped heading level', '## Walking down', '#### Walking down', /skips a level/],
     ['a heading that takes an id of the page', '## Walking down', '## Objectives', /the lesson page already uses the id "objectives"/],
+    ['a heading that takes the id of a component', '## Walking down', '## Key idea', /the lesson page already uses the id "key-idea"/],
+    ['a heading that takes the id of the second one', '## Walking down', '## Key idea 2', /the lesson page already uses the id "key-idea-2"/],
     ['an import', '## Walking down', "import X from './x'\n\n## Walking down", /no import or export/],
     ['a brace that would run', 'Press <kbd>', 'The set {1, 2}. Press <kbd>', /would run as JavaScript/],
     ['an open brace', 'Press <kbd>', 'The set {1, 2. Press <kbd>', /MDX does not compile/],
@@ -327,13 +339,38 @@ describe('mistakes around a lesson', () => {
     const without = (part: string) => ({ [LESSON]: GOOD[LESSON]!.replace(part, '') });
     expect(await one(without('<QuickCheck id="up" />'))).toEqual([expect.stringMatching(/error .*quizzes.*"up" is on no page/)]);
     expect(await one(without('<Fact id="two" />'))).toEqual([expect.stringMatching(/error .*facts.*"two" is on no page/)]);
-    expect(await one({ [`src/diagrams/${ID}--spare.svg`]: GOOD[DIAGRAM]! })).toEqual([expect.stringMatching(/"spare" is on no page/)]);
+    expect(await one({ [`src/diagrams/${ID}--spare.svg`]: GOOD[DIAGRAM]!, [`src/diagrams/${ID}--spare--phone.svg`]: GOOD[PHONE]! })).toEqual([expect.stringMatching(/"spare" is on no page/)]);
     expect(await one(without('<PyRunner exercise="step" />'))).toEqual([expect.stringMatching(/^warning .*"step" is on no page/)]);
     expect(await one(without('<Game slug="hill" />'))).toEqual([expect.stringMatching(/names the game "hill", but no <Game/)]);
   });
   it('a lesson without its quiz, facts or glossary', async () => {
     const problems = await one({ [QUIZ]: null });
     expect(problems).toContain(`error ${LESSON}:1: ${QUIZ} does not exist.`);
+  });
+  it('a diagram that a phone cannot show whole', async () => {
+    expect(await one({ [PHONE]: null })).toEqual([expect.stringMatching(/^error .*01-slope--hill\.svg:1: a phone shows only half of this diagram at a time\. Draw 01-slope--hill--phone\.svg/)]);
+    // The wide version scrolls, so this need not hold up a course that is still growing.
+    expect(show((await validate({ root: project({ [PHONE]: null }), allowMissingOutput: false, complete: false })).problems)).toEqual([expect.stringMatching(/^warning .*Draw 01-slope--hill--phone\.svg/)]);
+    expect(await one({ [PHONE]: null, [DIAGRAM]: GOOD[DIAGRAM]!.replace('<svg ', '<svg data-phone="scroll" ') })).toEqual([]);
+    expect(await one({ [PHONE]: drawing(720) })).toEqual([expect.stringMatching(/^error .*--phone\.svg:1: the viewBox is 720 wide, so the diagram gets too small to read on a phone/)]);
+    expect(await one({ [`src/diagrams/${ID}--other--phone.svg`]: GOOD[PHONE]! })).toEqual([expect.stringContaining('this is the phone version of 01-slope--other.svg, which does not exist')]);
+  });
+  it('a fact id that two lessons use, because one page shows all facts', async () => {
+    const root = project({ 'src/content/facts/02-hill.json': GOOD[FACTS]!.replace(`"${ID}"`, '"02-hill"').replace('"id": "one"', '"id": "four"').replace('"id": "two"', '"id": "five"') });
+    const { problems } = await validate({ root });
+    expect(show(problems)).toContainEqual(expect.stringMatching(/^error src\/content\/facts\/02-hill\.json:\d+: src\/content\/facts\/01-slope\.json already has a fact "three"/));
+    expect((await validate({ root, ids: [ID] })).problems.some((problem) => problem.message.includes('the fact "three" has the same id in'))).toBe(true);
+  });
+  it('prerequisites that differ from the syllabus: a warning while the other lesson is unwritten, an error once it exists', async () => {
+    const other = '00-start';
+    const syllabus = (prerequisites: string[]) => ({ 'src/data/curriculum.json': json({ lessons: [{ id: other }, { id: ID, prerequisites }] }) });
+    const listed = edit(LESSON, 'game: hill', `game: hill\nprerequisites:\n  - ${other}`);
+    const about = async (changes: Record<string, string | null>) => (await one(changes)).filter((text) => text.includes(LESSON) && /needs|written/.test(text));
+    expect(await about(syllabus([other]))).toEqual([expect.stringMatching(/^warning .*the syllabus says that this lesson needs 00-start\. Add it to "prerequisites"\. It is not written yet/)]);
+    const written = { [`src/content/lessons/${other}.mdx`]: GOOD[LESSON]!.replaceAll(ID, other) };
+    expect(await about({ ...syllabus([other]), ...written })).toEqual([expect.stringMatching(/^error .*needs 00-start\. Add it to "prerequisites"\.$/)]);
+    expect(await about({ ...syllabus([other]), ...written, ...listed })).toEqual([]);
+    expect(await about({ ...syllabus([]), ...written, ...listed })).toEqual([expect.stringMatching(/^error .*mdx:14: the syllabus does not say that this lesson needs 00-start/)]);
   });
   it('a glossary id that two lessons define', async () => {
     const second = '02-hill';
@@ -348,6 +385,8 @@ describe('mistakes around a lesson', () => {
   });
   it('an assignment without worked answers or without its files', async () => {
     expect(await one(edit(BRIEF, 'Three?\n\n<Details summary="Show answer">', 'Three?\n\n<Details summary="More">'))).toEqual([expect.stringContaining('2 worked answers')]);
+    expect(await one(edit(BRIEF, '## Go further', '## Extras'))).toEqual([expect.stringContaining('the brief has no heading "## Go further"')]);
+    expect(await one(edit(BRIEF, '## Go further', '## Starter files\n\n## Go further'))).toEqual([expect.stringContaining('the assignment page already uses the id "starter-files"')]);
     expect(await one({ [`assignments/${ID}/starter_pytorch.py`]: null })).toEqual([expect.stringContaining('starter_pytorch.py does not exist')]);
   });
   it('a broken game, exercise or syllabus', async () => {
@@ -429,6 +468,18 @@ describe('mistakes in a quiz', () => {
     const found = (await change(mutate)).filter((problem) => expected.test(problem.message));
     expect(found.map((problem) => problem.file)).toEqual([QUIZ]);
     if (near) expect(found[0]!.line).toBe(lineOf(json(quiz), near));
+  });
+  it.each<[string, number, string | undefined, 'error' | 'warning' | null]>([
+    ['What is its accuracy, as a percentage?', 75, undefined, 'error'],
+    ['What percentage of the rows is right?', 75, undefined, 'error'],
+    ['How much of it is left, in %, after a day?', 20, undefined, 'error'],
+    ['What is its accuracy, as a percentage?', 75, '%', null],
+    ['What is its accuracy, not as a percentage?', 0.75, undefined, null],
+    ['The loss of 50 falls by 20 per cent. What is it now?', 40, undefined, 'warning'],
+    ['80% of 50 pictures are right. How many is that?', 40, undefined, null],
+  ])('a percentage without its unit: %s %s %s', async (prompt, answer, unit, level) => {
+    const problems = await change((quiz) => { Object.assign(quiz.questions[1], { prompt, answer, unit }); });
+    expect(show(problems)).toEqual(level ? [expect.stringMatching(new RegExp(`^${level} .*without "unit": "%" a reader who types ${answer}% is marked wrong`))] : []);
   });
   it('a right option that its length gives away', async () => {
     const long = 'Against the gradient, because the gradient points uphill and we want to go the other way';

@@ -65,6 +65,8 @@ Labs, then exercises and assignment, then diagrams, then text. The text quotes r
   the comment `# defined in the full file`, and the reader sees the idea and not fifteen lines of axis labels.
 - Every region that a later region depends on has to be on the page, or its functions come out of nowhere.
 - Print a header above a table of numbers. Keep a `print` under 88 characters, or `ruff format` breaks it over three lines.
+- Draw charts for a phone: `figsize` about (4.3, 3.6), 14 points everywhere, titles broken over two lines, and the name of a line at its end or
+  in a free corner. The runner stores the size of the smallest text, and the page scrolls a chart that would fall under 14 px.
 - If the text quotes a fact about the data ("values up to 301"), let the lab print that too.
 - Chart colours that work together on white: `#0b5f8f` blue, `#bd3216` red, `#23702f` green, always with the name written next to the line.
   Red and green are close for colour-blind readers, so the name is not optional. A title states the finding, not the topic.
@@ -83,7 +85,9 @@ Labs, then exercises and assignment, then diagrams, then text. The text quotes r
 ## Assignment
 
 - **Test your tests.** Copy the folder to scratch, break the solution in ten or more ways that learners will, and see that each one fails.
-  We tried fifteen. Two passed: dividing by the wrong number of rows, and returning broken weights. Both needed a new test.
+  We tried fifteen. Two passed: dividing by the wrong number of rows, and returning broken weights. Both needed a new test. A reviewer
+  found three more, all in the rules for the status. So go through the docstring of the starter, break each sentence of it once, and see
+  a test fail. A test that replays the rules on what the learner's code returned catches most of them, whatever the random order was.
 - One of our tests could never fail, because its pattern deleted the whole file before searching it. Only a broken solution showed it.
 - Measure a pass mark over seeds that are far apart (0, 1000, 2000). With `seed + epoch` inside, the seeds 0, 1 and 2 share nearly all
   their shuffles, so their results look far steadier than they are.
@@ -97,6 +101,8 @@ Labs, then exercises and assignment, then diagrams, then text. The text quotes r
 - Labels on top of lines need a small plate: `<rect fill="var(--bg)">` behind the text.
 - Fill bands for a map, from high to low: `--surface`, `--surface-2`, `--land`, `--land-deep`. Path in `--blaze`, goal in `--water`.
 - The site's text is narrower than the fallback font, so judge label widths on the page.
+- Let the script write both versions, 720 wide and 340 wide for `--phone.svg`, from the same sums. Panels that sit side by side in the
+  first go one below the other in the second. The labels stay at 16 units, so there is room for fewer words.
 
 ## Text
 
@@ -106,19 +112,23 @@ Labs, then exercises and assignment, then diagrams, then text. The text quotes r
   regions with output, 4 exercises, 5 quick checks, 4 facts and 2 key ideas.
 - A formula comes after the idea in words, and is followed by its sum with small numbers. Run that sum.
 - Say what is made up, what is simplified, and what you leave open. Name the lesson that closes it.
+- Run every claim about a number, also the ones in passing: "explains all of it", "larger than any number", "surely too small". A reviewer
+  recomputed ours, and four were wrong. What prints `inf` first may be a sum on the way and not the result. A learning rate is large or
+  small only compared with the limit of its data.
 - Follow a `<Term>` with a word, not with a full stop or comma. The mark can wrap onto the next line alone.
 - `<Term>` works only for ids that some glossary file already has. Define the `glossaryTerms` of your own lesson and no others.
 - Tables with sums in the cells break badly on a phone. Do one sum in the text, and keep results in the table.
 
-**Prerequisites.** Today `src/layouts/Lesson.astro` stops the page, and so the whole build, when a prerequisite is not written yet. List a
-prerequisite only when `src/content/lessons/<it>.mdx` exists, and leave a comment that names the missing ones. Links to unwritten lessons
-are fine: they are warnings.
+**Prerequisites.** List every prerequisite of the syllabus. The page links to those that are written, and says which others are still being
+written. A link in your text to an unwritten lesson leads to a page that says the same.
 
 ## Quiz
 
 - Spread the questions over all objectives. Lesson 04 has 5 checks and 13 questions. Of the 18, 9 are single, 6 numeric, 2 multi and 1 order.
 - Write wrong options from real mistakes: the wrong sign, the forgotten rate, the slope that was not measured again. If you cannot say in
   `why` which mistake it is, replace the option.
+- A `why` has to hold in general, not only for the lesson's example. "A rate that is too large does not flatten the ground" is false for a
+  network with ReLU.
 - Check the length of the options. The right one tends to grow while you make it precise.
 - A `single` question about a number can have a `verify` as well: `"(1 - 0.3 * 5) * -10 == 5"`.
 

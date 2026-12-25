@@ -35,7 +35,7 @@ Sections: 1 setup, 2 tensors, 3 gradients, 4 models, 5 data, 6 training loops, 7
    SavedModel and LiteRT.
 9. The new `torch.onnx.export` needs the `onnxscript` package and writes **two** files, `model.onnx` and `model.onnx.data`.
    `tf.lite.Interpreter` is deprecated in favour of the `ai-edge-litert` package. Both packages are in `requirements.txt`.
-10. `torch.ao.quantization` is deprecated in favour of `torchao`, also not installed.
+10. `torch.ao.quantization` is deprecated in favour of `torchao`, which is not installed.
 11. Keras recurrent layers do not pass a padding mask on. In 3.16, a **second** LSTM after `Embedding(mask_zero=True)`
     reads the padding as if it were data, and you get a warning, not an error. See section 13.
 12. `model.fit(tf_dataset)` warns every time unless you add `shuffle=False`.
@@ -52,7 +52,7 @@ Sections: 1 setup, 2 tensors, 3 gradients, 4 models, 5 data, 6 training loops, 7
 | `tensorboard` | `fit` with `keras.callbacks.TensorBoard` | `TBNotInstalledError: TensorBoard is not installed, missing implementation for tf.summary.scalar.` ... |
 | `torchmetrics`, `torchcodec` | Ready-made PyTorch metrics, image and video decoding | not installed |
 
-TensorFlow 2.22 stopped installing TensorBoard by default, so a learner who follows an older tutorial will hit this too.
+TensorFlow stopped installing TensorBoard by default in 2.21, so a learner who follows an older tutorial will hit this too.
 
 ## 1. Setup
 
@@ -1244,7 +1244,8 @@ print(tf.config.list_physical_devices("GPU"))  # []
 | Adagrad starting accumulator | `0` | `0.1` |
 | LeakyReLU slope (layer) | `0.01` | `0.3` |
 | leaky_relu slope (function) | `0.01` | `0.2` |
-| GELU | `exact` | `exact` |
+| GELU (activation) | `exact` | `exact`, also as `activation="gelu"` |
+| gelu (function) | `exact` (`F.gelu`) | `approximate` (`keras.ops.gelu`), unless you pass `approximate=False` |
 | Conv padding | `0` | `valid`, the same thing |
 | Batch size | `1` (`DataLoader`) | `32` (`fit`) |
 | Shuffling | `off` | `on` for arrays, ignored for `tf.data` |

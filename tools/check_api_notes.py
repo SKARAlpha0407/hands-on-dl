@@ -117,9 +117,17 @@ DEFAULTS = {
         "d(F.leaky_relu, 'negative_slope')",
         "d(keras.activations.leaky_relu, 'negative_slope')",
     ),
-    "GELU": (
+    "GELU (activation)": (
         "'exact' if d(nn.GELU, 'approximate') == 'none' else '?'",
-        "'exact' if d(keras.activations.gelu, 'approximate') is False else '?'",
+        "'exact' if d(keras.activations.gelu, 'approximate') is False "
+        "and keras.activations.get('gelu') is keras.activations.gelu else '?'",
+    ),
+    # At 1, the exact value is 0.841345 and the approximation gives 0.841192.
+    "gelu (function)": (
+        "{0.84134: 'exact', 0.84119: 'approximate'}"
+        "[round(F.gelu(torch.tensor(1.0)).item(), 5)]",
+        "{0.84134: 'exact', 0.84119: 'approximate'}"
+        "[round(float(keras.ops.gelu(np.float32(1))), 5)]",
     ),
     "Conv padding": (
         "d(nn.Conv2d, 'padding')",

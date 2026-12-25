@@ -36,7 +36,7 @@ export const PLACES: Record<string, Place> = {
   '16-embeddings-and-recurrence': at(398, 632, 'right', 2),
   '17-attention-and-transformers': at(236, 742, 'left', 2),
   '18-tiny-gpt': at(440, 860, 'below', 2),
-  '19-autoencoders-and-vaes': at(640, 632, 'right', 3),
+  '19-autoencoders-and-vaes': at(640, 632, 'below', 3),
   '20-gans-and-diffusion': at(806, 742, 'below', 3),
   '21-ship-it-responsibly': at(1012, 766),
 };
@@ -52,5 +52,5 @@ export const ROUTES: Record<string, string> = {
   '14-debugging-and-tuning>20-gans-and-diffusion': 'M984 440C980 560 850 630 806 742',
   '16-embeddings-and-recurrence>17-attention-and-transformers': 'M398 632C372 716 262 666 236 742',
   '17-attention-and-transformers>18-tiny-gpt': 'M236 742C240 824 330 862 440 860',
-  '19-autoencoders-and-vaes>20-gans-and-diffusion': 'M640 632C640 716 716 742 806 742',
+  '19-autoencoders-and-vaes>20-gans-and-diffusion': 'M640 632C750 634 800 672 806 742',
 };

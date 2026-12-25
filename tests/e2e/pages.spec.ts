@@ -123,6 +123,36 @@ test('search finds a lesson, keeps the words in the address, and says when there
   await expect(result).toBeHidden();
 });
 
+test('search quotes sentences, not buttons or exercise code', async ({ page }) => {
+  needs(exists('/search/') && LESSONS[0], 'search page and lessons');
+  for (const words of ['learning rate', 'exploding loss', 'your code here']) {
+    await open(page, `/search/?q=${encodeURIComponent(words)}`);
+    await expect(page.locator('[data-count]')).not.toBeEmpty();
+    const text = await page.locator('[data-results]').innerText();
+    expect(text, words).not.toMatch(/Solved|your code here|Try it\b/);
+  }
+});
+
+test('commands on the setup page can be copied, and the notebook steps have an address', async ({ page, context }) => {
+  needs(exists('/setup/'), 'setup page');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(page, '/setup/#open-a-notebook');
+  await expect(page.getByRole('heading', { name: 'Open a notebook', level: 2 })).toBeInViewport();
+  await page.getByRole('button', { name: 'Copy: Command that checks the installation' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('python labs/cheatsheet/check_setup.py');
+  await expect(page.getByRole('status').filter({ hasText: 'Code copied' })).toBeAttached();
+  // Every command has a button of its own. The other blocks show what a program prints.
+  expect(await page.locator('[data-setup] pre.astro-code').count()).toBe(await page.locator('[data-setup] [data-copy-block]').count());
+});
+
+test('an assignment gives out its files before the extras', async ({ page }) => {
+  const route = routesWith(/id="starter-files"/)[0];
+  needs(route, 'assignment with code');
+  await open(page, route!);
+  const headings = await page.locator('main h2').evaluateAll((all) => all.map((heading) => heading.id));
+  expect(headings.indexOf('starter-files')).toBe(headings.indexOf('go-further') - 1);
+});
+
 test('the glossary can be filtered, and a link to a term finds it', async ({ page }) => {
   const lesson = routesWith(/\/glossary\/#[\w-]+"/).find((route) => LESSONS.includes(route));
   needs(exists('/glossary/') && lesson, 'glossary and a lesson with terms');
@@ -133,7 +163,9 @@ test('the glossary can be filtered, and a link to a term finds it', async ({ pag
   await expect(page.locator('dl > div:target dt')).toHaveText(term);
   await expect(page.locator('dl > div:target')).toBeInViewport();
   await page.getByLabel('Find a term').fill(term);
-  await expect(page.locator('[data-words]:visible dt').filter({ hasText: term })).toHaveCount(1);
+  // The whole term: "Gradient descent" also stands inside "Stochastic gradient descent".
+  const whole = new RegExp(`^\\s*${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+  await expect(page.locator('[data-words]:visible dt').filter({ hasText: whole })).toHaveCount(1);
   await page.getByLabel('Find a term').fill('qqxzv');
   await expect(page.locator('[data-words]:visible')).toHaveCount(0);
   await expect(page.locator('[data-found]')).toContainText('No term');

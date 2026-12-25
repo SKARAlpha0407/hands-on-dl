@@ -67,7 +67,7 @@ Keep the training averages and spreads with the weights, and use them for every 
 
 ## Your task
 
-Write two functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+Write two functions, in PyTorch or in TensorFlow. The [starter files](#starter-files) hold the exact description of each one.
 
 - `minibatches(X, y, size, seed)` returns one pass over the data, in random order, cut into batches.
 - `train(X, y, lr, batch_size, epochs, seed)` returns the best weight and bias it saw, the history of the loss, and a status.
@@ -82,6 +82,7 @@ An epoch is one pass over the data. The status is the part that most first attem
 - on the scaled diabetes data, the loss ends within 1% of the best possible one
 - on made-up data, it finds the weights that made the data
 - a learning rate that is too large ends in `diverged`, and the weights you return still hold ordinary numbers
+- the status follows the rules in the starter file, and the weights you return are the ones with the lowest loss
 - there is no built-in optimiser in your file
 
 Our own answer ends between 0.4% and 0.7% above the best possible loss. We tried twelve seeds in each framework, so 1% leaves you some room.

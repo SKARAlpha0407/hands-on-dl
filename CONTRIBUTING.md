@@ -26,7 +26,7 @@ what is missing or wrong, with the file and the line:
 npm run validate -- 04-gradient-descent
 ```
 
-A lesson that is planned but not written yet is only a warning. CI treats it as an error, and so does `npm run validate -- --complete`.
+A lesson that is planned but not written yet is only a warning. `npm run validate -- --complete` treats it as an error, and CI will too once the course is whole.
 
 If you change the code of a lab, run it again. That updates the output that the page shows, and the notebook:
 

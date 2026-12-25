@@ -30,6 +30,7 @@ jobs:
       - uses: ./.github/actions/node-env
       - name: Check types
         run: npm run check
+      # When the last lesson is in, add env: { HODL_COMPLETE: '1' }. Then a missing part is an error, not a warning.
       - name: Check the content
         run: npm run validate
       # GitHub Pages serves a project from https://<owner>.github.io/<repository>/, and a repository that
@@ -102,15 +103,36 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # Three lab jobs for each framework, or fewer while the course has fewer labs. A job without a lab would
+  # be green and prove nothing, so run_labs.py fails there.
+  plan:
+    name: Share out the labs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.count.outputs.parts }}
+      shards: ${{ steps.count.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Count them
+        id: count
+        run: |
+          labs="$(ls labs/pytorch/[0-9]*.py | wc -l)"
+          parts=$((labs < 3 ? labs : 3))
+          { echo "parts=$parts"; echo "shards=[$(seq "$parts" | paste -sd, -)]"; } | tee -a "$GITHUB_OUTPUT"
+
   labs:
-    name: Labs, ${{ matrix.framework }} (${{ matrix.shard }} of 3)
+    name: Labs, ${{ matrix.framework }} (${{ matrix.shard }} of ${{ needs.plan.outputs.parts }})
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         framework: [pytorch, tensorflow]
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,9 +143,10 @@ jobs:
       # --strict also fails on a deprecation warning, a lab without checks, and a lab that is too slow.
       # One at a time, so that two labs do not slow each other down.
       - name: Run the labs in smoke mode
-        run: python tools/run_labs.py --framework ${{ matrix.framework }} --shard ${{ matrix.shard }}/3 --smoke --strict --jobs 1
+        run: python tools/run_labs.py --framework ${{ matrix.framework }} --shard ${{ matrix.shard }}/${{ needs.plan.outputs.parts }} --smoke --strict --jobs 1
         # Labs and assignments never download anything. Nothing answers at this address, so an attempt fails at once.
-        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' }
+        # NO_PROXY lets a lab talk to a server that it started itself, as the one in lesson 21 does.
+        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' }
 
   python:
     name: Unit tests, exercises, quiz numbers, notebooks
@@ -179,10 +202,10 @@ jobs:
           framework: ${{ matrix.framework }}
       - name: Our solutions pass
         run: pytest assignments --framework ${{ matrix.framework }} --solution
-        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' }
+        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' }
       - name: The starter files load, and fail with a helpful message
         run: pytest assignments --framework ${{ matrix.framework }} --check-starters
-        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' }
+        env: { HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' }
 
   api-notes:
     name: API notes, ${{ matrix.framework }}
@@ -208,7 +231,7 @@ jobs:
   all-green:
     name: all-green
     if: always()
-    needs: [web, e2e, labs, python, assignments, api-notes]
+    needs: [web, e2e, plan, labs, python, assignments, api-notes]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

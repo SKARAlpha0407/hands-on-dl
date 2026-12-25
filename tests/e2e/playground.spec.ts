@@ -27,6 +27,17 @@ test('trains, pauses, and stands still off-screen', async ({ page }) => {
   expect(await speed(page)).toBe(0);
 });
 
+test('the skip link leaves the setup and the training alone', async ({ page }) => {
+  await open(page, '/playground/#data=moons&hidden=6.6&act=relu&opt=adam');
+  await page.locator('[data-step]').press('Enter');
+  expect(await epochs(page)).toBe(1);
+  await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  await expect(page).toHaveURL(/#data=moons.*hidden=6\.6/); // the address holds the setup again
+  expect(await epochs(page)).toBe(1);
+  await expect(page.locator('[name="data"][value="moons"]')).toBeChecked();
+});
+
 test('the address keeps the settings, so a lesson can link to a setup @a11y', async ({ page }) => {
   await open(page, '/playground/#data=corners&hidden=none&in=x1.x2.x1x2');
   await expect(page.locator('[name="data"][value="corners"]')).toBeChecked();

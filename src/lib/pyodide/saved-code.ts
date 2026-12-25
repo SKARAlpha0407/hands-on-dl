@@ -5,6 +5,8 @@
 const PREFIX = 'hodl:code:';
 
 export interface CodeStore {
+  /** Its key in localStorage, to recognise a change made in another tab. */
+  readonly name: string;
   load(): string | null;
   /** Returns false when the browser refused to keep the edits. */
   save(code: string): boolean;
@@ -23,6 +25,7 @@ function browserStorage(): Storage | null {
 export function codeStore(key: string, starter: string, storage = browserStorage()): CodeStore {
   const name = PREFIX + key;
   const store: CodeStore = {
+    name,
     load() {
       try {
         const code = storage?.getItem(name) ?? null;

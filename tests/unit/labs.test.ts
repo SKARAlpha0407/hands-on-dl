@@ -67,7 +67,14 @@ describe('parseRegions', () => {
 
 describe('parseRun', () => {
   it('reads a captured run', () => {
-    expect(parseRun(JSON.stringify(run))).toEqual(run);
+    expect(parseRun(JSON.stringify(run))).toMatchObject(run);
+  });
+
+  it('knows how large the text of a figure is, once a run has measured it', () => {
+    const measured = structuredClone(run) as any;
+    measured.regions.data.figures[0].text_px = 38.9;
+    expect(parseRun(JSON.stringify(measured)).regions.data!.figures[0]!.textPx).toBe(38.9);
+    expect(parseRun(JSON.stringify(run)).regions.data!.figures[0]!.textPx).toBeNull();
   });
 
   it('keeps only the file name of a figure', () => {

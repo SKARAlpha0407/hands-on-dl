@@ -92,8 +92,9 @@ const letters = [...new Set(terms.map(({ term }) => letterOf(term)))];
   .find input { flex: 0 1 20rem; min-width: 0; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 1px solid var(--ink-2); border-radius: var(--radius); background: var(--bg); }
   .find p { color: var(--ink-2); }
   h2 { padding-bottom: 0.25rem; border-bottom: 2px solid var(--contour); scroll-margin-top: 1rem; }
-  dl > div { display: grid; gap: 0 2rem; margin-inline: -0.5rem; padding: 0.875rem 0.5rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
-  dl > div:target { background: var(--land); }
+  dl > div { display: grid; gap: 0 2rem; padding-block: 0.875rem; border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+  /* The shadow gives the words some room without moving them or the line. */
+  dl > div:target { background: var(--land); box-shadow: -0.5rem 0 var(--land), 0.5rem 0 var(--land); }
   dt { font: 700 1.125rem/1.5 var(--font-head); }
   dd { max-width: var(--measure); }
   .also { display: block; color: var(--ink-2); }

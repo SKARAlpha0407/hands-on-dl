@@ -10,7 +10,7 @@ const { summary, open = false } = Astro.props;
 </details>
 
 <style>
-  .details { max-width: calc(var(--measure) + 5rem); border: 1px solid var(--rule); border-radius: var(--radius); }
+  .details { max-width: var(--column); border: 1px solid var(--rule); border-radius: var(--radius); }
   summary { display: flex; align-items: center; gap: 0.625rem; min-height: 2.875rem; padding: 0.5rem 1rem; border-radius: calc(var(--radius) - 1px); font-weight: 600; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary:hover { background: var(--surface); }

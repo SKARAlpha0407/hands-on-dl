@@ -1,0 +1,13 @@
+---
+/** One sentence or more from a data file, where `code` and [links](/setup/) are the only markup. */
+import { inlineCode } from '../../lib/exercise';
+import { url } from '../../lib/url';
+
+interface Props { text: string }
+interface Part { text: string; code: boolean; href: string | null }
+const parts = Astro.props.text.split(/(\[[^\]]+\]\([^)\s]+\))/).filter(Boolean).flatMap((part): Part[] => {
+  const [, text, href] = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part) ?? [];
+  return text && href ? [{ text, code: false, href: href.startsWith('/') ? url(href) : href }] : inlineCode(part).map((piece) => ({ ...piece, href: null }));
+});
+---
+{parts.map(({ text, code, href }) => (href ? <a href={href}>{text}</a> : code ? <code>{text}</code> : text))}

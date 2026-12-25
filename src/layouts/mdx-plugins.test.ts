@@ -40,6 +40,14 @@ describe('links and images in MDX', () => {
 });
 
 describe('math', () => {
+  it('holds a full stop to the formula in front of it, once', () => {
+    const code = compile('So $w = 5$. Then ($h$), and $x$ goes on.');
+    expect(code.match(/math-tied/g)).toHaveLength(2);
+    expect(code).toMatch(/"\)?[^"]*\),"/);
+    expect(code).toContain('" Then ("');
+    expect(code).toContain('" and "');
+    expect(code).toContain('" goes on."');
+  });
   it('renders inline and block math', () => {
     const code = compile('Slope $\\frac{a}{b}$.\n\n$$\nw \\leftarrow w - \\eta g\n$$');
     expect(code).toContain('katex-display');

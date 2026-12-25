@@ -50,7 +50,7 @@ export function getDefaults(sheets = getSheets()): { what: string; values: Recor
   });
 }
 
-/** labs/cheatsheet/check_setup.py and what it printed on the computer that built this site. */
+/** labs/cheatsheet/check_setup.py and what it printed when labs/cheatsheet/run.py last ran it, on our Mac. */
 export function getSetupCheck(): { output: string } {
   const source = readFileSync(join(folder(), 'check_setup.py'));
   const kept = JSON.parse(readFileSync(join(folder(), 'outputs', 'check_setup.json'), 'utf8')) as { source_sha256: string; stdout: string };

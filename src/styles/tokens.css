@@ -33,6 +33,7 @@
   --radius: 6px;
   --gutter: max(16px, 4vw);
   --measure: 68ch;
+  --column: 54rem; /* code, figures and everything in a box, so that their edges line up */
   --wide: 1240px;
 }
 :root[data-theme="light"] { color-scheme: light; }

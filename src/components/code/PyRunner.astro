@@ -31,12 +31,12 @@ const source = JSON.stringify({ lesson, exercise, title, starter, tests }).repla
 <py-runner class="code-card">
   <section aria-labelledby={`${base}-title`}>
     <header class="intro">
-      <p class="kind">{tests ? 'Exercise' : 'Try it'}<span class="solved" data-solved hidden><Icon name="check" size={18} />Solved</span></p>
+      <p class="kind" data-pagefind-ignore>{tests ? 'Exercise' : 'Try it'}<span class="solved" data-solved hidden><Icon name="check" size={18} />Solved</span></p>
       <h3 id={`${base}-title`}>{title}</h3>
       <p>{inlineCode(prompt).map(({ text, code }) => (code ? <code>{text}</code> : text))}</p>
     </header>
 
-    <div class="code" data-code>
+    <div class="code" data-pagefind-ignore data-code>
       <CodeBlock code={starter} label="Python code" class="numbered" />
     </div>
     <p class="help js-only" id={`${base}-help`} data-help data-pagefind-ignore>
@@ -72,7 +72,7 @@ const source = JSON.stringify({ lesson, exercise, title, starter, tests }).repla
       </details>
     )}
     {solution && (
-      <details>
+      <details data-pagefind-ignore>
         <summary><Icon name="down" class="chevron" />Solution</summary>
         <p class="hint">Yours can look different and still be right. The checks decide.</p>
         <CodeBlock code={solution} label="Solution" />
@@ -106,6 +106,7 @@ const source = JSON.stringify({ lesson, exercise, title, starter, tests }).repla
   .status { margin-top: 0.625rem; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
   .status:not(:has(> :not(:empty, [hidden]))):not([data-first-run], .off) { margin-top: 0; }
   .status.off { padding: 0 1.125rem 1rem; }
+  [data-detail]:not(:empty) { margin-left: 0.4em; }
   .undo { min-height: 2.75rem; padding: 0 0.375rem; border: 0; background: none; color: var(--water); text-decoration: underline; }
   progress { display: block; width: 100%; max-width: 24rem; height: 0.625rem; margin-top: 0.5rem; }
 

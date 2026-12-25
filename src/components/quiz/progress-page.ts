@@ -18,6 +18,14 @@ export function contents(state: State): string {
     .filter(([count]) => count > 0).map(([count, one, many]) => amount(count, one, many)));
 }
 
+/** The sentence under the heading. `planned` counts the whole course, `ready` the lessons that can be read now. */
+export function trailText(done: number, ready: number, planned: number, next: string | undefined): string {
+  if (done === 0) return 'Each dot is a lesson on the way down the loss curve. The large one is where you start.';
+  if (next) return `${done} of ${planned} lessons finished. Next on the trail: ${next}.`;
+  if (ready >= planned) return `All ${planned} lessons finished. You have reached the bottom of the loss curve.`;
+  return `${done} of ${planned} lessons finished. ${ready === 1 ? 'It is the only one' : 'Those are all'} that ${ready === 1 ? 'is' : 'are'} ready so far, and more are being written.`;
+}
+
 export function initProgressPage(): void {
   const page = document.querySelector<HTMLElement>('[data-progress-page]');
   if (!page) return;
@@ -43,11 +51,7 @@ export function initProgressPage(): void {
       flag(stop, 'next', stop.dataset.stop === next?.id);
     }
     if (lessons.length) {
-      part('lead').textContent = done.length === 0
-        ? 'Each dot is a lesson on the way down the loss curve. The first one is yours.'
-        : next
-          ? `${done.length} of ${amount(lessons.length, 'lesson')} finished. Next on the trail: ${next.title}.`
-          : `All ${lessons.length} lessons finished. You have reached the bottom of the loss curve.`;
+      part('lead').textContent = trailText(done.length, lessons.length, Number(page!.dataset.planned), next?.title);
       const button = part<HTMLAnchorElement>('continue');
       button.hidden = !next;
       if (next) {

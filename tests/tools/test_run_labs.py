@@ -442,6 +442,14 @@ def test_no_labs_is_not_a_success(tmp_path):
     assert run(tmp_path, "--check-fresh") == 1
 
 
+def test_an_empty_shard_is_not_a_success_unless_lessons_were_named(tmp_path, capsys):
+    write_lab(tmp_path, GOOD, "01-a")
+    for mode in ("--smoke", "--check-fresh"):
+        assert run(tmp_path, "--shard", "2/3", mode) == 1
+        assert "Shard 2/3 holds none of the 1 lab" in capsys.readouterr().err
+    assert run(tmp_path, "--shard", "2/3", "--smoke", "01-a") == 0
+
+
 def test_the_semaphore_is_not_taken_twice():
     code = "import run_labs; print(run_labs.lock_is_held('pytools-test'))"
     command = [sys.executable, "-c", code]

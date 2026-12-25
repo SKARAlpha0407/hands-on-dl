@@ -1,7 +1,7 @@
 /* Questions, wherever they are asked: quick checks, the lesson quiz and the review page.
    Plain CSS rather than scoped styles, because the review page moves questions in from lesson pages. */
 
-.quiz-panel { max-width: calc(var(--measure) + 5rem); padding: 1.5rem; border-radius: var(--radius); background: var(--surface); }
+.quiz-panel { max-width: var(--column); padding: 1.5rem; border-radius: var(--radius); background: var(--surface); }
 .quiz-panel .panel-title { margin-bottom: 0.75rem; color: var(--contour); font: 700 1.125rem/1.3 var(--font-head); }
 
 html.js .question[data-waiting], html.js .question .answer-key { display: none; }

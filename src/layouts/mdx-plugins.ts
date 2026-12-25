@@ -9,6 +9,7 @@
 import { fileURLToPath } from 'node:url';
 import katex, { type KatexOptions } from 'katex';
 import { htmlToHast, type HastNode, type HastPluginDefinition } from 'satteri';
+import { TAIL, tieMath } from '../lib/math-tail.ts';
 
 const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
@@ -112,7 +113,10 @@ export function katexPlugin(): HastPluginDefinition {
             const mathml = render(tex, { output: 'mathml' }, ctx.fileURL);
             ctx.replaceNode(node, toNodes(mathml.replace(/<annotation[\s\S]*?<\/annotation>/g, '')));
           } else {
-            ctx.replaceNode(node, toNodes(render(tex, {}, ctx.fileURL)));
+            const next = parent.children[(ctx.indexOf(node) ?? 0) + 1];
+            const tail = (next?.type === 'text' && TAIL.exec(next.value)?.[0]) || '';
+            if (next?.type === 'text' && tail) ctx.setField(next, 'value', next.value.slice(tail.length));
+            ctx.replaceNode(node, toNodes(tieMath(render(tex, {}, ctx.fileURL), tail)));
           }
         },
       },

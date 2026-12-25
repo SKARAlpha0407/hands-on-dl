@@ -80,6 +80,13 @@ export function formatConfig(config: Config): string {
   }).map(([key, value]) => `${key}=${value}`).join('&');
 }
 
+const KEYS = formatConfig(DEFAULTS).split('&').map((part) => part.split('=')[0]!);
+/** Whether an address holds a setup. "#main", where the skip link leads, does not. */
+export function holdsConfig(text: string): boolean {
+  const query = new URLSearchParams(text.replace(/^[#?]/, ''));
+  return KEYS.some((key) => query.has(key));
+}
+
 /** Reads a setup from the address. Anything missing or not on offer falls back to `base`. */
 export function parseConfig(text: string, base: Config = DEFAULTS): Config {
   const query = new URLSearchParams(text.replace(/^[#?]/, ''));

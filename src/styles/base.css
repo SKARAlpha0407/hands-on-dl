@@ -114,6 +114,10 @@
   .button:disabled { border-color: var(--rule); background: var(--surface-2); color: var(--ink-2); }
   .button svg { flex: none; }
 
+  /* A formula and the full stop after it: see src/lib/math-tail.ts. */
+  .math-tied, .math-tied .katex-html { white-space: nowrap; }
+  .math-tied .math-head { white-space: normal; }
+
   .link-row { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 
   .visually-hidden {

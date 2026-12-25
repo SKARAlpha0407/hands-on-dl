@@ -13,28 +13,40 @@ import { findTerms, fits, kindOf } from './search';
 const state = (part: Partial<State>): State => ({ ...EMPTY, ...part });
 
 describe('what to do next', () => {
-  const lessons: LessonLink[] = ['00-a', '01-b', '02-c', '03-d'].map((id, number) => ({ id, number, title: id, href: `/${id}/` }));
+  const lessons: LessonLink[] = ['00-a', '01-b', '02-c', '03-d'].map((id, number) => ({ id, number, title: id, href: `/${id}/`, assignment: number < 2 ? `/task-${id}/` : null }));
+  const today = '2026-12-10';
+  /** The whole course is written, unless a test says otherwise. */
+  const next = (lessons: LessonLink[], now: State, planned = lessons.length) => whatNext(lessons, now, planned, today);
   const quiz = { best: 1, total: 8, attempts: 1, date: '2026-12-01', missed: [] };
 
-  test('nothing to offer without lessons', () => expect(whatNext([], EMPTY)).toBeNull());
-  test('a new visitor starts at the first lesson', () => expect(whatNext(lessons, EMPTY)).toEqual({ kind: 'start', lesson: lessons[0] }));
+  test('nothing to offer without lessons', () => expect(next([], EMPTY)).toBeNull());
+  test('a new visitor starts at the first lesson', () => expect(next(lessons, EMPTY)).toEqual({ kind: 'start', lesson: lessons[0] }));
   test('after a finished lesson comes the one behind it', () => {
-    expect(whatNext(lessons, state({ lessons: { '00-a': '2026-12-01', '01-b': '2026-12-02' } }))).toEqual({ kind: 'next', lesson: lessons[2] });
+    expect(next(lessons, state({ lessons: { '00-a': '2026-12-01', '01-b': '2026-12-02' } }))).toEqual({ kind: 'next', lesson: lessons[2] });
   });
   test('a lesson that was begun comes before a new one', () => {
-    expect(whatNext(lessons, state({ exercises: { '01-b/mse': '2026-12-02' } }))).toEqual({ kind: 'resume', lesson: lessons[1] });
-    expect(whatNext(lessons, state({ lessons: { '00-a': '2026-12-01' }, quizzes: { '02-c': quiz } }))).toEqual({ kind: 'resume', lesson: lessons[2] });
-    expect(whatNext(lessons, state({ review: { '01-b/q-1': { box: 1, due: '2026-12-03' } } }))).toEqual({ kind: 'resume', lesson: lessons[1] });
+    expect(next(lessons, state({ exercises: { '01-b/mse': '2026-12-02' } }))).toEqual({ kind: 'resume', lesson: lessons[1] });
+    expect(next(lessons, state({ lessons: { '00-a': '2026-12-01' }, quizzes: { '02-c': quiz } }))).toEqual({ kind: 'resume', lesson: lessons[2] });
+    expect(next(lessons, state({ review: { '01-b/q-1': { box: 1, due: '2026-12-03' } } }))).toEqual({ kind: 'resume', lesson: lessons[1] });
   });
   test('a trace in a finished lesson does not count', () => {
-    expect(whatNext(lessons, state({ lessons: { '01-b': '2026-12-01' }, quizzes: { '01-b': quiz } }))).toEqual({ kind: 'next', lesson: lessons[2] });
+    expect(next(lessons, state({ lessons: { '01-b': '2026-12-01' }, quizzes: { '01-b': quiz } }))).toEqual({ kind: 'next', lesson: lessons[2] });
   });
   test('a skipped lesson is offered when the end is reached', () => {
-    expect(whatNext(lessons, state({ lessons: { '00-a': 'x', '02-c': 'x', '03-d': 'x' } }))).toEqual({ kind: 'next', lesson: lessons[1] });
+    expect(next(lessons, state({ lessons: { '00-a': 'x', '02-c': 'x', '03-d': 'x' } }))).toEqual({ kind: 'next', lesson: lessons[1] });
   });
-  test('everything finished', () => expect(whatNext(lessons, state({ lessons: { '00-a': 'x', '01-b': 'x', '02-c': 'x', '03-d': 'x' } }))).toEqual({ kind: 'done' }));
+  test('everything finished', () => expect(next(lessons, state({ lessons: { '00-a': 'x', '01-b': 'x', '02-c': 'x', '03-d': 'x' } }))).toEqual({ kind: 'done' }));
+  test('while more lessons are being written, nobody is sent to a capstone', () => {
+    const finished = { lessons: { '00-a': 'x', '01-b': 'x', '02-c': 'x', '03-d': 'x' } };
+    expect(next(lessons, state(finished), 22)).toEqual({ kind: 'assignment', lesson: lessons[1] });
+    expect(next(lessons, state({ ...finished, assignments: { '01-b': 'x' } }), 22)).toEqual({ kind: 'assignment', lesson: lessons[0] });
+    const tasks = { ...finished, assignments: { '00-a': 'x', '01-b': 'x' } };
+    expect(next(lessons, state({ ...tasks, review: { '01-b/q': { box: 1, due: today } } }), 22)).toEqual({ kind: 'review' });
+    expect(next(lessons, state({ ...tasks, review: { '01-b/q': { box: 1, due: '2026-12-11' } } }), 22)).toEqual({ kind: 'playground' });
+    expect(next(lessons, state(tasks), 22)).toEqual({ kind: 'playground' });
+  });
   test('progress in a lesson that does not exist here is ignored', () => {
-    expect(whatNext(lessons, state({ lessons: { '99-gone': 'x' }, exercises: { '98-gone/a': 'x' } }))).toEqual({ kind: 'start', lesson: lessons[0] });
+    expect(next(lessons, state({ lessons: { '99-gone': 'x' }, exercises: { '98-gone/a': 'x' } }))).toEqual({ kind: 'start', lesson: lessons[0] });
   });
 });
 
@@ -128,6 +140,10 @@ describe('the cheatsheet', () => {
     expect(new Set(shown).size).toBe(shown.length);
     expect([...sheets.pytorch.regions.keys()].filter((region) => !['defaults', 'checks'].includes(region)).sort()).toEqual([...shown].sort());
     for (const region of shown) for (const sheet of Object.values(sheets)) expect(sheet.regions.get(region)!.output, region).not.toBe('');
+  });
+  test('the notes mark names from code, so that a sentence can be read', () => {
+    const names = /\b(?:says (?:dim|axis)|write forward|import \w+|int\d+|float\d+|weight_decay|AdamW?|\w+\.\w+|\w+\([^)]*\))(?!\w)/;
+    for (const { note = '', title } of cheatsheet.flatMap((section) => section.topics)) expect(note.replace(/`[^`]+`/g, ''), title).not.toMatch(names);
   });
   test('the outputs belong to the code as it is now', () => {
     const warn = console.warn;

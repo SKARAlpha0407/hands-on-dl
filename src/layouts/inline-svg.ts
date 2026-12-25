@@ -28,7 +28,7 @@ export function inlineSvg(source: string, id: string, alt: string, file: string)
       .replace(new RegExp(`(\\sid\\s*=\\s*["'])${n}(["'])`, 'g'), `$1${id}-${name}$2`)
       .replace(new RegExp(`(href\\s*=\\s*["']#)${n}(["'])`, 'g'), `$1${id}-${name}$2`)
       .replace(new RegExp(`(url\\(\\s*["']?#)${n}(["']?\\s*\\))`, 'g'), `$1${id}-${name}$2`)
-      .replace(new RegExp(`(<style[^>]*>[\\s\\S]*?#)${n}(?![\\w-])`, 'g'), `$1${id}-${name}`);
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, (style) => style.replace(new RegExp(`#${n}(?![\\w-])`, 'g'), `#${id}-${name}`));
   }
   body = body.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (_, start: string, css: string, end: string) => {
     const text = css.replace(/<!\[CDATA\[|\]\]>|\/\*[\s\S]*?\*\//g, '');

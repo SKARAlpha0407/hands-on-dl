@@ -15,7 +15,7 @@ const colab = stops.some((stop) => stop.lab.notebooks.some((entry) => entry.cola
 ---
 <Base title="Labs" description="Every experiment of the course, written twice, in PyTorch and in TensorFlow, as notebooks for your own computer.">
   <HubHeader title="Labs" lead="Each lesson has one experiment, written twice: once in PyTorch and once in TensorFlow, with the same steps in the same order. Change a number, guess what will happen, then run it." seed={12}>
-    <p>The notebooks run on an ordinary laptop. <a href={url('/setup/')}>Set up your computer</a> first{colab && ', or open them in Colab'}.</p>
+    <p>The notebooks run on an ordinary laptop. <a href={url('/setup/')}>Set up your computer</a> first{colab && ', or open them in Colab'}. Then see <a href={url('/setup/#open-a-notebook')}>how to open one</a>.</p>
   </HubHeader>
   <div class="wrap" data-pagefind-ignore>
     <FilterBar what="labs" find="Find a lab or a data set" show={[['ready', 'Ready']]} />

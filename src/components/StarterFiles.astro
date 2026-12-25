@@ -1,0 +1,55 @@
+---
+/**
+ * "Write it and test it" on an assignment page: the starter files, and the command that runs the tests.
+ * It stands in front of "Go further", so that nobody reads about the extras before having a file to work in.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { getEntry } from 'astro:content';
+import { lessonIdOf } from '../layouts/page-context';
+import { FRAMEWORKS, FRAMEWORK_NAMES } from '../lib/labs';
+import { url } from '../lib/url';
+import CodeBlock from './code/CodeBlock.astro';
+import Icon from './Icon.astro';
+
+const id = lessonIdOf(Astro, undefined, 'StarterFiles');
+const assignment = await getEntry('assignments', id);
+const files = import.meta.glob<string>('/assignments/*/starter_*.py', { query: '?url&no-inline', import: 'default' });
+const starters = !assignment?.data.hasCode ? [] : await Promise.all(FRAMEWORKS.map(async (framework) => {
+  const path = `assignments/${id}/starter_${framework}.py`;
+  if (!existsSync(join(process.cwd(), path))) throw new Error(`src/content/assignments/${id}.mdx says hasCode, but ${path} does not exist.`);
+  return { framework, name: FRAMEWORK_NAMES[framework], path, href: await files[`/${path}`]!() };
+}));
+const repo = import.meta.env.PUBLIC_GITHUB_REPO;
+---
+{starters.length > 0 && (
+  <section aria-labelledby="starter-files" data-pagefind-ignore>
+    <h2 id="starter-files">Write it and test it</h2>
+    <p class="text">
+      The code runs on your own computer, because PyTorch and TensorFlow do not run in a browser. You need{' '}
+      {repo ? <a href={`https://github.com/${repo}`}>the course files</a> : 'the course files'}, which hold the tests, and Python 3.11. <a href={url('/setup/')}>Set up your computer</a> first, if you have not yet.
+      Pick one framework, fill in its starter file, then run its command in the folder of the course. On Windows, write <code>.venv\Scripts\pytest</code> in place of <code>.venv/bin/pytest</code>.
+    </p>
+    <ul role="list" class="starters">
+      {starters.map(({ framework, name, path, href }) => (
+        <li>
+          <h3 class={framework}>{name}</h3>
+          <p class="file"><code>{path}</code> <a href={href} download={path.split('/').at(-1)}><Icon name="download" size={18} />Download<span class="visually-hidden"> the {name} starter</span></a></p>
+          <CodeBlock code={`.venv/bin/pytest assignments/${id} --framework ${framework}`} lang="bash" label={`Command that tests the ${name} version`} copy />
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  section { margin-top: 3.25rem; }
+  .text { max-width: var(--measure); margin-top: 0.75rem; }
+  .starters { display: grid; gap: 1.75rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+  .starters li { min-width: 0; }
+  .starters h3 { font-size: 1.125rem; }
+  .pytorch { color: var(--pytorch); }
+  .tensorflow { color: var(--tensorflow); }
+  .file { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; overflow-wrap: anywhere; }
+  .file a { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; }
+</style>
