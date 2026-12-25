@@ -1,0 +1,311 @@
+{
+  "lesson": "16-embeddings-and-recurrence",
+  "checks": [
+    {
+      "id": "q-bag",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "warmup",
+      "prompt": "A model averages the word vectors of a review. You make the vectors ten times wider and train ten times longer. The test reviews are pairs with the same words and opposite labels. What happens to the accuracy?",
+      "options": [
+        {
+          "text": "It stays at one half",
+          "correct": true,
+          "why": "Both reviews of a pair give the same average, so they get the same answer."
+        },
+        {
+          "text": "It rises slowly towards 1",
+          "correct": false,
+          "why": "More training cannot create a difference between two identical inputs."
+        },
+        {
+          "text": "It rises only with more training data",
+          "correct": false,
+          "why": "More rows do not put the order into an average."
+        },
+        {
+          "text": "It falls towards 0",
+          "correct": false,
+          "why": "Each pair always has exactly one of its two answers right."
+        }
+      ],
+      "explanation": "The order is lost before the first weight is used."
+    },
+    {
+      "id": "q-state",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A recurrent layer has read 5 words. It now reads a sentence of 50 words. How many more parameters does it need?",
+      "options": [
+        {
+          "text": "None, the same weights serve every position",
+          "correct": true,
+          "why": "The loop reuses one set of weights."
+        },
+        {
+          "text": "Ten times as many, one set per word",
+          "correct": false,
+          "why": "That would be a separate layer for each position."
+        },
+        {
+          "text": "A wider state for the longer sentence",
+          "correct": false,
+          "why": "The state has a fixed size whatever the length."
+        },
+        {
+          "text": "One extra bias for each new position",
+          "correct": false,
+          "why": "There is one bias vector, used at every position."
+        }
+      ],
+      "explanation": "One cell is applied again and again, so the parameter count does not depend on the length."
+    },
+    {
+      "id": "q-gate",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "In a GRU the new state is z times the old state plus (1 − z) times the proposal. Which gate value keeps the old memory unchanged?",
+      "options": [
+        {
+          "text": "z = 1",
+          "correct": true,
+          "why": "The old state gets the whole weight and the proposal none."
+        },
+        {
+          "text": "z = 0",
+          "correct": false,
+          "why": "That is the opposite: the proposal replaces the memory."
+        },
+        {
+          "text": "z = 0.5",
+          "correct": false,
+          "why": "That mixes the two in equal parts, so the old value fades."
+        },
+        {
+          "text": "z = −1",
+          "correct": false,
+          "why": "A gate is a sigmoid output and lies between 0 and 1."
+        }
+      ],
+      "explanation": "This formula follows PyTorch, where the update gate keeps at 1."
+    }
+  ],
+  "questions": [
+    {
+      "id": "z-unknown",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "The vocabulary is `<pad>` 0, `<unk>` 1, `hut` 2. How is `hut sauna` encoded?",
+      "options": [
+        {
+          "text": "2, 1",
+          "correct": true,
+          "why": "A word that is not on the list becomes the unknown token."
+        },
+        {
+          "text": "2, 0",
+          "correct": false,
+          "why": "0 is padding, which the model is told to ignore."
+        },
+        {
+          "text": "2, 3",
+          "correct": false,
+          "why": "A new number would have no row in the trained table."
+        },
+        {
+          "text": "2 only",
+          "correct": false,
+          "why": "The word is kept as unknown, so the position is not lost."
+        }
+      ],
+      "explanation": "`<unk>` stands for any word outside the vocabulary."
+    },
+    {
+      "id": "z-padding",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "Which check shows best that padding is handled correctly?",
+      "options": [
+        {
+          "text": "Add more padding and see that the outputs stay the same",
+          "correct": true,
+          "why": "This tests exactly the property that you need."
+        },
+        {
+          "text": "See that the code runs without an error",
+          "correct": false,
+          "why": "Reading the padding raises no error."
+        },
+        {
+          "text": "See that the training loss falls",
+          "correct": false,
+          "why": "A model can learn while it still reads padding."
+        },
+        {
+          "text": "Make all sentences in a batch equally long",
+          "correct": false,
+          "why": "That is what padding does, and it proves nothing about the model."
+        }
+      ],
+      "explanation": "Padding is filler, so changing its amount must not change any result."
+    },
+    {
+      "id": "z-table",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "An embedding table has 500 tokens and 16 numbers for each. How many parameters does it hold?",
+      "answer": 8000,
+      "tolerance": 0.5,
+      "verify": "500 * 16",
+      "explanation": "One row of 16 numbers per token."
+    },
+    {
+      "id": "z-lookup",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "Token 3 occurs twice in a batch and token 4 not at all. What gradient do their rows of the embedding table get?",
+      "options": [
+        {
+          "text": "Row 3 gets the sum of both gradients, row 4 gets zero",
+          "correct": true,
+          "why": "A lookup is a one-hot product, so the gradients add."
+        },
+        {
+          "text": "Row 3 gets only the later gradient, row 4 gets zero",
+          "correct": false,
+          "why": "Nothing is overwritten: paths that meet are added."
+        },
+        {
+          "text": "Row 3 gets the average, row 4 gets a small gradient",
+          "correct": false,
+          "why": "The average comes only from the loss, and unused rows get nothing."
+        },
+        {
+          "text": "Both rows get the same gradient from the whole batch",
+          "correct": false,
+          "why": "Only looked-up rows take part in the calculation."
+        }
+      ],
+      "explanation": "A one-hot product sends each gradient back to the row that was used."
+    },
+    {
+      "id": "z-step",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A cell computes tanh(x + 0.5 h) and starts with h = 0. It reads 0 and then 1. What is the last state, to two decimals?",
+      "answer": 0.76,
+      "tolerance": 0.006,
+      "verify": "math.tanh(1 + 0.5 * math.tanh(0))",
+      "explanation": "The first state is tanh(0) = 0, so the second is tanh(1) = 0.76."
+    },
+    {
+      "id": "z-order",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Which task can a bag of words not solve at all?",
+      "options": [
+        {
+          "text": "Telling `dog bites man` from `man bites dog`",
+          "correct": true,
+          "why": "The two have identical counts."
+        },
+        {
+          "text": "Telling a French text from an English one",
+          "correct": false,
+          "why": "The words themselves differ."
+        },
+        {
+          "text": "Finding reviews that mention soup",
+          "correct": false,
+          "why": "The presence of a word is enough."
+        },
+        {
+          "text": "Counting how often a word occurs",
+          "correct": false,
+          "why": "A bag stores exactly that."
+        }
+      ],
+      "explanation": "Only tasks where order alone differs are out of reach."
+    },
+    {
+      "id": "z-product",
+      "type": "numeric",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "The gradient is multiplied by 0.5 at every position. What fraction is left after 10 positions, in per cent, to two decimals?",
+      "answer": 0.098,
+      "tolerance": 0.006,
+      "verify": "100 * 0.5 ** 10",
+      "explanation": "0.5 to the power 10 is 1 in 1,024.",
+      "unit": "%"
+    },
+    {
+      "id": "z-bias",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "stretch",
+      "prompt": "A default GRU fails to learn a distant symbol. What did the lab change to make it succeed?",
+      "options": [
+        {
+          "text": "A positive start bias on the update gate, so it keeps at first",
+          "correct": true,
+          "why": "The gate starts near 0.88 and the gradient survives."
+        },
+        {
+          "text": "A large learning rate, so the small gradient moves more",
+          "correct": false,
+          "why": "The lab did not change the rate, and a large rate brings instability."
+        },
+        {
+          "text": "A negative start bias, so the memory is replaced at first",
+          "correct": false,
+          "why": "That shortens the memory."
+        },
+        {
+          "text": "A second layer, so the network is deeper",
+          "correct": false,
+          "why": "Depth does not lengthen the path through time."
+        }
+      ],
+      "explanation": "Gates help when they start in a position that keeps."
+    },
+    {
+      "id": "z-claims",
+      "type": "multi",
+      "objective": 4,
+      "difficulty": "stretch",
+      "prompt": "Which statements agree with the recall results of the lab?",
+      "options": [
+        {
+          "text": "A plain cell can sometimes learn to remember the first of 40 symbols",
+          "correct": true,
+          "why": "One PyTorch seed scored 1.00."
+        },
+        {
+          "text": "A gate by itself does not guarantee a long memory",
+          "correct": true,
+          "why": "The default GRU stayed near chance."
+        },
+        {
+          "text": "A plain cell can never hold a memory",
+          "correct": false,
+          "why": "One run and the orthogonal start show that it can."
+        },
+        {
+          "text": "A GRU always beats a plain cell",
+          "correct": false,
+          "why": "With default starts the GRU was never better."
+        }
+      ],
+      "explanation": "Learning distant evidence is the hard part, and the start matters."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "spotlight",
+  "title": "Spotlight",
+  "lesson": "17-attention-and-transformers",
+  "blurb": "Your arrow is a query and the lanterns are keys. Turn it and stretch it until real attention shares out the light in exactly the mix that is asked for.",
+  "skill": "How a query and its length decide the attention weights",
+  "howto": [
+    "Each lantern has a key, which is its direction, and a value, which is its number.",
+    "Turn your query arrow and change its length. Softmax of the scaled dot products shares out the light.",
+    "Make each bar reach its mark. Then lock the query.",
+    "Three rounds: a sharp mix, a soft mix, and one with a shut lantern that the mask hides."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag on the compass, or move the two sliders" },
+    { "input": "Tab and arrow keys", "action": "Reach a slider and turn or stretch the arrow" },
+    { "input": "Enter or Space", "action": "Press the buttons" }
+  ],
+  "minutes": 4
+}

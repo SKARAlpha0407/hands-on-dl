@@ -1,0 +1,69 @@
+{
+  "id": "16-embeddings-and-recurrence",
+  "framework": "pytorch",
+  "source": "labs/pytorch/16-embeddings-and-recurrence.py",
+  "source_sha256": "d731dd5112b03e4d383709079bb78f6cfc1d3fb18b2fac348043e5fb659cd1e2",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 52.2,
+  "regions": {
+    "tokens": {
+      "stdout": "34 tokens in the vocabulary\nnot bad it was good    [21, 5, 18, 32, 13]\nnot good it was bad    [21, 13, 18, 32, 5]\nnot bad it was superb  [21, 5, 18, 32, 1]\nsame words, counted: True\none-hot distance from good to great: 1.414\none-hot distance from good to bad: 1.414\none-hot distance from good to the: 1.414\n",
+      "figures": [],
+      "seconds": 0.88
+    },
+    "padding": {
+      "stdout": "[[21  5 18 32 13  0  0]\n [16 21 13 18 32  5  2]]\nlengths: [5, 7]\nstate at the true length, largest change: 0.000000\nstate at the last column, largest change: 0.504613\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "bag": {
+      "stdout": "1200 reviews to train on, 400 held out\npairs with identical counts: 200\nbag of embeddings, held-out accuracy: 0.50\n",
+      "figures": [],
+      "seconds": 0.72
+    },
+    "recurrent": {
+      "stdout": "recurrent model, held-out accuracy: 1.00\n20 extra <pad> change a probability by at most 0.000000\nnot bad it was good    probability of praise: 1.00\nnot good it was bad    probability of praise: 0.00\n",
+      "figures": [],
+      "seconds": 0.5
+    },
+    "embeddings": {
+      "stdout": "lookup equals one-hot times table: True\ncosine similarity with 'good'\n  great      1.00\n  lovely     1.00\n  bad       -1.00\n  awful     -1.00\n  soup      -0.25\naverage, two words of one kind:    1.00\naverage, a good and a bad word:   -1.00\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "cell_by_hand": {
+      "stdout": "read [1, -1]     state -0.5506\nread [-1, 1]     state  0.5506\nread [1, 0, 0]   state  0.1797\nnn.RNN with the same weights: -0.5506\ngate 0.0: new state -0.9640\ngate 0.5: new state -0.1012\ngate 0.9: new state  0.5890\ngate 1.0: new state  0.7616\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "gradient_reach": {
+      "stdout": "gradient left          10       20       40\nplain              3e-03    9e-06    5e-11\northogonal         6e-01    5e-01    1e-01\nGRU                6e-03    6e-05    4e-09\nkeep GRU           3e-01    1e-01    1e-02\n",
+      "figures": [
+        {
+          "file": "gradient_reach-1.png",
+          "alt": "After 40 positions, the orthogonal cell and the GRU that starts by keeping have more than a million times as much gradient left as the other two. Two starts keep the gradient alive. Horizontal axis: positions back, vertical axis: gradient left. Legend: plain, orthogonal, GRU, keep GRU.",
+          "sha256": "75abca4564d49667fb8d61f557320336ad4590a4329113d72079f159984684df",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.29
+    },
+    "recall": {
+      "stdout": "first of 40 symbols, guessing gets 0.125\nplain        0.22  0.21  1.00\northogonal   1.00  1.00  0.71\nGRU          0.12  0.12  0.12\nkeep GRU     1.00  1.00  1.00\n",
+      "figures": [],
+      "seconds": 49.74
+    },
+    "checks": {
+      "stdout": "all checks passed\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "4ea94ee6f580b72c1cb4df02774302adc3b2f87b5b8029c47ab0ab04175bc1b5"
+}

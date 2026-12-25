@@ -1,0 +1,32 @@
+{
+  "lesson": "16-embeddings-and-recurrence",
+  "facts": [
+    {
+      "id": "homemaker-vectors",
+      "title": "Man is to programmer as woman is to homemaker?",
+      "body": "That question is the title of a 2016 paper by Bolukbasi and others. They studied word vectors learned from Google News articles and found gender stereotypes in them, and they proposed a way to reduce these in the vectors.",
+      "source": {
+        "title": "Bolukbasi and others (2016)",
+        "url": "https://arxiv.org/abs/1607.06520"
+      }
+    },
+    {
+      "id": "no-forget-gate",
+      "title": "The first LSTM could not forget",
+      "body": "The initial version of the LSTM block had input and output gates, but no forget gate. A later comparison by Greff and others found the forget gate to be one of the two most critical parts of the standard LSTM.",
+      "source": {
+        "title": "Greff and others: LSTM, a search space odyssey (2015)",
+        "url": "https://arxiv.org/abs/1503.04069"
+      }
+    },
+    {
+      "id": "sentiment-unit",
+      "title": "One unit that learned praise and blame",
+      "body": "Radford and others trained a recurrent network to predict the next byte of product reviews, without any labels of mood. They found a single unit in it that tracks sentiment, and by fixing its value they could steer the generated text to be positive or negative.",
+      "source": {
+        "title": "Radford, Jozefowicz and Sutskever (2017)",
+        "url": "https://arxiv.org/abs/1704.01444"
+      }
+    }
+  ]
+}

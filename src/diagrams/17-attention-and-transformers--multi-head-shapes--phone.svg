@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 676" font-size="16" fill="var(--ink)">
+<rect x="20" y="8" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="30" text-anchor="middle" font-weight="700">input x</text>
+<text x="170" y="51" text-anchor="middle">(2, 5, 8)</text>
+<text x="170" y="71" text-anchor="middle">batch, time, width</text>
+<line x1="170.0" y1="82" x2="170.0" y2="99.0" stroke="var(--ink)" stroke-width="2"/><polygon points="170.0,104.0 173.9,95.9 166.1,95.9" fill="var(--ink)"/>
+<rect x="20" y="106" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="128" text-anchor="middle" font-weight="700">q, k and v, each</text>
+<text x="170" y="149" text-anchor="middle">(2, 5, 8)</text>
+<text x="170" y="169" text-anchor="middle">three projections</text>
+<line x1="170.0" y1="180" x2="170.0" y2="197.0" stroke="var(--ink)" stroke-width="2"/><polygon points="170.0,202.0 173.9,193.9 166.1,193.9" fill="var(--ink)"/>
+<rect x="20" y="204" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="226" text-anchor="middle" font-weight="700">split into 2 heads</text>
+<text x="170" y="247" text-anchor="middle">(2, 2, 5, 4)</text>
+<text x="170" y="267" text-anchor="middle">batch, heads, time, head width</text>
+<line x1="170.0" y1="278" x2="170.0" y2="295.0" stroke="var(--ink)" stroke-width="2"/><polygon points="170.0,300.0 173.9,291.9 166.1,291.9" fill="var(--ink)"/>
+<rect x="20" y="302" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="324" text-anchor="middle" font-weight="700">attention weights</text>
+<text x="170" y="345" text-anchor="middle">(2, 2, 5, 5)</text>
+<text x="170" y="365" text-anchor="middle">one 5 × 5 table per head</text>
+<line x1="170.0" y1="376" x2="170.0" y2="393.0" stroke="var(--ink)" stroke-width="2"/><polygon points="170.0,398.0 173.9,389.9 166.1,389.9" fill="var(--ink)"/>
+<rect x="20" y="400" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="422" text-anchor="middle" font-weight="700">weights × v</text>
+<text x="170" y="443" text-anchor="middle">(2, 2, 5, 4)</text>
+<text x="170" y="463" text-anchor="middle">what each head found</text>
+<line x1="170.0" y1="474" x2="170.0" y2="491.0" stroke="var(--ink)" stroke-width="2"/><polygon points="170.0,496.0 173.9,487.9 166.1,487.9" fill="var(--ink)"/>
+<rect x="20" y="498" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="520" text-anchor="middle" font-weight="700">heads joined</text>
+<text x="170" y="541" text-anchor="middle">(2, 5, 8)</text>
+<text x="170" y="561" text-anchor="middle">side by side again</text>
+<line x1="170.0" y1="572" x2="170.0" y2="589.0" stroke="var(--ink)" stroke-width="2"/><polygon points="170.0,594.0 173.9,585.9 166.1,585.9" fill="var(--ink)"/>
+<rect x="20" y="596" width="300" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="170" y="618" text-anchor="middle" font-weight="700">output projection</text>
+<text x="170" y="639" text-anchor="middle">(2, 5, 8)</text>
+<text x="170" y="659" text-anchor="middle">mixes the heads</text>
+</svg>

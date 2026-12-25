@@ -1,0 +1,85 @@
+{
+  "id": "17-attention-and-transformers",
+  "framework": "pytorch",
+  "source": "labs/pytorch/17-attention-and-transformers.py",
+  "source_sha256": "59777f5609138031dcb0ecdcb1a3a8d7fd67957d1549175f54851f858c61e956",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 10.7,
+  "regions": {
+    "data": {
+      "stdout": "The list: guest 15: room 2, guest 6: room 4, guest 13: room 1, guest 4: room 0, guest 14: room 5, guest 8: room 7\nWhich room has guest 14? Answer: room 5\n",
+      "figures": [],
+      "seconds": 1.4
+    },
+    "fixed_memory": {
+      "stdout": "GRU model: 26,248 parameters\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "attention": {
+      "stdout": "scores  [2.0, 0.0, -2.0]\nweights [0.768, 0.187, 0.045]\noutput  12.77\nattention model: 3,144 parameters\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "train_lookup": {
+      "stdout": "pairs   GRU  attention\n    2  0.92       1.00\n    6  0.40       1.00\n   12  0.30       1.00\n",
+      "figures": [],
+      "seconds": 8.97
+    },
+    "weights": {
+      "stdout": "each row adds up to 1.000\nsmallest weight on the right guest: 1.00\n",
+      "figures": [
+        {
+          "file": "weights-1.png",
+          "alt": "Accuracy of the GRU and of attention for lists of 2, 6 and 12 pairs: 0.92, 0.40, 0.30 for the GRU and 1.00, 1.00, 1.00 for attention. The GRU fails as the list gets longer. Horizontal axis: pairs in the list, vertical axis: share right.",
+          "sha256": "40d6b7f5a8393fcba3c159492ca1202eb2e57ed6187a3405d42e0c21f8b3c181",
+          "text_px": 38.9
+        },
+        {
+          "file": "weights-2.png",
+          "alt": "A table of attention weights, one row for each question. Each query puts its weight on its own guest. Horizontal axis: key: guest on the list, vertical axis: query: guest asked about.",
+          "sha256": "a5ac4a6855265b2b8089e2b4705e8d81a15fe1ae20c52a20dfb152ecf3181d43",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.22
+    },
+    "match_library": {
+      "stdout": "q, k and v: (2, 2, 5, 4) weights: (2, 2, 5, 5)\nlargest gap to F.scaled_dot_product_attention: 1e-07\nlargest gap to nn.MultiheadAttention: 4e-08\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "scaling": {
+      "stdout": "key size  spread of scores  largest of 8 weights: raw  scaled\n       4               2.0                       0.52    0.34\n      64               8.1                       0.87    0.36\n    1024              31.8                       0.97    0.36\n",
+      "figures": [],
+      "seconds": 0.08
+    },
+    "positions": {
+      "stdout": "shuffled in, shuffled out, without positions: gap 6e-08\nthe same test with positions added:           gap 0.44\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "mask": {
+      "stdout": "no mask                   earlier outputs move by 6.419\ncausal mask               earlier outputs move by 0.000\nmask the wrong way round  earlier outputs move by 9.047\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "block": {
+      "stdout": "in (2, 6, 32) out (2, 6, 32)\none block: 12,704 parameters\ntwo blocks, last token changed: earlier outputs move by 0.000\ngradient reaches 24 of 24 parameter tensors\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "checks": {
+      "stdout": "all checks passed\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "b1235f6f7ae3b777a8a089771ca817f506b63f602068d64b849a8d8c982f145b"
+}

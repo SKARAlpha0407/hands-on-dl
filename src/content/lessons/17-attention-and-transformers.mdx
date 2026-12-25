@@ -1,0 +1,243 @@
+---
+id: 17-attention-and-transformers
+order: 17
+part: images-and-language
+title: "Attention and the transformer block"
+summary: "A fixed-size memory fails as the list to remember grows. Let every position look up what it needs, then combine attention with parts you already know."
+minutes: 100
+objectives:
+  - Compute scaled dot-product attention by hand for three tokens
+  - Explain queries, keys and values as a soft lookup
+  - Say why scores are divided by the square root of the key size
+  - Apply a causal mask and prove that nothing leaks from the future
+  - Assemble a transformer block and name the job of each part
+prerequisites: [01-tensors, 05-neurons-and-classification, 06-hidden-layers, 12-optimisers-and-schedules, 13-keeping-deep-networks-trainable, 16-embeddings-and-recurrence]
+game: spotlight
+hasLab: true
+sources:
+  - title: "Vaswani and others: Attention Is All You Need (2017)"
+    url: https://arxiv.org/html/1706.03762v7
+  - title: "Bahdanau, Cho and Bengio: Neural machine translation by jointly learning to align and translate (2014)"
+    url: https://arxiv.org/abs/1409.0473
+  - title: "Xiong and others: On layer normalization in the transformer architecture (2020)"
+    url: https://arxiv.org/abs/2002.04745
+  - title: "PyTorch documentation: MultiheadAttention"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.MultiheadAttention.html
+  - title: "Keras documentation: MultiHeadAttention layer"
+    url: https://keras.io/api/layers/attention_layers/multi_head_attention/
+  - title: "Wiegreffe and Pinter: Attention is not not Explanation (2019)"
+    url: https://arxiv.org/abs/1908.04626
+---
+
+## A memory test
+
+Read this once, then cover it. Anna sleeps in room 3 and Ben in room 6.
+
+Which room is Ben in? You can probably still say. Now read once: Cara 1, Dev 7, Eli 2, Fay 5, Gus 8, Hana 4. Which room is Eli in? Harder. With twelve guests you would stop trying to remember and ask for the list, so that you could look the name up.
+
+A recurrent network cannot ask for the list. It reads the pairs one by one and has to keep everything in its <Term id="hidden-state">hidden state</Term>, a list of numbers whose size never changes. We made up such lists, with 16 possible guests and 8 rooms, and trained a <Term id="gru">GRU</Term> with a state of 64 numbers to answer one question about each. In our PyTorch run it was right for 92% of lists with two pairs, 40% with six and 30% with twelve. A blind guess gets 12.5%.
+
+A second model, about an eighth of the size, scored 1.00 at all three lengths. It does not try to remember. It looks up. This lesson builds that lookup, which is called attention, and then puts it inside the block from which today's large language models are made.
+
+## A lookup that is soft
+
+A dictionary in Python is a strict lookup: you give a key, it finds the one that is equal and hands you its value. A network cannot learn much from that, because a small change to a key changes nothing until, suddenly, another entry is chosen. There is no slope to follow.
+
+So make the lookup soft. <Term id="attention">Attention</Term> does not pick one entry. It gives every entry a share, and hands you the average of all values with those shares. Three lists of numbers take part, together called <Term id="query-key-value">query, key and value</Term>:
+
+- the **query** says what you are looking for,
+- each **key** says what one entry offers,
+- each **value** is what that entry hands over if you pick it.
+
+In the guest list, the query is made from the name you ask about, each key from a name on the list, and each value from the room beside it.
+
+<Fact id="soft-search" />
+
+How well does a key match a query? Take their dot product, which you know from lesson 1: multiply place by place and add. It is large when the two point the same way. These match numbers are the **scores**. <Term id="softmax">Softmax</Term> turns them into shares that are positive and add up to 1. These shares are the <Term id="attention-weights">attention weights</Term>. Unlike the weights of a layer, training does not set them. They are worked out anew for every input.
+
+In one line, with $d_k$ for the number of entries in a key:
+
+$$
+\text{output} = \text{softmax}\!\left(\frac{q K^\top}{\sqrt{d_k}}\right) V
+$$
+
+Now by hand. The query is $q = (2, 0)$. The three keys are $(1, 0)$, $(0, 1)$ and $(-1, 0)$, and their values are 10, 20 and 30.
+
+1. **Scores.** The dot products are 2, 0 and −2.
+2. **Scale.** A key has 2 entries, so divide by √2: 1.41, 0 and −1.41.
+3. **Softmax.** Raise e to each: 4.11, 1 and 0.24. Divide by their sum, 5.36: the weights are 0.768, 0.187 and 0.045.
+4. **Average.** 0.768 × 10 + 0.187 × 20 + 0.045 × 30 = 12.77, with the weights taken to more places than shown.
+
+<Figure
+  name="soft-lookup"
+  alt="The query (2, 0) is compared with three keys. Their scores are 2, 0 and minus 2, and after dividing by the root of 2 they are 1.41, 0 and minus 1.41. The bars of the weights are 0.768, 0.187 and 0.045. With the values 10, 20 and 30 the weighted average is 12.77."
+  caption="One query, three keys. The best match gets most of the share, but not all of it."
+/>
+
+<QuickCheck id="q-lookup" />
+
+Write the lookup yourself:
+
+<PyRunner exercise="soft-lookup" />
+
+## Lookup against memory
+
+Here are the two models of the memory test. The data is made up in NumPy, so both frameworks see the same lists.
+
+<LabCode region="data" />
+
+<LabOutput region="data" />
+
+The first model is the GRU. It reads the pairs, then the question, and answers from its last state.
+
+<LabCode region="fixed_memory" />
+
+<LabOutput region="fixed_memory" />
+
+The second has one attention layer. Two small layers turn names into queries and keys. The room's <Term id="embedding">embedding</Term> serves as the value, and a last layer reads off the room from what was found.
+
+<LabCode region="attention" />
+
+<LabOutput region="attention" />
+
+The first three lines of output are your sum by hand. Now train both, a fresh pair of models for each length of list:
+
+<LabCode region="train_lookup" />
+
+<LabOutput region="train_lookup" />
+
+Read the table row by row. The GRU manages two pairs and then loses ground. Attention does not, because the list is still there when the question arrives: nothing has to be squeezed into a state of fixed size.
+
+Be fair to the GRU. This task is a lookup, which is exactly what attention is built for. We gave both 700 batches of 128 lists, and we did not test how far a larger GRU or longer training would get. What the run shows is that one design fits this job and the other has to fight it.
+
+What did the attention layer learn? Ask one trained model about each of six guests in turn, and keep the weights:
+
+<LabCode region="weights" />
+
+<LabOutput region="weights" />
+
+Each row is one question. Nearly all of its weight sits on the key of the guest asked about, so the average of the values is, in effect, that guest's room. Nobody told the model to do this. It learned queries and keys that match when the names match.
+
+## Why divide by the square root
+
+Step 2 of the sum looked like a detail. It matters when keys are long. A dot product adds $d_k$ terms. If the entries are random with a spread of 1, the sum has a spread of about $\sqrt{d_k}$. Large scores make softmax give nearly everything to one key, and then a small change in any score hardly changes the output. The slopes are tiny and learning stalls, which is the reason the authors of the transformer give for dividing.
+
+<LabCode region="scaling" />
+
+<LabOutput region="scaling" />
+
+With 1,024 entries, the scores have a spread near 32, and on average one of eight random keys takes 97% of the weight before anything has been learned. After dividing by $\sqrt{d_k}$, the largest share stays near a third, whatever the key size.
+
+<QuickCheck id="q-scale" />
+
+In the game you turn and stretch a query arrow yourself. Its direction decides which keys match, and its length decides how sharply softmax chooses:
+
+<Game slug="spotlight" />
+
+## Every position asks
+
+So far one question looked at a list. In <Term id="self-attention">self-attention</Term>, every <Term id="token">token</Term> of one sequence asks at the same time. Each makes its own query, key and value from its own numbers, and looks at all the others, itself included. Out comes one new vector per token, a mix of what it found. For a sequence of $t$ tokens, the weights form a table of $t$ rows and $t$ columns, and each row adds up to 1.
+
+One query can only ask one kind of question. A word may want to know both what it refers to and which word came before it. <Term id="multi-head-attention">Multi-head attention</Term> runs several smaller lookups side by side. With a width of 8 and 2 heads, each head works with 4 numbers. The results are joined to 8 again, and one more layer mixes them.
+
+<Figure
+  name="multi-head-shapes"
+  alt="Seven stages from top to bottom. Input x has shape 2 by 5 by 8: batch, time, width. Queries, keys and values have the same shape. Split into 2 heads they are 2 by 2 by 5 by 4. The attention weights are 2 by 2 by 5 by 5. Weights times values give 2 by 2 by 5 by 4. The joined heads are 2 by 5 by 8, and so is the result of the output projection."
+  caption="The shapes of the lab: a batch of 2 sequences, 5 tokens each, width 8, 2 heads."
+/>
+
+The lab splits the heads itself, copies the weights of the library's layer, and compares:
+
+<LabCode region="match_library" />
+
+<LabOutput region="match_library" />
+
+Gaps of this size are rounding. There is nothing inside the library layer that you have not now written. The splitting is where beginners slip, because a plain reshape to the right shape mixes the numbers of different tokens and raises no error. Try it:
+
+<PyRunner exercise="split-heads" />
+
+## Attention does not know the order
+
+Shuffle the tokens of a sequence and look at what self-attention gives. Each token still compares itself with the same set of keys, so it gets the same answer. The outputs come out shuffled in the same way and are otherwise unchanged. For attention, a sentence is a bag, and two sentences with the same words in another order would look alike.
+
+The repair is to tell each token where it stands. Add to its embedding a vector that belongs to the place, a <Term id="positional-encoding">positional encoding</Term>. These vectors can be learned like any weights, or made from a fixed formula, as in the first transformer.
+
+<LabCode region="positions" />
+
+<LabOutput region="positions" />
+
+The first gap is rounding: order made no difference. With positions added, the same shuffle changes the answers.
+
+<PyRunner exercise="order-blindness" />
+
+## Hide the future
+
+A model that writes text is trained to predict each next token. If position 3 could look at position 4, it would only have to copy the answer, and at writing time there is nothing to copy. A <Term id="causal-mask">causal mask</Term> stops this. Before softmax, the score of every later position is set to minus infinity, which softmax turns into a weight of 0.
+
+<Figure
+  name="attention-grid"
+  alt="A table of 5 by 5 attention weights with a causal mask. Rows are the positions asking and columns the positions looked at. All cells above the diagonal are struck out and have weight 0. The first row puts all its weight on position 1. The other rows share theirs among themselves and earlier positions, and each row adds up to 1."
+  caption="Made-up tokens, real sums. Position 1 can only look at itself."
+/>
+
+Here is the trap. A mask is a table of True and False, and libraries disagree on what True means. For PyTorch's `nn.MultiheadAttention`, True means **blocked**. For Keras `MultiHeadAttention`, True means **may look**. PyTorch is not even consistent with itself: its function `F.scaled_dot_product_attention` reads True as may look. A mask the wrong way round raises no error.
+
+So do not trust, test. Change the last token and see whether any earlier output moves:
+
+<LabCode region="mask" />
+
+<LabOutput region="mask" />
+
+Only the correct mask gives 0.000. The test takes a few lines and works for any model that must not see ahead. Build the mask yourself and run the same test:
+
+<PyRunner exercise="causal-mask" />
+
+<QuickCheck id="q-mask" />
+
+<KeyIdea>
+Attention is a soft lookup: scores, divide by √d, softmax, average. It knows no order until you add positions, and it sees the future until you mask it. Test the mask by changing a later token.
+</KeyIdea>
+
+## The block
+
+Attention moves information between positions. That is all it does: its output is an average. A <Term id="transformer-block">transformer block</Term> adds three parts that you have met before.
+
+- A small <Term id="multilayer-perceptron">MLP</Term> works on each position by itself. It brings the bend of [lesson 6](/lessons/06-hidden-layers/), so the block can do more than mix.
+- A <Term id="skip-connection">skip connection</Term> adds the input of each part back to its output, so slopes can pass straight through a deep stack.
+- <Term id="layer-normalisation">Layer norm</Term> puts the numbers of each token on a steady scale before each part reads them.
+
+<Figure
+  name="transformer-block"
+  alt="A column of steps. x comes in. Layer norm steadies the sizes. Self-attention answers the failure that one state cannot hold a list. x is added back over a skip connection, against fading slopes in deep stacks. A second layer norm follows, then an MLP, because averaging alone cannot bend, then a second skip. The output has the shape of x."
+  caption="One block, with the failure that each part answers. The numbers are the lessons that showed it."
+/>
+
+The order here is called pre-norm: normalise, then attend or compute, then add. The paper of 2017 normalised after adding. Later work found that with pre-norm the slow start of the learning rate, the warm-up of [lesson 12](/lessons/12-optimisers-and-schedules/), is no longer needed.
+
+<LabCode region="block" />
+
+<LabOutput region="block" />
+
+Output and input have the same shape, so blocks stack like bricks. Count one: the four projections of attention hold 4 × (32 × 32 + 32) = 4,224 parameters, the MLP 8,352 and the two norms 128, which makes 12,704.
+
+Look at how the lab changes the last token: it flips the sign. Adding 10 to every number would have proved nothing, because layer norm subtracts the mean of each token, so the constant vanishes before attention sees it. A leak test that cannot fail is worse than none.
+
+<Fact id="random-order" />
+
+## Two stacks, and two sequences
+
+Without a mask, every position sees the whole sequence. Such a stack suits **reading**: labelling words, or judging a review. With the causal mask it only sees the past, which suits **writing**, one token after another. In papers the reading stack is called the encoder and the writing stack the decoder.
+
+A translator needs both. Its writing stack has to look at the original sentence, through <Term id="cross-attention">cross-attention</Term>: the queries come from the words being written, and the keys and values from the sentence being read. The sum is the same as before. Only the source of $K$ and $V$ changes, and the weight table is no longer square.
+
+## What a map does not tell
+
+The table of weights in the lab reads at a glance, and it is tempting to call it the model's explanation. Be careful. It shows where one head in one layer put its weight. It does not show what the values held, what the MLP did with them afterwards, or whether another weighting would have given the same answer. In our tiny model, with one layer and one lookup, the map says nearly everything. In a deep stack it is a clue, not a proof. Researchers have argued about how much of a clue, and the answer depends on what you ask an explanation to do.
+
+<Fact id="not-not" />
+
+## Back to the guest list
+
+The GRU had to carry twelve pairs through one state, and got 30% right in our PyTorch run. Attention kept the list as it was and asked it a question. Around that lookup you now have positions, a mask and a block.
+
+One thing is left open. We trained on made-up lists with a single right answer. What can a stack of these blocks learn from plain text, when the only task is to guess the next character? That is [lesson 18](/lessons/18-tiny-gpt/).

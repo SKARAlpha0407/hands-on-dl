@@ -1,0 +1,49 @@
+---
+id: 17-attention-and-transformers
+title: Multi-head attention that matches the library
+summary: "Write attention, a causal mask, multi-head attention and a pre-norm transformer block, and match the library with shared weights."
+minutes: 90
+hasCode: true
+---
+
+## Think first
+
+**1.** Two keys have the scaled scores 3 and 1. You add 10 to both. What happens to the weights?
+
+<Details summary="Show answer">
+Nothing. Softmax depends only on the differences between scores, here 2. The weights stay 0.88 and 0.12.
+</Details>
+
+**2.** A layer has width 64. How does the number of parameters of its four projections change when you go from 1 head to 8?
+
+<Details summary="Show answer">
+It does not change. Each projection is still 64 to 64, so there are 4 × (64 × 64 + 64) = 16,640 parameters. The heads share out the width.
+</Details>
+
+**3.** A batch holds a sentence of 3 tokens, padded to 5. Which mask keeps the padding out, and what shape can it have?
+
+<Details summary="Show answer">
+A table that is True for the 3 real tokens and False for the padding, of shape (batch, 1, 1, 5). The two axes of size 1 are stretched over all heads and all queries. It hides the padded keys. The loss must still ignore the outputs at padded positions.
+</Details>
+
+**4.** Your block passes a leak test in which you add 10 to every number of the last token, even with the mask removed. Why?
+
+<Details summary="Show answer">
+Layer norm subtracts the mean of each token, so the added 10 is gone before attention reads it. Flip the sign or draw a new token.
+</Details>
+
+## Code: attention and a block
+
+Fill in the [starter file](#starter-files). In every mask, True means **may look**.
+
+1. `attention(q, k, v, mask=None)`, which returns the output and the weights.
+2. `causal_mask(n)`.
+3. `MultiHeadAttention(width, heads)`. Its layers take the mask under the name `allowed`, and an optional `context` for cross-attention.
+4. `TransformerBlock(width, heads, mlp_width)`, pre-norm, with GELU in the MLP.
+
+You are done when all tests pass. They compare your outputs with the library's after copying its weights into your layers, so keep the names of the layers. They also change padded and later tokens to prove that nothing leaks, and check that a gradient reaches every parameter.
+
+## Go further
+
+- Remove the division by √d in the lab's `attention`, set `WIDTH` to 256 and train the lookup again. Compare the accuracy after 100 batches with and without the division, for more than one seed.
+- Ask the lookup model for the room of the third pair on the list, without naming the guest. It cannot learn this, because nothing tells it the order. Add an embedding of the position to each key and try again.

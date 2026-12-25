@@ -1,0 +1,59 @@
+{
+  "lesson": "17-attention-and-transformers",
+  "terms": [
+    {
+      "id": "attention",
+      "term": "Attention",
+      "short": "A soft lookup. A query is compared with every key, softmax turns the scores into shares, and the result is the average of the values with those shares.",
+      "also": ["scaled dot-product attention"]
+    },
+    {
+      "id": "query-key-value",
+      "term": "Query, key and value",
+      "short": "The three lists of numbers behind attention. The query says what a position is looking for, the key what a position offers, and the value what it hands over.",
+      "also": ["QKV"]
+    },
+    {
+      "id": "attention-weights",
+      "term": "Attention weights",
+      "short": "The shares that one query gives to the positions it looks at. They add up to 1. They are worked out anew for every input, unlike the weights that training sets.",
+      "also": ["attention map"]
+    },
+    {
+      "id": "self-attention",
+      "term": "Self-attention",
+      "short": "Attention within one sequence. Queries, keys and values are all made from the same positions, so every token can look at the others.",
+      "also": ["intra-attention"]
+    },
+    {
+      "id": "multi-head-attention",
+      "term": "Multi-head attention",
+      "short": "Several smaller lookups side by side, each with its own queries, keys and values. The results are joined, and one more layer mixes them.",
+      "also": ["MHA"]
+    },
+    {
+      "id": "causal-mask",
+      "term": "Causal mask",
+      "short": "A mask that hides all later positions from each position, so that a model that has to predict the next token cannot see it.",
+      "also": ["look-ahead mask", "subsequent mask"]
+    },
+    {
+      "id": "positional-encoding",
+      "term": "Positional encoding",
+      "short": "Numbers added to the embedding of each token that say where in the sequence it stands. Without them, attention cannot tell one order from another.",
+      "also": ["position embedding", "positional embedding"]
+    },
+    {
+      "id": "transformer-block",
+      "term": "Transformer block",
+      "short": "Self-attention followed by a small MLP, each with layer norm and a skip connection. Output and input have the same shape, so blocks can be stacked.",
+      "also": ["transformer layer"]
+    },
+    {
+      "id": "cross-attention",
+      "term": "Cross-attention",
+      "short": "Attention between two sequences: the queries come from one, the keys and values from the other. A translator uses it to look at the original sentence.",
+      "also": ["encoder-decoder attention"]
+    }
+  ]
+}

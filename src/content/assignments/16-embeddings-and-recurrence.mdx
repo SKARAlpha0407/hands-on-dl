@@ -1,0 +1,49 @@
+---
+id: 16-embeddings-and-recurrence
+title: Forecast demand without seeing the future
+summary: "Cut a daily series into windows, write a GRU cell from matrix products, and forecast the hut's soup sales without letting the model see any later day."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+**1.** A series has 100 days. You cut windows with 14 days of input and 1 day of target. How many windows fit?
+
+<Details summary="Show answer">
+100 − 14 − 1 + 1 = 86.
+</Details>
+
+**2.** Why must a forecasting model not be tested on days drawn at random from the whole series?
+
+<Details summary="Show answer">
+The training days would then surround the test days, and the model would learn from the future of the days it is tested on. In use it only has the past. Split at one point in time.
+</Details>
+
+**3.** A GRU reads 2 numbers per day and has 8 units. How many parameters does the PyTorch layer hold?
+
+<Details summary="Show answer">
+There are three blocks. Each has 8 × 2 input weights, 8 × 8 state weights and two biases of 8: 16 + 64 + 16 = 96, so 288 in all.
+</Details>
+
+**4.** Why predict the change from the same day last week and not the number of bowls?
+
+<Details summary="Show answer">
+Last week's value already holds the weekly pattern and most of the trend. What is left is small and stays in a similar range on later days, so the network has less to learn.
+</Details>
+
+## Code: the soup forecast
+
+The series is made up: one row for each day, with the bowls sold and a flag for events that were planned in advance. Get the [starter files](#starter-files) and implement `make_windows`, `time_split`, `gru_cell` and `train_forecaster`. The docstrings state the exact rules.
+
+You are done when all tests pass:
+
+- your cell gives the library's result with copied weights (mind the order of the gates),
+- no window holds a future value, and scaling uses the training period only,
+- the forecast never reads the sales of the day it predicts or of any later day,
+- its mean absolute error is at least 15% below that of "same day last week".
+
+## Go further
+
+1. Remove the event flag from the inputs and compare the two errors. On which days do they differ most?
+2. Replace the GRU with a small dense network over the same window. Compare over several seeds before you say which one is better.

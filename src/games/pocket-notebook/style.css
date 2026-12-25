@@ -1,0 +1,7 @@
+.game-pocket-notebook .title { font-weight: 700; }
+.game-pocket-notebook .note { border: 2px solid var(--water); background: var(--water-soft); border-radius: 8px; padding: 0.75rem; min-height: 4.5rem; font-size: 1.125rem; }
+.game-pocket-notebook .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+.game-pocket-notebook .slots li { display: flex; flex-direction: column; gap: 0.4rem; border: 2px solid var(--contour); border-radius: 8px; padding: 0.5rem; margin: 0; }
+.game-pocket-notebook .slots b { min-height: 3rem; }
+.game-pocket-notebook .slots button, .game-pocket-notebook [data-pass] { min-height: 2.75rem; }
+.game-pocket-notebook [role="group"] { margin-top: 0.75rem; padding: 0.5rem 0.75rem; }

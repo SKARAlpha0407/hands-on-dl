@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 314" font-size="16" fill="var(--ink)">
+<text x="170.0" y="22" text-anchor="middle" font-weight="700">query (2, 0)</text>
+<text x="32" y="56" text-anchor="middle" font-weight="700">key</text>
+<text x="98" y="56" text-anchor="middle" font-weight="700">score</text>
+<text x="150" y="56" text-anchor="middle" font-weight="700">÷ √2</text>
+<text x="229.0" y="56" text-anchor="middle" font-weight="700">weight</text>
+<text x="314" y="56" text-anchor="middle" font-weight="700">value</text>
+<rect x="4" y="80" width="56" height="30" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="32" y="101" text-anchor="middle">(1, 0)</text>
+<text x="98" y="101" text-anchor="middle">2</text>
+<text x="150" y="101" text-anchor="middle">1.41</text>
+<rect x="196" y="84" width="50.7" height="22" fill="var(--blaze)"/>
+<text x="221.34129189257717" y="122" text-anchor="middle">0.768</text>
+<rect x="292" y="80" width="44" height="30" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="314" y="101" text-anchor="middle">10</text>
+<rect x="4" y="128" width="56" height="30" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="32" y="149" text-anchor="middle">(0, 1)</text>
+<text x="98" y="149" text-anchor="middle">0</text>
+<text x="150" y="149" text-anchor="middle">0.00</text>
+<rect x="196" y="132" width="12.3" height="22" fill="var(--blaze)"/>
+<text x="212.32178426253518" y="149" text-anchor="start">0.187</text>
+<rect x="292" y="128" width="44" height="30" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="314" y="149" text-anchor="middle">20</text>
+<rect x="4" y="176" width="56" height="30" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="32" y="197" text-anchor="middle">(−1, 0)</text>
+<text x="98" y="197" text-anchor="middle">−2</text>
+<text x="150" y="197" text-anchor="middle">−1.41</text>
+<rect x="196" y="180" width="3.0" height="22" fill="var(--blaze)"/>
+<text x="202.99563195231045" y="197" text-anchor="start">0.045</text>
+<rect x="292" y="176" width="44" height="30" rx="4" fill="var(--surface)" stroke="var(--ink)" />
+<text x="314" y="197" text-anchor="middle">30</text>
+<text x="170.0" y="250" text-anchor="middle" font-size="16">output = the values, averaged with the weights</text>
+<text x="170.0" y="276" text-anchor="middle">0.768 × 10 + 0.187 × 20</text>
+<text x="170.0" y="300" text-anchor="middle" font-weight="700">+ 0.045 × 30 = 12.77</text>
+</svg>

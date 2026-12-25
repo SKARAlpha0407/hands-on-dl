@@ -1,0 +1,73 @@
+{
+ "lesson": "17-attention-and-transformers",
+ "checks": [
+  {"id":"q-lookup","type":"single","objective":1,"difficulty":"warmup","prompt":"A query matches one key much better than the others. What does attention return?",
+   "options":[
+    {"text":"An average of all values, mostly the one of that key","correct":true,"why":"Every entry gets a share above 0, and the best match gets the largest."},
+    {"text":"Exactly the value of that key, and nothing else","correct":false,"why":"That is a strict lookup, like a Python dictionary. Softmax never gives a share of exactly 1."},
+    {"text":"The key that matched best, as a new vector","correct":false,"why":"Keys are only used to find the shares. What is averaged are the values."},
+    {"text":"The sum of all values, each counted once","correct":false,"why":"The values are weighted by their shares, which add up to 1."}],
+   "explanation":"Attention compares the query with every key, turns the scores into shares and averages the values with them."},
+  {"id":"q-scale","type":"single","objective":2,"difficulty":"core","prompt":"The key size grows from 4 to 1,024 and nothing is divided. What happens to the attention weights of random queries and keys?",
+   "options":[
+    {"text":"They crowd onto one key, so slopes become tiny","correct":true,"why":"Scores spread like the square root of the key size, and softmax of large differences is nearly all or nothing."},
+    {"text":"They become nearly equal for every key","correct":false,"why":"That happens when scores are small. Longer keys make scores larger, not smaller."},
+    {"text":"Their sum grows well above 1","correct":false,"why":"Softmax always gives shares that add up to 1."},
+    {"text":"Nothing, since softmax removes the size of the scores","correct":false,"why":"Softmax ignores a constant added to all scores, but not a factor that multiplies them."}],
+   "explanation":"Dividing by the square root of the key size keeps the spread of the scores near 1."},
+  {"id":"q-mask","type":"single","objective":3,"difficulty":"core","prompt":"You pass a lower triangle of True values as `attn_mask` to PyTorch's `nn.MultiheadAttention`. What happens?",
+   "options":[
+    {"text":"Each position is blocked from itself and the past","correct":true,"why":"In this layer True means blocked, so exactly what should be visible is hidden."},
+    {"text":"Each position sees itself and the past, as intended","correct":false,"why":"That is the meaning in Keras and in the function `F.scaled_dot_product_attention`."},
+    {"text":"PyTorch raises an error about the mask","correct":false,"why":"Both meanings are valid tables, so nothing can complain."},
+    {"text":"The mask is ignored until training starts","correct":false,"why":"A mask acts in every forward pass."}],
+   "explanation":"Invert the table for this layer, and prove the result by changing a later token."}
+ ],
+ "questions": [
+  {"id":"q-score","type":"numeric","objective":0,"difficulty":"warmup","prompt":"The query is $(3, 1)$ and a key is $(1, 2)$. What is the score after dividing by the square root of the key size? Give two decimals.",
+   "answer":3.54,"tolerance":0.01,"verify":"(3*1 + 1*2) / 2**0.5","explanation":"The dot product is 3 + 2 = 5, and 5 divided by the square root of 2 is 3.54."},
+  {"id":"q-weight","type":"numeric","objective":0,"difficulty":"core","prompt":"Three tokens have scaled scores 1, 0 and 0. What attention weight does the first one get? Give two decimals.",
+   "answer":0.58,"tolerance":0.01,"verify":"2.718281828 / (2.718281828 + 2)","explanation":"Raise e to each score: 2.72, 1 and 1. Then divide 2.72 by the sum 4.72."},
+  {"id":"q-average","type":"numeric","objective":0,"difficulty":"core","prompt":"The weights are 0.5, 0.3 and 0.2 and the values are 10, 20 and 40. What is the output?",
+   "answer":19,"tolerance":0.01,"verify":"0.5*10 + 0.3*20 + 0.2*40","explanation":"The output is the weighted average: 5 + 6 + 8."},
+  {"id":"q-roles","type":"single","objective":1,"difficulty":"core","prompt":"A translator writes a word and looks at the original sentence. Where do the queries, keys and values come from?",
+   "options":[
+    {"text":"Queries from the words written, keys and values from the original","correct":true,"why":"The side that needs something asks, and the side that is looked at answers."},
+    {"text":"Queries and keys from the words written, values from the original","correct":false,"why":"Keys and values describe the same entries, so they come from the same sequence."},
+    {"text":"Queries from the original, keys and values from the words written","correct":false,"why":"This would let the original look at the translation, the wrong way round."},
+    {"text":"All three from the words written so far","correct":false,"why":"That is self-attention, and it never sees the original."}],
+   "explanation":"This is cross-attention: the queries come from one sequence, keys and values from another."},
+  {"id":"q-shapes","type":"single","objective":1,"difficulty":"core","prompt":"The input has shape `(4, 10, 64)` and there are 8 heads. What is the shape of the attention weights?",
+   "options":[
+    {"text":"`(4, 8, 10, 10)`","correct":true,"why":"One table of 10 queries by 10 keys for each head and each sequence."},
+    {"text":"`(4, 8, 10, 8)`","correct":false,"why":"This is the shape of the queries: the last axis is the width of a head, 64 divided by 8."},
+    {"text":"`(4, 10, 64, 64)`","correct":false,"why":"Attention compares positions with positions, not numbers of the width with each other."},
+    {"text":"`(4, 8, 64, 64)`","correct":false,"why":"The tables are over time, which has 10 places."}],
+   "explanation":"Weights have the shape (batch, heads, queries, keys)."},
+  {"id":"q-order","type":"single","objective":4,"difficulty":"core","prompt":"You remove the positional encoding from a stack that uses no mask. You shuffle the input tokens. What do you get?",
+   "options":[
+    {"text":"The same output vectors, shuffled in the same way","correct":true,"why":"Each token compares itself with the same set of keys, and the other parts work on one position at a time."},
+    {"text":"Exactly the same output, in the same order","correct":false,"why":"Each output follows its own token, so it moves with it."},
+    {"text":"Completely different output vectors","correct":false,"why":"Nothing in attention, the MLP or layer norm depends on the place."},
+    {"text":"An error, because the order is part of the shape","correct":false,"why":"The shape is the same after shuffling."}],
+   "explanation":"Without positions a transformer with no mask sees a set of tokens, not a sequence."},
+  {"id":"q-leak","type":"multi","objective":3,"difficulty":"stretch","prompt":"Which checks can catch a causal pre-norm block that looks into the future?",
+   "options":[
+    {"text":"Flip the sign of the last token and compare the earlier outputs","correct":true,"why":"If any earlier output moves, information travelled backwards."},
+    {"text":"Replace the last token by random numbers and compare the earlier outputs","correct":true,"why":"A new token survives layer norm, so a leak would show."},
+    {"text":"Add 10 to every number of the last token and compare the earlier outputs","correct":false,"why":"Layer norm removes a constant added to a token, so attention sees no change even with no mask."},
+    {"text":"Check that the output has the same shape as the input","correct":false,"why":"A leaking block returns the right shape too."},
+    {"text":"Check that every row of the weights adds up to 1","correct":false,"why":"Rows add up to 1 with or without a mask."}],
+   "explanation":"A leak test must change something that the block can actually see."},
+  {"id":"q-parts","type":"single","objective":4,"difficulty":"core","prompt":"Which part of a transformer block moves information from one position to another?",
+   "options":[
+    {"text":"Attention","correct":true,"why":"Its output at one position is an average over values from others."},
+    {"text":"The MLP","correct":false,"why":"It uses the same weights on each position, one position at a time."},
+    {"text":"Layer norm","correct":false,"why":"It rescales the numbers within one token."},
+    {"text":"The skip connection","correct":false,"why":"It adds a position's own input back to it."}],
+   "explanation":"Attention mixes across positions. The other parts work within one."},
+  {"id":"q-steps","type":"order","objective":0,"difficulty":"warmup","prompt":"Put the steps of scaled dot-product attention with a causal mask in order.",
+   "items":["Dot each query with every key","Divide by the square root of the key size","Set the scores of later positions to minus infinity","Apply softmax to each row","Average the values with these weights"],
+   "explanation":"The mask has to act before softmax, so that the remaining weights still add up to 1."}
+ ]
+}

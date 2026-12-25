@@ -1,0 +1,222 @@
+---
+id: 16-embeddings-and-recurrence
+order: 16
+part: images-and-language
+title: "Words as vectors, sentences in order"
+summary: "Turn words into learned vectors, read them one at a time with a network that carries a memory, and see when word order decides the answer."
+minutes: 85
+objectives:
+  - Turn text into token numbers and padded batches, and prove that padding changes nothing
+  - Explain an embedding as a lookup table that is trained
+  - Step through a recurrent cell by hand
+  - Show a task that a bag of words cannot solve and a recurrent model can
+  - Explain how gates keep a path open for gradients through time
+prerequisites: [05-neurons-and-classification, 07-backpropagation, 10-honest-evaluation, 12-optimisers-and-schedules, 13-keeping-deep-networks-trainable]
+game: pocket-notebook
+hasLab: true
+sources:
+  - title: "PyTorch documentation: GRU"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.GRU.html
+  - title: "PyTorch documentation: pack_padded_sequence"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.utils.rnn.pack_padded_sequence.html
+  - title: "TensorFlow guide: Understanding masking and padding"
+    url: https://www.tensorflow.org/guide/keras/understanding_masking_and_padding
+  - title: "Keras documentation: GRU layer"
+    url: https://keras.io/api/layers/recurrent_layers/gru/
+  - title: "Jozefowicz, Zaremba and Sutskever: An empirical exploration of recurrent network architectures (2015)"
+    url: https://proceedings.mlr.press/v37/jozefowicz15.html
+---
+
+## Two reviews
+
+Read these two lines from the guest book of the mountain hut. The reviews in this lesson are made up.
+
+```text
+not bad it was good
+not good it was bad
+```
+
+The first guest is happy and the second is not. Yet the two lines hold exactly the same five words. A model that only counts words receives the same input twice, so it must give the same answer twice, and one of the two answers is wrong. No amount of training changes that. On 400 held-out reviews made of such pairs, such a model will score 0.50 in the lab, the same as a coin.
+
+There is a second problem, and it comes earlier. A network reads numbers, not words. What number should "good" be?
+
+## Words become numbers
+
+Cut the text into pieces and give each piece a number. A piece is called a <Term id="token">token</Term> and here a token is a word. The list of all tokens with their numbers is the <Term id="vocabulary">vocabulary</Term> of the model. It has two special entries: `<pad>`, which you will meet in a moment, and `<unk>` for any word that is not on the list.
+
+<LabCode region="tokens" />
+
+<LabOutput region="tokens" />
+
+The word "superb" was never listed, so it became token 1. The first two lines show the same five numbers in another order. Counting the words throws that order away. A description of this kind is called a <Term id="bag-of-words">bag of words</Term> in the literature.
+
+<Figure
+  name="same-bag-different-order"
+  alt="Two sentences, the praise not bad it was good and the blame not good it was bad. Arrows lead from both into one bag that holds not 1, bad 1, it 1, was 1 and good 1."
+  caption="Two opposite reviews, one bag."
+/>
+
+The numbers themselves mean nothing: 21 is not "more" than 5. The usual way out, from [lesson 5](/lessons/05-neurons-and-classification/), is a one-hot row: 34 zeros with a single 1 at the number of the word. But look at the last three lines of the output. "good" is exactly as far from "great" as from "bad" and from "the": 1.414, the square root of 2. Every pair of different words is equally far apart. Whatever the network learns about "good" says nothing about "great".
+
+<PyRunner exercise="encode-text" />
+
+## Padding, and proof that it does nothing
+
+A batch is a table, so all rows need the same width, but sentences have different lengths. The short ones are filled up with token 0. This is <Term id="sequence-padding">sequence padding</Term> and it must not change any result. You keep the true length of each row, or a <Term id="padding-mask">padding mask</Term> that says which places are real.
+
+<LabCode region="padding" />
+
+<LabOutput region="padding" />
+
+The `gru` here is the reading network that you will build below. For now, it takes a row of words and returns a list of numbers. Read at the true length of each row, five extra `<pad>` change nothing at all. Read at the last column of the table, the result moves, by 0.50 in the PyTorch run and by 0.03 in the Keras run, both with random weights. That version raises no error, so test it: add padding, and compare. PyTorch skips padding when you "pack" the sequences. Keras layers take a mask, which the TensorFlow lab passes by hand.
+
+## A table that is trained
+
+Give every token a short list of numbers of its own, say 8, and let training choose them. The list is an <Term id="embedding">embedding</Term> and all the lists together form a table of 34 rows and 8 columns, 272 numbers. To read a word, you pick its row.
+
+<Figure
+  name="lookup-table"
+  alt="Token numbers 4, 2 and 4 pick rows of a table. Row 4 holds 0.9 and minus 0.5, row 2 holds 0.3 and 0.4. The picked rows form a new table with three rows, and row 4 appears twice."
+  caption="A lookup picks rows. The numbers here are made up, and real rows are wider."
+/>
+
+Picking a row is the same as multiplying a one-hot row by the table. Every column of the one-hot row but one is 0, so only one row of the table survives the sum. With a table of rows $(1, 2)$, $(3, 4)$ and $(5, 6)$, the one-hot row for the middle word gives $0 \times (1,2) + 1 \times (3,4) + 0 \times (5,6) = (3,4)$.
+
+So an embedding layer is a dense layer without a bias, fed with one-hot rows, and computed the cheap way. Its gradient needs nothing new from [lesson 7](/lessons/07-backpropagation/): only the rows that were used receive one, and a row that was used twice collects both.
+
+<PyRunner exercise="embedding-lookup" />
+
+## First try: average the vectors
+
+The simplest model for a sentence looks up each word, averages the vectors and hands the average to a small network. The average has the same width for any length, which is convenient.
+
+<LabCode region="bag" />
+
+<LabOutput region="bag" />
+
+All 200 held-out pairs have identical counts. Each pair therefore gets one answer, which is right for one review and wrong for the other. That is 0.50 by construction, and it would stay 0.50 with a wider table, a deeper head or more epochs. When a score cannot move, look at what reaches the model.
+
+<QuickCheck id="q-bag" />
+
+## Read in order, and carry a memory
+
+You read the two reviews from left to right and kept something in mind. A <Term id="recurrent-neural-network">recurrent neural network</Term> does that. It keeps a list of numbers of fixed length, the <Term id="hidden-state">hidden state</Term> $h_t$, and at each position $t$ it builds a new one from the word $x_t$ and the old state:
+
+$$h_t = \tanh(x_t W + h_{t-1} U + b)$$
+
+$W$ weighs the new word, $U$ weighs the memory and $b$ is the bias. The same three are used at every position, so a sentence of 5 words and one of 50 need no more parameters.
+
+<Figure
+  name="unrolled-rnn"
+  alt="One cell drawn five times, once for each of the words not, bad, it, was and good. Solid arrows carry the state from each copy to the next and at the end to the answer. Dashed arrows carry the gradient back."
+  caption="Five copies in the drawing, one set of weights in the computer."
+/>
+
+Do it once by hand, with a state of one number, $W = 1$, $U = 0.5$ and $b = 0$. Read 1 and then −1:
+
+- position 1: $h_1 = \tanh(1 \times 1 + 0.5 \times 0) = \tanh(1) = 0.7616$
+- position 2: $h_2 = \tanh(1 \times (-1) + 0.5 \times 0.7616) = \tanh(-0.6192) = -0.5506$
+
+<LabCode region="cell_by_hand" />
+
+<LabOutput region="cell_by_hand" />
+
+The same two inputs in the other order end at +0.5506. Order now changes the answer. The third line shows a weakness: after a 1 and two zeros, only 0.1797 is left of the first input. The last four lines belong to a later section.
+
+<PyRunner exercise="rnn-step" />
+
+Now give the reading network the guest book. Its cell is a GRU, a kind with gates that you will open below. The last state goes into one dense layer with two raw scores.
+
+<LabCode region="recurrent" />
+
+<LabOutput region="recurrent" />
+
+It scores 1.00 where the bag scored 0.50, on the same data. It has 1,554 parameters: 272 in the table, 1,248 in the cell and 34 in the last layer. Twenty extra `<pad>` change no probability. Be careful with what this shows. The sentences come from a few templates and the word after "was" always decides. Real reviews are far messier.
+
+<KeyIdea>
+If the order of the input decides the answer, the model has to receive the order. A bag cannot recover it, however long you train.
+</KeyIdea>
+
+<QuickCheck id="q-state" />
+
+## What the table has learned
+
+Nobody told the model which words are alike. To compare two rows, use <Term id="cosine-similarity">cosine similarity</Term> which is their dot product divided by both lengths. It is 1 for the same direction and −1 for opposite ones. For $(3, 4)$ and $(6, 8)$: the dot product is 50, the lengths are 5 and 10, and 50 ÷ 50 = 1.
+
+<LabCode region="embeddings" />
+
+<LabOutput region="embeddings" />
+
+Words of praise point one way and words of blame the other. "great" never had to be explained: it stood in the same places as "good" and led to the same label. "soup" says nothing about the mood, and its similarity to "good" came out as −0.25 in PyTorch and 0.82 in Keras. Where the data gives no reason, the direction is an accident.
+
+This result is cleaner than you will see elsewhere, because this task needs only one property of a word. It also carries a warning. A table learns whatever associations its text contains, fair or not. If the guest book only ever praised the soup, "soup" would drift towards praise.
+
+<Fact id="homemaker-vectors" />
+
+<PyRunner exercise="nearest-words" />
+
+## Why far is hard
+
+To learn, the gradient has to travel from the answer back through every position. This is <Term id="backpropagation-through-time">backpropagation through time</Term> and it is the long product of [lesson 13](/lessons/13-keeping-deep-networks-trainable/) again. In the cell by hand, one position back multiplies the gradient by $(1 - h_t^2) \times 0.5$, which is at most 0.5. Over 40 positions that is at most $0.5^{40}$, about $9 \times 10^{-13}$.
+
+The lab measures this for cells with 64 numbers of state, all with start weights made in NumPy. It compares a plain cell; the same with an orthogonal $U$, which turns the old state around without shrinking it; a GRU; and a GRU whose gate starts by keeping.
+
+<LabCode region="gradient_reach" />
+
+<LabOutput region="gradient_reach" />
+
+Each entry is the gradient left, compared with position 0. After 40 positions the plain cell has 5e-11 of it. Before the GRU's line makes sense, you need the gate.
+
+## A gate that keeps
+
+A <Term id="gate">gate</Term> is a number between 0 and 1 that the network works out from the word and the state, one for each number in the memory. In a <Term id="gru">GRU</Term> the update gate $z$ mixes the old state with a new proposal $n$:
+
+$$h_t = z \times h_{t-1} + (1 - z) \times n$$
+
+At $z = 1$ the old state is copied, and at $z = 0$ it is replaced. A second gate decides how much of the old state the proposal may see.
+
+<Figure
+  name="gate-valve"
+  alt="The old state 0.76 is multiplied by the gate 0.9 and the proposal minus 0.96 by 0.1. Their sum is the new state, 0.59."
+  caption="The line gate 0.9 of the output above, as a picture."
+/>
+
+The sum: $0.9 \times 0.7616 + 0.1 \times (-0.9640) = 0.5890$. Now think about the gradient. The copy path multiplies it by $z$ at each position. A gate that starts at 0.5 halves it, which is no better than the plain cell by hand. With a bias of 2 on the gate, $z$ starts near sigmoid(2) = 0.88, and $0.88^{40}$ is about 0.006, a number you can still learn from. The lab measured 1e-02 (that is 0.01) for that start and 4e-09 for the default GRU. The sum follows the copy path alone, so it is only a rough guide.
+
+The <Term id="lstm">LSTM</Term> is an older relative of the GRU. It keeps a second memory, the cell state, with separate gates for forgetting, writing and reading out. Its forget gate has the same trick: in a large comparison, a start bias of 1 on that gate closed the gap between the LSTM and the GRU.
+
+<Fact id="no-forget-gate" />
+
+<QuickCheck id="q-gate" />
+
+<Game slug="pocket-notebook" />
+
+## Can it remember?
+
+A gradient is only the means. The test is whether the network learns. Each input is 40 random symbols out of 8, and the answer is the first one. Guessing scores 0.125. Three seeds for each kind, 900 batches each.
+
+<LabCode region="recall" />
+
+<LabOutput region="recall" />
+
+Read all of it, also the parts that spoil the story. The GRU that starts by keeping, and only that one, scored 1.00 in every run in both frameworks. The default GRU stayed at 0.12 in all six runs, so a gate alone does not help. The orthogonal start, which has no gate at all, reached 1.00 in five of six runs. The plain cell failed in every Keras run, but in PyTorch one seed reached 1.00.
+
+So do not say that a plain recurrent network cannot hold a memory. It can. Learning to hold it, from evidence that lies far back, is the hard part, and the start of training matters a great deal.
+
+Before you move on: in your own projects, clip the gradient norm, as this lab does, because a long product can also grow.
+
+<Fact id="sentiment-unit" />
+
+## What you can do now, and what is still open
+
+Go back to the two reviews. They share a bag and differ in order, and a network that reads in order tells them apart. When you meet text or any other sequence, ask three questions:
+
+1. Does the order decide the answer? Try a bag first. It is cheap, and if it does as well, you may not need more.
+2. Does padding change anything? Add some and compare the outputs.
+3. How far back is the evidence? If it is far, check how the memory starts, and test it on a task where you know the answer.
+
+One problem is left open. Everything the network has read has to fit into one state of fixed size, 16 numbers in our guest book. A long report has more to say than that. [Lesson 17](/lessons/17-attention-and-transformers/) lets the network look back at every position directly.
+
+<KeyIdea>
+A recurrent network has a fixed memory and one set of weights. Gates decide what to keep, but only a good start makes them keep long enough to learn.
+</KeyIdea>

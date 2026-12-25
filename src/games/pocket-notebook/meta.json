@@ -1,0 +1,19 @@
+{
+  "slug": "pocket-notebook",
+  "title": "Pocket Notebook",
+  "lesson": "16-embeddings-and-recurrence",
+  "blurb": "A story arrives one note at a time and never comes back. You have three slots. Keep, overwrite or blend, because the questions are answered from your notebook alone.",
+  "skill": "Choosing what a fixed-size memory keeps and replaces",
+  "howto": [
+    "Each round names three things that will be asked at the end.",
+    "A note appears once. Let it pass, write it over a slot, or blend it into a slot: the slot then holds the average of old and new.",
+    "A corrected number replaces the old one. The mood is asked as an overall lean, so one mood note is not enough.",
+    "At the end a reader answers from your three slots only. Each right answer is 100 points."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Press a button under the note" },
+    { "input": "Tab and Enter", "action": "Move between the buttons and press one" },
+    { "input": "Keys 0, then 1 2 3, then Q W E", "action": "Let it pass, write over slot 1 to 3, blend into slot 1 to 3" }
+  ],
+  "minutes": 5
+}

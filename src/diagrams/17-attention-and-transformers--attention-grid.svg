@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 462" font-size="16" fill="var(--ink)">
+<text x="385.0" y="24" text-anchor="middle" font-weight="700">key: position looked at</text>
+<text transform="translate(186,241.0) rotate(-90)" text-anchor="middle" font-weight="700">query: position asking</text>
+<text x="261.0" y="74" text-anchor="middle">1</text>
+<text x="216" y="123.0" text-anchor="middle">1</text>
+<text x="323.0" y="74" text-anchor="middle">2</text>
+<text x="216" y="185.0" text-anchor="middle">2</text>
+<text x="385.0" y="74" text-anchor="middle">3</text>
+<text x="216" y="247.0" text-anchor="middle">3</text>
+<text x="447.0" y="74" text-anchor="middle">4</text>
+<text x="216" y="309.0" text-anchor="middle">4</text>
+<text x="509.0" y="74" text-anchor="middle">5</text>
+<text x="216" y="371.0" text-anchor="middle">5</text>
+<rect x="230" y="86" width="62" height="62" fill="var(--blaze)" fill-opacity="0.60" stroke="var(--ink)"/>
+<text x="261.0" y="123.0" text-anchor="middle">1.00</text>
+<rect x="292" y="86" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="292" y1="148" x2="354" y2="86" stroke="var(--ink)"/>
+<rect x="354" y="86" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="354" y1="148" x2="416" y2="86" stroke="var(--ink)"/>
+<rect x="416" y="86" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="416" y1="148" x2="478" y2="86" stroke="var(--ink)"/>
+<rect x="478" y="86" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="478" y1="148" x2="540" y2="86" stroke="var(--ink)"/>
+<rect x="230" y="148" width="62" height="62" fill="var(--blaze)" fill-opacity="0.01" stroke="var(--ink)"/>
+<text x="261.0" y="185.0" text-anchor="middle">0.02</text>
+<rect x="292" y="148" width="62" height="62" fill="var(--blaze)" fill-opacity="0.59" stroke="var(--ink)"/>
+<text x="323.0" y="185.0" text-anchor="middle">0.98</text>
+<rect x="354" y="148" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="354" y1="210" x2="416" y2="148" stroke="var(--ink)"/>
+<rect x="416" y="148" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="416" y1="210" x2="478" y2="148" stroke="var(--ink)"/>
+<rect x="478" y="148" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="478" y1="210" x2="540" y2="148" stroke="var(--ink)"/>
+<rect x="230" y="210" width="62" height="62" fill="var(--blaze)" fill-opacity="0.04" stroke="var(--ink)"/>
+<text x="261.0" y="247.0" text-anchor="middle">0.07</text>
+<rect x="292" y="210" width="62" height="62" fill="var(--blaze)" fill-opacity="0.37" stroke="var(--ink)"/>
+<text x="323.0" y="247.0" text-anchor="middle">0.62</text>
+<rect x="354" y="210" width="62" height="62" fill="var(--blaze)" fill-opacity="0.19" stroke="var(--ink)"/>
+<text x="385.0" y="247.0" text-anchor="middle">0.31</text>
+<rect x="416" y="210" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="416" y1="272" x2="478" y2="210" stroke="var(--ink)"/>
+<rect x="478" y="210" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="478" y1="272" x2="540" y2="210" stroke="var(--ink)"/>
+<rect x="230" y="272" width="62" height="62" fill="var(--blaze)" fill-opacity="0.01" stroke="var(--ink)"/>
+<text x="261.0" y="309.0" text-anchor="middle">0.01</text>
+<rect x="292" y="272" width="62" height="62" fill="var(--blaze)" fill-opacity="0.16" stroke="var(--ink)"/>
+<text x="323.0" y="309.0" text-anchor="middle">0.26</text>
+<rect x="354" y="272" width="62" height="62" fill="var(--blaze)" fill-opacity="0.04" stroke="var(--ink)"/>
+<text x="385.0" y="309.0" text-anchor="middle">0.06</text>
+<rect x="416" y="272" width="62" height="62" fill="var(--blaze)" fill-opacity="0.40" stroke="var(--ink)"/>
+<text x="447.0" y="309.0" text-anchor="middle">0.67</text>
+<rect x="478" y="272" width="62" height="62" fill="var(--surface-2)" stroke="var(--ink)"/>
+<line x1="478" y1="334" x2="540" y2="272" stroke="var(--ink)"/>
+<rect x="230" y="334" width="62" height="62" fill="var(--blaze)" fill-opacity="0.00" stroke="var(--ink)"/>
+<text x="261.0" y="371.0" text-anchor="middle">0.00</text>
+<rect x="292" y="334" width="62" height="62" fill="var(--blaze)" fill-opacity="0.00" stroke="var(--ink)"/>
+<text x="323.0" y="371.0" text-anchor="middle">0.01</text>
+<rect x="354" y="334" width="62" height="62" fill="var(--blaze)" fill-opacity="0.01" stroke="var(--ink)"/>
+<text x="385.0" y="371.0" text-anchor="middle">0.01</text>
+<rect x="416" y="334" width="62" height="62" fill="var(--blaze)" fill-opacity="0.00" stroke="var(--ink)"/>
+<text x="447.0" y="371.0" text-anchor="middle">0.00</text>
+<rect x="478" y="334" width="62" height="62" fill="var(--blaze)" fill-opacity="0.59" stroke="var(--ink)"/>
+<text x="509.0" y="371.0" text-anchor="middle">0.98</text>
+<text x="385.0" y="424" text-anchor="middle">struck out: blocked, weight 0</text>
+<text x="385.0" y="448" text-anchor="middle">each row adds up to 1</text>
+</svg>

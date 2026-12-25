@@ -1,0 +1,83 @@
+{
+  "lesson": "16-embeddings-and-recurrence",
+  "terms": [
+    {
+      "id": "token",
+      "term": "Token",
+      "short": "A piece of text that a model handles as one unit: a word, a part of a word or a single character. Each token has a number.",
+      "also": []
+    },
+    {
+      "id": "vocabulary",
+      "term": "Vocabulary",
+      "short": "The list of all tokens that a model knows, each with its number. Anything that is not on it becomes a special \"unknown\" token.",
+      "also": ["vocab"]
+    },
+    {
+      "id": "bag-of-words",
+      "term": "Bag of words",
+      "short": "Describing a text by the words in it and how often they occur, without their order. \"Not bad, it was good\" and \"not good, it was bad\" look the same.",
+      "also": ["BoW"]
+    },
+    {
+      "id": "embedding",
+      "term": "Embedding",
+      "short": "A list of numbers that stands for a token and is learned during training. Tokens that are used in similar ways tend to get similar lists.",
+      "also": ["word vector", "embedding vector"]
+    },
+    {
+      "id": "cosine-similarity",
+      "term": "Cosine similarity",
+      "short": "How closely two lists of numbers point in the same direction, whatever their lengths: 1 for the same direction, 0 for a right angle, −1 for opposite ones.",
+      "also": []
+    },
+    {
+      "id": "sequence-padding",
+      "term": "Sequence padding",
+      "short": "Filling up short sequences with a special token until all sequences in a batch are equally long.",
+      "also": ["pad tokens"]
+    },
+    {
+      "id": "padding-mask",
+      "term": "Padding mask",
+      "short": "A table of true and false that says which positions hold real tokens and which hold only padding, so that the model can ignore the padding.",
+      "also": ["key padding mask"]
+    },
+    {
+      "id": "recurrent-neural-network",
+      "term": "Recurrent neural network",
+      "short": "A network that reads a sequence one position at a time with the same weights, and carries a hidden state from each position to the next.",
+      "also": ["RNN", "recurrent network"]
+    },
+    {
+      "id": "hidden-state",
+      "term": "Hidden state",
+      "short": "The list of numbers, always of the same length, that a recurrent network carries along. It has to hold everything the network remembers of what it read.",
+      "also": ["recurrent state"]
+    },
+    {
+      "id": "backpropagation-through-time",
+      "term": "Backpropagation through time",
+      "short": "Backpropagation in a recurrent network. The gradient travels back through every position, so a long sequence means a long product of factors.",
+      "also": ["BPTT"]
+    },
+    {
+      "id": "gate",
+      "term": "Gate",
+      "short": "A number between 0 and 1 that the network works out for each place in its memory. It decides how much to keep and how much to replace.",
+      "also": []
+    },
+    {
+      "id": "gru",
+      "term": "GRU",
+      "short": "A recurrent network with two gates. One decides how much of the old state to keep, the other how much of it to use for the new proposal.",
+      "also": ["gated recurrent unit"]
+    },
+    {
+      "id": "lstm",
+      "term": "LSTM",
+      "short": "A recurrent network with three gates and a second memory, the cell state, which runs beside the hidden state and is changed only through the gates.",
+      "also": ["long short-term memory"]
+    }
+  ]
+}

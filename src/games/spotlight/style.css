@@ -1,0 +1,23 @@
+.game-spotlight .status { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.game-spotlight .status p { margin: 0; }
+.game-spotlight .title { font-weight: 700; }
+.game-spotlight .play { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.game-spotlight .play > div { flex: 1 1 16rem; min-width: 0; }
+.game-spotlight svg { flex: 0 1 19rem; width: 100%; max-width: 19rem; margin-inline: auto; touch-action: none; cursor: crosshair; }
+.game-spotlight .dial { fill: var(--surface); stroke: var(--ink); stroke-width: 1; }
+.game-spotlight .ray { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 5; }
+.game-spotlight .glow { fill: var(--blaze); opacity: 0.35; }
+.game-spotlight .lamp { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+.game-spotlight .shut { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+.game-spotlight text { fill: var(--ink); font-size: 16px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.game-spotlight .arrow { stroke: var(--water); stroke-width: 4; }
+.game-spotlight .tip { fill: var(--water); }
+.game-spotlight ul { list-style: none; padding: 0; margin: 0; }
+.game-spotlight li { display: grid; grid-template-columns: 6.5rem 1fr 6.5rem; gap: 0.5rem; align-items: center; font-size: 0.9rem; margin: 0.3rem 0; }
+.game-spotlight .track { position: relative; height: 0.9rem; background: var(--surface-2); }
+.game-spotlight .fill { position: absolute; inset: 0 auto 0 0; background: var(--blaze); }
+.game-spotlight .mark { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.game-spotlight .num { text-align: right; }
+.game-spotlight .key { font-size: 0.9rem; }
+.game-spotlight label { display: block; margin: 0.5rem 0; }
+.game-spotlight input[type='range'] { display: block; width: 100%; }
