@@ -296,16 +296,14 @@ for name, group in groups.items():
 # %%
 # region checks
 assert all(r["fit_wrong"] > 0.9 for r in plain), "the plain network memorises"
+for r in plain:
+    assert r["valid"][-1] > 1.15 * min(r["valid"]), "validation loss should turn upward"
 # An average over one seed proves nothing, so a quick test run skips these.
 if len(SEEDS) == 3:
-    for r in plain:
-        assert r["valid"][-1] > 1.15 * min(r["valid"]), (
-            "validation loss should turn upward"
-        )
-for name, group in groups.items():
-    if name != "plain":
-        assert average(group, "test") > average(plain, "test") + 0.03, name
-        assert average(group, "valid") < average(plain, "valid"), name
+    for name, group in groups.items():
+        if name != "plain":
+            assert average(group, "test") > average(plain, "test") + 0.03, name
+            assert average(group, "valid") < average(plain, "valid"), name
 assert changed > 0 and same, "dropout is random in training mode only"
 assert abs(out.mean() - 1) < 0.05, "scaling keeps the average"
 print("All checks passed.")
