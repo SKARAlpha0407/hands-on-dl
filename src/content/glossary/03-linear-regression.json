@@ -1,0 +1,71 @@
+{
+  "lesson": "03-linear-regression",
+  "terms": [
+    {
+      "id": "regression",
+      "term": "Regression",
+      "short": "Predicting a number, such as minutes or a price, instead of choosing from a list of possible answers.",
+      "also": []
+    },
+    {
+      "id": "feature",
+      "term": "Feature",
+      "short": "One measured property of an example, such as distance or age. In a table of data, every feature is a column.",
+      "also": ["input variable", "predictor", "attribute"]
+    },
+    {
+      "id": "weight",
+      "term": "Weight",
+      "short": "The number by which a model multiplies one of its inputs. It says how much the result changes when that input grows by 1.",
+      "also": ["coefficient"]
+    },
+    {
+      "id": "bias",
+      "term": "Bias",
+      "short": "The number that a model adds at the end, whatever the inputs are. On a line, it is the prediction for an input of 0. It has nothing to do with unfair treatment.",
+      "also": ["intercept", "offset"]
+    },
+    {
+      "id": "parameter",
+      "term": "Parameter",
+      "short": "Any number inside a model that training sets: the weights and the biases. The size of a model is the count of these.",
+      "also": ["trainable weight", "learnable parameter"]
+    },
+    {
+      "id": "residual",
+      "term": "Residual",
+      "short": "The target minus the prediction, for one example. If it is positive, the guess was too low. The \"miss\" that we use for slopes is the same number with the opposite sign.",
+      "also": ["error"]
+    },
+    {
+      "id": "mean-squared-error",
+      "term": "Mean squared error",
+      "short": "A loss for predicted numbers: square the difference between each prediction and its target, then take the average. One large miss counts for more than several small ones.",
+      "also": ["MSE", "squared error", "L2 loss"]
+    },
+    {
+      "id": "loss-surface",
+      "term": "Loss surface",
+      "short": "The loss seen as a landscape, with one height for every choice of weight and bias. The best model sits at its lowest point.",
+      "also": ["loss landscape", "error surface"]
+    },
+    {
+      "id": "outlier",
+      "term": "Outlier",
+      "short": "An example that lies far away from the others. It can be a mistake or a rare case that is true, so look at it before you remove it.",
+      "also": []
+    },
+    {
+      "id": "least-squares",
+      "term": "Least squares",
+      "short": "Choosing the weights that give the smallest total squared error. For a linear model, a formula finds them in one go.",
+      "also": ["ordinary least squares", "OLS"]
+    },
+    {
+      "id": "mean-absolute-error",
+      "term": "Mean absolute error",
+      "short": "A loss for predicted numbers: the average size of the misses, without their sign. It reads in the units of the target, and outliers pull it less than squared error.",
+      "also": ["MAE", "L1 loss"]
+    }
+  ]
+}

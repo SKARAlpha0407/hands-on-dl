@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs>
+  <marker id="tl-training-loop-go" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="tl-training-loop-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<path class="go" d="M387.4 113.1A122 122 0 0 1 463.5 167.3" marker-end="url(#tl-training-loop-go)"/>
+<path class="go" d="M481.5 221.4A122 122 0 0 1 453.5 310.4" marker-end="url(#tl-training-loop-go)"/>
+<path class="go" d="M407.7 344.3A122 122 0 0 1 314.3 345.1" marker-end="url(#tl-training-loop-go)"/>
+<path class="go" d="M267.9 312.0A122 122 0 0 1 238.3 223.5" marker-end="url(#tl-training-loop-go)"/>
+<path class="go" d="M255.4 169.2A122 122 0 0 1 330.5 113.6" marker-end="url(#tl-training-loop-go)"/>
+<circle cx="360.0" cy="110.0" r="20" fill="var(--blaze)"/><text x="360.0" y="116.0" class="mid strong" style="fill:var(--on-blaze)">1</text>
+<circle cx="476.0" cy="194.3" r="20" fill="var(--blaze)"/><text x="476.0" y="200.3" class="mid strong" style="fill:var(--on-blaze)">2</text>
+<circle cx="431.7" cy="330.7" r="20" fill="var(--blaze)"/><text x="431.7" y="336.7" class="mid strong" style="fill:var(--on-blaze)">3</text>
+<circle cx="288.3" cy="330.7" r="20" fill="var(--blaze)"/><text x="288.3" y="336.7" class="mid strong" style="fill:var(--on-blaze)">4</text>
+<circle cx="244.0" cy="194.3" r="20" fill="var(--blaze)"/><text x="244.0" y="200.3" class="mid strong" style="fill:var(--on-blaze)">5</text>
+<text x="360" y="28" class="mid strong">Clear</text>
+<text x="360" y="50" class="mid soft">empties every gradient</text>
+<text x="508" y="176" class=" strong">Predict</text>
+<text x="508" y="198" class=" soft">reads X and the weights,</text>
+<text x="508" y="220" class=" soft">writes the scores</text>
+<text x="508" y="242" class=" soft">and the record</text>
+<text x="464" y="332" class=" strong">Measure</text>
+<text x="464" y="354" class=" soft">reads the scores and y,</text>
+<text x="464" y="376" class=" soft">writes the loss</text>
+<text x="256" y="332" class="end strong">Go backward</text>
+<text x="256" y="354" class="end soft">reads the record,</text>
+<text x="256" y="376" class="end soft">writes the gradients</text>
+<text x="212" y="176" class="end strong">Step</text>
+<text x="212" y="198" class="end soft">reads the gradients,</text>
+<text x="212" y="220" class="end soft">writes the weights</text>
+<text x="360" y="226" class="mid">once for</text>
+<text x="360" y="248" class="mid">every batch</text>
+</svg>

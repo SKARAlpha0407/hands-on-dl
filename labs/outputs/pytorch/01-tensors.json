@@ -1,0 +1,70 @@
+{
+  "id": "01-tensors",
+  "framework": "pytorch",
+  "source": "labs/pytorch/01-tensors.py",
+  "source_sha256": "69d18c13d22568aa93ea4ff4b762644bc0cf796363cf06c3a09c6c25454a0511",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 1.8,
+  "regions": {
+    "data": {
+      "stdout": "images: torch.Size([1797, 8, 8]) torch.float32\nlabels: torch.Size([1797]) torch.int64\npixel values from 0 to 16\n",
+      "figures": [],
+      "seconds": 1.4
+    },
+    "create": {
+      "stdout": "number axes: 0, shape: ()\nrow    axes: 1, shape: (3,)\ntable  axes: 2, shape: (2, 3)\none image:          (8, 8)\none row of it:      (8,)\none pixel of it:    3.0\nthat pixel, always: (1797,)\nsum over axis 0: [5.0, 7.0, 9.0]\nsum over axis 1: [6.0, 15.0]\nchanged row: [9.0, 2.0, 3.0]\n",
+      "figures": [
+        {
+          "file": "create-1.png",
+          "alt": "A handwritten 0. Dark pixels hold numbers up to 15, empty ones 0. This 0 is a table of 8 x 8 numbers. Horizontal axis: axis 1: column, vertical axis: axis 0: row.",
+          "sha256": "f171dde5463122583911d6e0bc96b2f10edd8aea0e170c2aceb29e51498784cb"
+        }
+      ],
+      "seconds": 0.1
+    },
+    "reshape": {
+      "stdout": "x, shape (2, 6): [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]]\nx reshaped to (6, 2): [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]]\nx transposed, (6, 2): [[0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]\nrows: (1797, 64)\nstack: (8, 8, 1797)\nreshaped: (1797, 8, 8), 0 of 1797 images intact\nswapped: (1797, 8, 8), 1797 of 1797 images intact\n",
+      "figures": [
+        {
+          "file": "reshape-1.png",
+          "alt": "Swapping the axes gives five clear digits. Reshaping gives five patches of random grey. permute: axes swapped. reshape: scrambled.",
+          "sha256": "e1592e692b542a15a5f8bdf4bb96cd6ca5e9b45ba373b8f1e0ddf8867798a274"
+        }
+      ],
+      "seconds": 0.07
+    },
+    "broadcast": {
+      "stdout": "(3, 1) + (4,) gives (3, 4)\n[[11, 12, 13, 14], [21, 22, 23, 24], [31, 32, 33, 34]]\nrows - pixel_mean: (1797, 64) (64,) gives (1797, 64)\nrows / darkest: The size of tensor a (64) must match the size of tensor b (1797) at non-singleton dimension 1\nwith keepdim: (1797, 64) (1797, 1) gives (1797, 64)\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "matmul": {
+      "stdout": "one dot product: -1.0 or -1.0\nX @ W: (4, 3) @ (3, 2) gives (4, 2)\n[[5.0, -1.0], [6.0, 0.0], [5.0, 5.0], [4.0, -2.0]]\nscores: (1797, 2) same as the loops: True\nloops 13.42 ms, matrix product 0.02 ms\ndigit 6: average  -98.9, above 0 in 0%\ndigit 9: average   64.0, above 0 in 97%\ndigit 0: average    1.0, above 0 in 51%\n",
+      "figures": [],
+      "seconds": 0.11
+    },
+    "dtypes": {
+      "stdout": "NumPy: float64 | from NumPy: torch.float64\nfrom a Python list: torch.float32\nall images: 920064 bytes as float64, 460032 as float32\na third: 0.333333343267 and 0.333333333333\nfloat64 @ float32: expected m1 and m2 to have the same dtype, but got: double != float\nafter converting: torch.float32\n250 + 10 as uint8: 4\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "silent_bug": {
+      "stdout": "error_with_a_loop: 0.0 in 7.12 ms\nerror_in_one_line: 2374.0 in 0.67 ms\nshapes: (1797, 1) - (1797,) gives (1797, 1797)\nscore the average every time: 1187.0\nguarded: pred and target have different shapes: (1797, 1) and (1797,)\nrepaired: 0.0 in 0.02 ms\nthe average every time, repaired: 1187.0\n",
+      "figures": [],
+      "seconds": 0.06
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.01
+    }
+  },
+  "output_sha256": "07d9589d377babc0e719a85b9662531ef8a2cf10ff61a1a26dc88e9e836c9a05"
+}

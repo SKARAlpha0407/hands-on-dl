@@ -1,0 +1,32 @@
+{
+  "lesson": "02-maths-you-need",
+  "facts": [
+    {
+      "id": "babbage-engine",
+      "title": "A calculator that waited 153 years",
+      "body": "Charles Babbage designed his Difference Engine No. 2 on paper and never got it built. The first one was completed in London in 2002, 153 years after its design. It has 8,000 parts and weighs five tons. It works by the method of finite differences, which needs only addition, no multiplication and no division.",
+      "source": {
+        "title": "Computer History Museum, The Babbage Engine, start page and \"The Engines\"",
+        "url": "https://www.computerhistory.org/babbage/"
+      }
+    },
+    {
+      "id": "napier-laplace",
+      "title": "Twice the life for an astronomer",
+      "body": "John Napier published his logarithms in 1614, and he hoped that they would save people who calculate much time. Kepler used them to work through his observations. About 200 years later Laplace said that logarithms, \"by shortening the labours, doubled the life of the astronomer\".",
+      "source": {
+        "title": "MacTutor History of Mathematics, John Napier",
+        "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/"
+      }
+    },
+    {
+      "id": "curly-d",
+      "title": "The curly d was dropped, then picked up again",
+      "body": "Legendre was the first to write a partial slope as ∂u/∂x, in a paper of 1786. He wanted to avoid confusion with the ordinary d. Then he gave the sign up. Jacobi brought it back in 1841 and used it a great deal, and it is the sign you see in this course.",
+      "source": {
+        "title": "Earliest Uses of Symbols of Calculus, MacTutor",
+        "url": "https://mathshistory.st-andrews.ac.uk/Miller/mathsym/calculus/"
+      }
+    }
+  ]
+}

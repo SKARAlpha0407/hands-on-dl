@@ -1,0 +1,434 @@
+{
+  "lesson": "05-neurons-and-classification",
+  "checks": [
+    {
+      "id": "q-neuron",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "A neuron has the weights $2$ and $-1$ and the bias $-3$. Its inputs are $4$ and $3$, and its activation is the sigmoid. What does it answer?",
+      "verify": "abs(1 / (1 + math.exp(-(2 * 4 - 1 * 3 - 3))) - 0.88) < 0.005",
+      "options": [
+        {
+          "text": "About $0.88$",
+          "correct": true,
+          "why": "Right. The score is 2, and the sigmoid of 2 is 0.88."
+        },
+        {
+          "text": "Exactly $2$",
+          "correct": false,
+          "why": "This is the score. The activation function still has to turn it into an answer."
+        },
+        {
+          "text": "About $0.99$",
+          "correct": false,
+          "why": "This leaves out the bias, so the score would be 5 instead of 2."
+        },
+        {
+          "text": "About $0.12$",
+          "correct": false,
+          "why": "This is the sigmoid of $-2$. The sign got lost on the way into the formula."
+        }
+      ],
+      "explanation": "The score is $2 \\times 4 - 1 \\times 3 - 3 = 2$. The sigmoid turns a score of 2 into $1 / (1 + e^{-2}) = 0.88$. The score is above 0, so the answer is above 0.5."
+    },
+    {
+      "id": "q-softmax",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "A model gives a flower three scores. You add $5$ to each of them and apply softmax again. What happens to the probabilities?",
+      "verify": "np.allclose(np.exp([1, 3, 2]) / sum(np.exp([1, 3, 2])), np.exp([6, 8, 7]) / sum(np.exp([6, 8, 7])))",
+      "options": [
+        {
+          "text": "They stay exactly the same",
+          "correct": true,
+          "why": "Right. The gaps between the scores have not changed."
+        },
+        {
+          "text": "They all become a little larger",
+          "correct": false,
+          "why": "They cannot all grow, because they have to add up to 1."
+        },
+        {
+          "text": "They move closer to each other",
+          "correct": false,
+          "why": "That would happen if you divided the scores by their total. Softmax takes exp first."
+        },
+        {
+          "text": "The highest one gets a larger share",
+          "correct": false,
+          "why": "That happens when you double the scores, because it widens the gaps."
+        }
+      ],
+      "explanation": "Adding 5 multiplies every $e^{z}$ by the same number, $e^5$. The total grows by the same factor, so it cancels when you divide. Only the gaps between the scores count."
+    },
+    {
+      "id": "q-cost",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "In one row, the true class gets a probability of $0.05$ instead of $0.5$. What happens to the cross-entropy of this row?",
+      "verify": "abs(-math.log(0.05) + math.log(0.5) - 2.30) < 0.005",
+      "options": [
+        {
+          "text": "It grows by about $2.30$",
+          "correct": true,
+          "why": "Right. Ten times less probability always adds ln(10)."
+        },
+        {
+          "text": "It grows by exactly $0.45$",
+          "correct": false,
+          "why": "This is the difference between the probabilities. The loss works with their logarithms."
+        },
+        {
+          "text": "It becomes ten times as large",
+          "correct": false,
+          "why": "The probability changes by a factor of ten. The logarithm turns that into adding, not multiplying."
+        },
+        {
+          "text": "It stays the same if the decision does",
+          "correct": false,
+          "why": "That is how accuracy works. Cross-entropy looks at how sure the model was."
+        }
+      ],
+      "explanation": "The loss goes from $-\\ln(0.5) = 0.69$ to $-\\ln(0.05) = 3.00$. Whenever the probability of the truth is divided by ten, the loss grows by $\\ln(10) = 2.30$."
+    },
+    {
+      "id": "q-slope",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A sigmoid neuron with cross-entropy answers $p = 0.9$ for a flower with label $0$. What is the slope at the score, and where does the next step take the score?",
+      "verify": "0.9 - 0 == 0.9",
+      "options": [
+        {
+          "text": "$0.9$, so the score goes down",
+          "correct": true,
+          "why": "Right. The answer was too high, and the pull is nearly as strong as it can be."
+        },
+        {
+          "text": "$0.9$, so the score goes up",
+          "correct": false,
+          "why": "The slope is right, but a step goes against it. Going up would raise the loss."
+        },
+        {
+          "text": "$-0.9$, so the score goes up",
+          "correct": false,
+          "why": "This is target minus prediction. It would make the neuron more sure of its mistake."
+        },
+        {
+          "text": "$0.09$, so the score hardly moves",
+          "correct": false,
+          "why": "This is $p(1 - p)$, the slope of the sigmoid. With cross-entropy it cancels."
+        }
+      ],
+      "explanation": "The slope is prediction minus target, $0.9 - 0 = 0.9$. It is positive, and a step goes against the slope, so the score goes down and the answer moves towards 0."
+    },
+    {
+      "id": "q-pairing",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Your PyTorch model ends with a softmax, and you train it with `CrossEntropyLoss`. What happens?",
+      "options": [
+        {
+          "text": "It trains without an error and fits worse",
+          "correct": true,
+          "why": "Right. In the lab the loss ended at 0.130 instead of 0.085."
+        },
+        {
+          "text": "It stops, because the loss wants raw scores",
+          "correct": false,
+          "why": "The loss cannot tell raw scores from probabilities. Both are ordinary numbers."
+        },
+        {
+          "text": "Nothing changes, as softmax twice equals once",
+          "correct": false,
+          "why": "Softmax of 0.090, 0.665, 0.245 gives 0.253, 0.451, 0.296. That is much flatter."
+        },
+        {
+          "text": "PyTorch notices it and uses the raw scores",
+          "correct": false,
+          "why": "Keras can spot a softmax in front of its own losses. PyTorch does not look for one."
+        }
+      ],
+      "explanation": "`CrossEntropyLoss` expects raw scores and applies softmax itself. After your own softmax, the scores lie between 0 and 1, so the second one gives a flat answer. The model can never look sure, and it trains towards the wrong thing."
+    }
+  ],
+  "questions": [
+    {
+      "id": "from-inputs-to-loss",
+      "type": "order",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "Put the way from the measurements of a flower to its loss in order.",
+      "items": [
+        "Multiply every input by its weight",
+        "Add the results and the bias, which gives a score",
+        "Turn the scores into probabilities with softmax",
+        "Pick the probability of the true class",
+        "Take its logarithm and change the sign"
+      ],
+      "explanation": "The layer makes scores, softmax makes probabilities out of them, and the loss looks at a single one of these probabilities."
+    },
+    {
+      "id": "giants",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A line is fitted to labels of 0 and 1 with squared error. Why do 20 giant flowers, all on the right side, make it worse?",
+      "options": [
+        {
+          "text": "They cost a lot for lying far above the label 1",
+          "correct": true,
+          "why": "Right. Squared error treats \"clearly yes\" as a large mistake."
+        },
+        {
+          "text": "Their labels are wrong, so the line learns nonsense",
+          "correct": false,
+          "why": "The labels are right, and the line agreed with them before."
+        },
+        {
+          "text": "The learning rate is too large for petals of 14 cm",
+          "correct": false,
+          "why": "The line comes from a formula, so there is no learning rate."
+        },
+        {
+          "text": "They lay on the wrong side of the first cut",
+          "correct": false,
+          "why": "The first line got all 20 of them right. The trouble starts when they join the fit."
+        }
+      ],
+      "explanation": "Squared error measures the distance to the label. A line that answers 4.1 where the label is 1 pays for being 3.1 too high, although the decision is right. So the fit turns flatter, and flowers near the cut end up on the wrong side."
+    },
+    {
+      "id": "change-of-mind",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A neuron reads only the petal length. Its weight is $2$ and its bias is $-9$. At which length, in cm, does it change its answer from no to yes?",
+      "answer": 4.5,
+      "tolerance": 0.01,
+      "unit": "cm",
+      "verify": "9 / 2",
+      "explanation": "It changes its mind where the score is 0, because the sigmoid of 0 is 0.5. $2 \\times x - 9 = 0$ gives $x = 4.5$. The bias moves this point, and the weight decides how sharp the change is."
+    },
+    {
+      "id": "softmax-by-hand",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "Three classes get the scores $2$, $0$ and $0$. Which probability does softmax give to the first class? Use $e^2 = 7.39$ and round to two decimals.",
+      "answer": 0.79,
+      "tolerance": 0.01,
+      "verify": "math.exp(2) / (math.exp(2) + 1 + 1)",
+      "explanation": "$e^0$ is 1, so the total is $7.39 + 1 + 1 = 9.39$, and $7.39 / 9.39 = 0.79$. The scores of 0 do not disappear. Each of them still gets a share, about 0.11."
+    },
+    {
+      "id": "why-exp",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "Softmax applies exp to every score before it divides by the total. Why not divide the scores by their total straight away?",
+      "options": [
+        {
+          "text": "Scores can be negative, and exp is always above 0",
+          "correct": true,
+          "why": "Right. Without exp, a share could be negative, or the total could be 0."
+        },
+        {
+          "text": "Dividing would give the classes a different order",
+          "correct": false,
+          "why": "With scores above 0, dividing keeps the order. It fails when some are negative."
+        },
+        {
+          "text": "Without exp, the shares would not add up to 1",
+          "correct": false,
+          "why": "Any numbers divided by their total add up to 1, unless that total is 0."
+        },
+        {
+          "text": "Large scores would overflow if exp were left out",
+          "correct": false,
+          "why": "It is the other way round. The overflow comes from exp."
+        }
+      ],
+      "explanation": "Scores can be any number. With $-1$, $0$ and $1$ the total is 0, and with other scores you would get negative shares. The result of exp is always above 0, so every share is too."
+    },
+    {
+      "id": "average-cost",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A model gives the true class $0.5$ in one row and $0.125$ in another. What is the cross-entropy over both rows? Use $\\ln(0.5) = -0.693$ and $\\ln(0.125) = -2.079$.",
+      "answer": 1.386,
+      "tolerance": 0.005,
+      "verify": "-(math.log(0.5) + math.log(0.125)) / 2",
+      "explanation": "Take minus the logarithm in each row, then the average: $(0.693 + 2.079) / 2 = 1.386$. If you average the probabilities first, you get $-\\ln(0.3125) = 1.163$, which hides how bad the second row is."
+    },
+    {
+      "id": "no-idea-five",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "A new classifier has to choose between $5$ kinds of tree, and all its weights and biases are $0$. What is its first cross-entropy, to two decimals?",
+      "answer": 1.61,
+      "tolerance": 0.01,
+      "verify": "math.log(5)",
+      "explanation": "All scores are 0, so each class gets $1/5$, and the loss is $-\\ln(1/5) = \\ln(5) = 1.61$. It does not depend on the data."
+    },
+    {
+      "id": "strange-first-loss",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A classifier for $10$ classes prints a cross-entropy of $11.4$ before its first step. What does that tell you?",
+      "verify": "math.log(10) < 2.31 and math.exp(-11.4) < 0.0000113",
+      "options": [
+        {
+          "text": "It starts out sure and wrong, so look for a mistake",
+          "correct": true,
+          "why": "Right. Having no idea would cost only 2.30."
+        },
+        {
+          "text": "It is as good as guessing, which is normal at the start",
+          "correct": false,
+          "why": "Guessing among 10 classes costs ln(10) = 2.30, far less than 11.4."
+        },
+        {
+          "text": "The learning rate is too large, so the loss explodes",
+          "correct": false,
+          "why": "No step has been taken yet, so the learning rate has played no part."
+        },
+        {
+          "text": "The loss is close to 10, as it should be for 10 classes",
+          "correct": false,
+          "why": "The loss of a clueless model is the logarithm of the number of classes, not the number itself."
+        }
+      ],
+      "explanation": "A model without a clue scores $\\ln(10) = 2.30$. A loss of 11.4 means that the truth gets a probability of about 0.00001, so the model is sure and wrong before it has learned anything. Look at the size of the inputs and the first weights, and at what the loss expects."
+    },
+    {
+      "id": "three-slopes",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Softmax gives three classes $0.2$, $0.5$ and $0.3$, and the first one is the truth. What are the slopes of the cross-entropy at the three scores?",
+      "verify": "np.allclose(np.array([0.2, 0.5, 0.3]) - np.array([1, 0, 0]), [-0.8, 0.5, 0.3])",
+      "options": [
+        {
+          "text": "$-0.8$, $0.5$ and $0.3$",
+          "correct": true,
+          "why": "Right. It is prediction minus target, class by class."
+        },
+        {
+          "text": "$0.8$, $-0.5$ and $-0.3$",
+          "correct": false,
+          "why": "This is target minus prediction. A step with it would make the model worse."
+        },
+        {
+          "text": "$-0.8$, $0$ and $0$",
+          "correct": false,
+          "why": "The loss reads only the true class, but every score has a part in that probability."
+        },
+        {
+          "text": "$0.2$, $0.5$ and $0.3$",
+          "correct": false,
+          "why": "These are the probabilities. The label still has to be subtracted."
+        }
+      ],
+      "explanation": "Write the label as $(1, 0, 0)$ and subtract it: $0.2 - 1 = -0.8$, $0.5 - 0 = 0.5$ and $0.3 - 0 = 0.3$. They add up to 0: what the truth gains, the others lose."
+    },
+    {
+      "id": "sure-and-wrong",
+      "type": "multi",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "A sigmoid neuron answers $p = 0.999$ for a row with label $0$. Which of these are true?",
+      "verify": "2 * 0.999 * 0.999 * 0.001 < 0.01 and 0.999 - 0 > 0.99 and -math.log(1 - 0.999) > 6 and 0.999 ** 2 > 0.99",
+      "options": [
+        {
+          "text": "With squared error, the slope at the score is near $0$",
+          "correct": true,
+          "why": "Right. The sigmoid is flat there, and its slope is one factor of the product."
+        },
+        {
+          "text": "With cross-entropy, the slope at the score is near $1$",
+          "correct": true,
+          "why": "Right. It is 0.999 minus 0."
+        },
+        {
+          "text": "With squared error, the loss itself is near $0$",
+          "correct": false,
+          "why": "The loss is $0.999^2$, close to 1. It is the slope that vanishes, so the high loss does not help."
+        },
+        {
+          "text": "With cross-entropy, the loss is low, as the neuron is sure",
+          "correct": false,
+          "why": "It is $-\\ln(0.001) = 6.9$. Being sure only pays when you are right."
+        }
+      ],
+      "explanation": "Squared error multiplies the miss by the slope of the sigmoid, which is about 0.001 here, so the worst mistakes get the weakest pull. With cross-entropy that factor cancels, and the slope is $p - y = 0.999$."
+    },
+    {
+      "id": "keras-loss",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "A Keras model ends with `Dense(3)` and no activation. The labels are class numbers: 0, 1 or 2. Which loss fits?",
+      "options": [
+        {
+          "text": "`SparseCategoricalCrossentropy(from_logits=True)`",
+          "correct": true,
+          "why": "Right. Class numbers go with the sparse version, and raw scores with `from_logits=True`."
+        },
+        {
+          "text": "`SparseCategoricalCrossentropy()`",
+          "correct": false,
+          "why": "This one reads the raw scores as probabilities. In the lab it fitted far worse."
+        },
+        {
+          "text": "`CategoricalCrossentropy(from_logits=True)`",
+          "correct": false,
+          "why": "This one expects the labels as one-hot rows, not as class numbers."
+        },
+        {
+          "text": "`BinaryCrossentropy(from_logits=True)`",
+          "correct": false,
+          "why": "This one asks a separate yes or no question for each score, with labels of 0 and 1."
+        }
+      ],
+      "explanation": "The model gives raw scores, so the loss has to be told with `from_logits=True`. \"Sparse\" in the name means that the labels are class numbers instead of one-hot rows."
+    },
+    {
+      "id": "photo-tags",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "An app tags photos with \"snow\", \"lake\" and \"hut\". A photo can have several tags, or none. What should the model give out?",
+      "options": [
+        {
+          "text": "Three scores, with a sigmoid for each",
+          "correct": true,
+          "why": "Right. Each tag becomes a yes or no question of its own."
+        },
+        {
+          "text": "Three scores, with one softmax over them",
+          "correct": false,
+          "why": "Softmax assumes that exactly one tag is true, so the tags would compete."
+        },
+        {
+          "text": "One score, with a sigmoid for the photo",
+          "correct": false,
+          "why": "A single yes or no cannot say which of the three tags is meant."
+        },
+        {
+          "text": "One class number, for the best tag",
+          "correct": false,
+          "why": "This leaves no room for a second tag, or for a photo without any."
+        }
+      ],
+      "explanation": "The three questions have separate answers, so each needs its own yes or no. Softmax would share a total of 1 between the tags. With two true tags neither could get above 0.5 without taking from the other, and \"none\" could not be said at all."
+    }
+  ]
+}

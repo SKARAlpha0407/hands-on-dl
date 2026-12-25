@@ -1,0 +1,350 @@
+{
+  "lesson": "08-the-training-loop",
+  "checks": [
+    {
+      "id": "q-record",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "You ask for the gradients of a loss, and then once more for those of the same loss. What do you get, with the default settings of either framework?",
+      "options": [
+        {
+          "text": "An error, because the record has been used up",
+          "correct": true,
+          "why": "Right. PyTorch frees it after `backward()`, and a tape is empty after one `gradient` call."
+        },
+        {
+          "text": "The same gradients, read from the same record",
+          "correct": false,
+          "why": "That would need the record to survive. You have to ask for that, because it costs memory."
+        },
+        {
+          "text": "Gradients of 0, because nothing has changed since",
+          "correct": false,
+          "why": "A gradient says how the loss reacts to a weight, not whether something has changed."
+        },
+        {
+          "text": "A second update of the weights",
+          "correct": false,
+          "why": "Going backward only works out gradients. The optimiser moves the weights, when you call it."
+        }
+      ],
+      "explanation": "The record holds every value of the forward pass, which takes memory. So both frameworks let go of it after one backward pass. If you need the gradients again, run the forward pass again and make a new record."
+    },
+    {
+      "id": "q-order",
+      "type": "order",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "Put the five parts of one PyTorch training step in the order of the lab.",
+      "items": [
+        "Clear the gradients of the last step",
+        "Predict scores for the batch",
+        "Measure the loss",
+        "Go backward to fill the gradients",
+        "Let the optimiser move the weights"
+      ],
+      "explanation": "Each part needs what an earlier one has written: the loss needs scores, the backward pass needs the record of the loss, and the step needs gradients. Clearing comes first, so that only this batch has a say."
+    },
+    {
+      "id": "q-stale",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A weight in PyTorch has a gradient of $5$ in the first step and $-2$ in the second. Nobody clears anything. What does `w.grad` hold after the second backward pass?",
+      "answer": 3,
+      "tolerance": 0.01,
+      "verify": "5 + (-2)",
+      "explanation": "PyTorch adds each new gradient to what is there: $5 + (-2) = 3$. The new batch says that the weight should go up, and the pile still tells the optimiser to move it down."
+    },
+    {
+      "id": "q-average",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "An epoch has two batches. The first has 8 rows and an average loss of $0.5$. The last has 2 rows and an average loss of $1.5$. What is the average loss of a row?",
+      "answer": 0.7,
+      "tolerance": 0.005,
+      "verify": "(8 * 0.5 + 2 * 1.5) / (8 + 2)",
+      "explanation": "Turn each average back into a sum first: $8 \\times 0.5 + 2 \\times 1.5 = 7$, and $7 / 10 = 0.7$. The average of the two averages would be $1.0$, because it gives 2 rows as much say as 8."
+    },
+    {
+      "id": "q-eval",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "Your evaluation in PyTorch calls `model.eval()`, but it does not use `torch.inference_mode()`. What follows from that?",
+      "options": [
+        {
+          "text": "The scores are right, but a record is made for nothing",
+          "correct": true,
+          "why": "Right. It costs memory and some time, and nothing reads it."
+        },
+        {
+          "text": "The weights move a little with every batch",
+          "correct": false,
+          "why": "Weights move only when an optimiser steps, and evaluation has none."
+        },
+        {
+          "text": "The layers still behave as they do in training",
+          "correct": false,
+          "why": "That is the job of `model.eval()`, and you have called it."
+        },
+        {
+          "text": "The gradients of the last step are cleared",
+          "correct": false,
+          "why": "Neither switch touches stored gradients. That takes `zero_grad()`."
+        }
+      ],
+      "explanation": "The two switches do different things. `model.eval()` tells the layers how to behave, and `torch.inference_mode()` turns the recording off. Without the second one the scores are fine, and memory goes into a record that nobody will read."
+    }
+  ],
+  "questions": [
+    {
+      "id": "updates",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "You train on 1,000 rows in batches of 64 and keep the short last batch. How many updates do 3 epochs make?",
+      "answer": 48,
+      "tolerance": 0.1,
+      "verify": "3 * math.ceil(1000 / 64)",
+      "explanation": "$1000 / 64$ is $15.6$, so there are 15 full batches and a short one of 40 rows. That makes 16 updates for each epoch, and $3 \\times 16 = 48$."
+    },
+    {
+      "id": "clear-place",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "In which place does `optimiser.zero_grad()` keep a PyTorch model from learning anything at all?",
+      "options": [
+        {
+          "text": "Between the backward pass and the step",
+          "correct": true,
+          "why": "Right. The gradients are gone before the optimiser can read them."
+        },
+        {
+          "text": "At the top, before the model predicts",
+          "correct": false,
+          "why": "This is where the lab does it. The gradients of the last step have been used by then."
+        },
+        {
+          "text": "Between the loss and the backward pass",
+          "correct": false,
+          "why": "This works. Only old gradients are there at that moment, and you want to lose those."
+        },
+        {
+          "text": "At the bottom, right after the step",
+          "correct": false,
+          "why": "This works too, as long as nothing was left behind before the first step."
+        }
+      ],
+      "explanation": "The backward pass writes the gradients and the step reads them. If you clear between the two, the optimiser finds nothing to do. Everywhere else in the loop, clearing once for each batch does its job."
+    },
+    {
+      "id": "true-records",
+      "type": "multi",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "Which of these statements about PyTorch and TensorFlow are true?",
+      "options": [
+        {
+          "text": "Both keep values of the forward pass for later",
+          "correct": true,
+          "why": "Right. The local slopes are worked out from them, as in lesson 7."
+        },
+        {
+          "text": "A new tape knows nothing about the step before",
+          "correct": true,
+          "why": "Right. That is why the TensorFlow loop has no line that clears."
+        },
+        {
+          "text": "PyTorch adds a new gradient to the one in `w.grad`",
+          "correct": true,
+          "why": "Right. This is why you have to clear."
+        },
+        {
+          "text": "`optimiser.step()` empties the gradients that it used",
+          "correct": false,
+          "why": "It only reads them. They stay until somebody clears them."
+        },
+        {
+          "text": "`tape.gradient(...)` moves the weights",
+          "correct": false,
+          "why": "It hands you a list of gradients. `apply_gradients` moves the weights."
+        }
+      ],
+      "explanation": "Both frameworks record the forward pass and keep the values that the backward pass needs. PyTorch then adds the gradients to `w.grad`, while a tape gives them back to you as a list. In both cases only the optimiser changes weights."
+    },
+    {
+      "id": "accumulate",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A batch of 64 does not fit into memory, so you go backward on four batches of 16 before one step. Each loss is an average over its own batch. For one weight, the four gradients are $2$, $4$, $6$ and $8$. Which gradient would the batch of 64 have given?",
+      "answer": 5,
+      "tolerance": 0.01,
+      "verify": "(2 + 4 + 6 + 8) / 4",
+      "explanation": "The pile holds the sum, $2 + 4 + 6 + 8 = 20$. An average over 64 rows is the average of the four averages, because the batches have the same size: $20 / 4 = 5$. In code you divide each loss by 4 before you go backward."
+    },
+    {
+      "id": "two-stale-steps",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "The loss is $w^2$, so its gradient is $2w$. You start at $w = 3$ with a learning rate of $0.1$, and you never clear. Where is $w$ after two steps?",
+      "answer": 1.32,
+      "tolerance": 0.005,
+      "verify": "(3 - 0.1 * 6) - 0.1 * (6 + 2 * (3 - 0.1 * 6))",
+      "explanation": "The first gradient is $6$, so $w$ goes to $3 - 0.6 = 2.4$. The second gradient is $4.8$, but the pile holds $6 + 4.8 = 10.8$. So $w$ goes to $2.4 - 1.08 = 1.32$. With clearing it would be at $1.92$."
+    },
+    {
+      "id": "state-file",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "You saved only the weights of a model, as in the lab. Next week you want predictions in a new program. What do you need besides the file?",
+      "options": [
+        {
+          "text": "The class that defines the model",
+          "correct": true,
+          "why": "Right. It builds the shapes and knows the calculation."
+        },
+        {
+          "text": "The pictures that it was trained on",
+          "correct": false,
+          "why": "What the model has learned is in its weights. The pictures are not needed any more."
+        },
+        {
+          "text": "The optimiser with its learning rate",
+          "correct": false,
+          "why": "You need it to go on training. Predictions move no weight."
+        },
+        {
+          "text": "Nothing, because the file holds the calculation as well",
+          "correct": false,
+          "why": "It holds only names and numbers. The calculation is in your Python code."
+        }
+      ],
+      "explanation": "The file holds names and numbers. It does not say that a ReLU sits between the layers, or how an input becomes a score. That is in your class, so keep the code with the file."
+    },
+    {
+      "id": "reload-order",
+      "type": "order",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Put these in order: predicting with saved weights in a new PyTorch program.",
+      "items": [
+        "Build the model from its class, with random weights",
+        "Read the dictionary of saved numbers from the file",
+        "Copy the numbers into the model",
+        "Switch the model to evaluation mode",
+        "Predict with recording turned off"
+      ],
+      "explanation": "The class comes first, because loading needs a model with the right shapes. The file gives back a dictionary, and `load_state_dict` copies its numbers into the model. Then switch the mode and turn recording off, and predict."
+    },
+    {
+      "id": "wrong-device",
+      "type": "single",
+      "objective": 5,
+      "difficulty": "core",
+      "prompt": "In PyTorch, the model sits on a graphics card, and the batch is still in the memory of the main processor. What happens when you call `model(X_batch)`?",
+      "options": [
+        {
+          "text": "You get an error about two devices",
+          "correct": true,
+          "why": "Right. Write `X_batch = X_batch.to(device)` first."
+        },
+        {
+          "text": "PyTorch moves the batch, which takes a little time",
+          "correct": false,
+          "why": "It leaves this to you, because hidden copies would make programs slow without a sign."
+        },
+        {
+          "text": "The model moves to the processor and calculates there",
+          "correct": false,
+          "why": "A model moves only when you call `model.to(...)`."
+        },
+        {
+          "text": "The scores come out less exact",
+          "correct": false,
+          "why": "There are no scores at all. The first multiplication already fails."
+        }
+      ],
+      "explanation": "A chip can only calculate with numbers in its own memory, and PyTorch does not move them behind your back. Move the model once, before training, and each batch at the top of the step."
+    },
+    {
+      "id": "dataset-class",
+      "type": "single",
+      "objective": 5,
+      "difficulty": "warmup",
+      "prompt": "Your pictures are in 50,000 files, and you write a data set class for a PyTorch `DataLoader`. What does the class have to offer?",
+      "options": [
+        {
+          "text": "Its length, and a way to fetch item number `i`",
+          "correct": true,
+          "why": "Right. These are the two questions that the loader asks."
+        },
+        {
+          "text": "One large table that holds all the pictures",
+          "correct": false,
+          "why": "That is what you want to avoid. A picture can stay in its file until it is needed."
+        },
+        {
+          "text": "A method that mixes the files for every epoch",
+          "correct": false,
+          "why": "The loader does the mixing. It draws the numbers and asks for those items."
+        },
+        {
+          "text": "The batch size and the number of epochs",
+          "correct": false,
+          "why": "The batch size belongs to the loader, and the number of epochs to your loop."
+        }
+      ],
+      "explanation": "With `__len__` and `__getitem__`, the loader can do the rest: it mixes the numbers from 0 to 49,999, asks for one item at a time and stacks them into batches. Each file stays closed until its turn."
+    },
+    {
+      "id": "prefetch-time",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "stretch",
+      "prompt": "Reading a batch takes 40 ms, and one training step takes 60 ms. The next batch is read while the model works on the current one. How long does each step take, once training is under way?",
+      "answer": 60,
+      "tolerance": 0.5,
+      "unit": "ms",
+      "verify": "max(40, 60)",
+      "explanation": "Reading and training happen at the same time, so the slower of the two sets the pace: 60 ms. Without prefetching they take turns, and each step takes $40 + 60 = 100$ ms."
+    },
+    {
+      "id": "traces",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "A step is wrapped in `tf.function`. It trains for 5 epochs on 39 batches of 32 rows and a last one of 9. How often does TensorFlow trace your Python code?",
+      "verify": "len(set([32] * 39 + [9])) == 2",
+      "options": [
+        {
+          "text": "2 times, once for each shape of batch",
+          "correct": true,
+          "why": "Right. The lab prints this count."
+        },
+        {
+          "text": "200 times, once for each batch",
+          "correct": false,
+          "why": "That is how often the plan runs. The Python code is read only when a new shape turns up."
+        },
+        {
+          "text": "5 times, once for each epoch",
+          "correct": false,
+          "why": "A plan is kept from one epoch to the next."
+        },
+        {
+          "text": "1 time, when the function is made",
+          "correct": false,
+          "why": "Tracing waits for the first call, and the short batch has another shape, so it needs a plan of its own."
+        }
+      ],
+      "explanation": "TensorFlow makes one plan for each new shape of input and keeps it. Here there are two shapes, so there are two plans, however many epochs you run. The lab counts them."
+    }
+  ]
+}

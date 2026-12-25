@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 322">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.75; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 2.5; stroke-linecap: round; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="fbk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker><marker id="fbr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<text x="8" y="78" class="blue">forward: the values</text>
+<text x="8" y="212" class="red">backward: the slope of the loss</text>
+<text x="405" y="26" class="strong" text-anchor="middle">w2 = 2</text>
+<path class="axis" d="M405 34L405 94" marker-end="url(#fbk)"/>
+<text x="452" y="26" class="red">its slope: −8 × 10 = −80</text>
+<rect class="box" x="69" y="100" width="72" height="52" rx="6"/><text x="105" y="132.0" class="strong" text-anchor="middle">× 2 km</text>
+<path class="axis" d="M50 126L64.0 126" marker-end="url(#fbk)"/>
+<path class="axis" d="M143.0 126L162 126" marker-end="url(#fbk)"/>
+<text x="105" y="254" text-anchor="middle">× 2</text>
+<path class="back" d="M154 272L56 272" marker-end="url(#fbr)"/>
+<rect class="box" x="219" y="100" width="72" height="52" rx="6"/><text x="255" y="132.0" class="strong" text-anchor="middle">ReLU</text>
+<path class="axis" d="M200 126L214.0 126" marker-end="url(#fbk)"/>
+<path class="axis" d="M293.0 126L312 126" marker-end="url(#fbk)"/>
+<text x="255" y="254" text-anchor="middle">× 1</text>
+<path class="back" d="M304 272L206 272" marker-end="url(#fbr)"/>
+<rect class="box" x="369" y="100" width="72" height="52" rx="6"/><text x="405" y="132.0" class="strong" text-anchor="middle">× w2</text>
+<path class="axis" d="M350 126L364.0 126" marker-end="url(#fbk)"/>
+<path class="axis" d="M443.0 126L460 126" marker-end="url(#fbk)"/>
+<text x="405" y="254" text-anchor="middle">× 2</text>
+<path class="back" d="M458 272L356 272" marker-end="url(#fbr)"/>
+<rect class="box" x="532" y="100" width="116" height="52" rx="6"/><text x="590" y="132.0" class="strong" text-anchor="middle">(pred − 24)²</text>
+<path class="axis" d="M506 126L527.0 126" marker-end="url(#fbk)"/>
+<path class="axis" d="M650.0 126L666 126" marker-end="url(#fbk)"/>
+<text x="590" y="254" text-anchor="middle">2 × (−4)</text>
+<path class="back" d="M664 272L510 272" marker-end="url(#fbr)"/>
+<text x="30" y="120" class="soft" text-anchor="middle">w1</text>
+<text x="30" y="143" class="blue" text-anchor="middle">5</text>
+<text x="30" y="278" class="red" text-anchor="middle">−32</text>
+<text x="180" y="120" class="soft" text-anchor="middle">z1</text>
+<text x="180" y="143" class="blue" text-anchor="middle">10</text>
+<text x="180" y="278" class="red" text-anchor="middle">−16</text>
+<text x="330" y="120" class="soft" text-anchor="middle">a1</text>
+<text x="330" y="143" class="blue" text-anchor="middle">10</text>
+<text x="330" y="278" class="red" text-anchor="middle">−16</text>
+<text x="484" y="120" class="soft" text-anchor="middle">pred</text>
+<text x="484" y="143" class="blue" text-anchor="middle">20</text>
+<text x="484" y="278" class="red" text-anchor="middle">−8</text>
+<text x="690" y="120" class="soft" text-anchor="middle">loss</text>
+<text x="690" y="143" class="blue" text-anchor="middle">16</text>
+<text x="690" y="278" class="red" text-anchor="middle">1</text>
+<text x="360" y="312" class="soft" text-anchor="middle">Each slope is the one on its right, times the local slope between them.</text>
+</svg>

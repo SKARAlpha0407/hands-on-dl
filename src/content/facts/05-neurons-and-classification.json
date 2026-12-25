@@ -1,0 +1,41 @@
+{
+  "lesson": "05-neurons-and-classification",
+  "facts": [
+    {
+      "id": "pitts-runaway",
+      "title": "A runaway helped to invent the artificial neuron",
+      "body": "At 12, Walter Pitts hid in a library and read the nearly 2,000 pages of Principia Mathematica in three days. At 15 he ran away from home and headed for Chicago. There a medical student introduced him to the scientist Warren McCulloch, who invited him to live with his family. Late at night, the two worked out how nerve cells that either fire or stay silent could carry out logic.",
+      "source": {
+        "title": "Amanda Gefter in Nautilus, The Man Who Tried to Redeem the World with Logic",
+        "url": "https://nautil.us/the-man-who-tried-to-redeem-the-world-with-logic-235253/"
+      }
+    },
+    {
+      "id": "why-softmax",
+      "title": "Why it is called softmax",
+      "body": "John Bridle explained the name in a conference paper of 1989. Picking the maximum is a hard choice, in which the winner takes everything. His formula keeps the order of the scores, but it changes smoothly, so it has a slope. For this reason, he wrote, he liked to call it softmax. He added that a circuit of transistors can do it as well.",
+      "source": {
+        "title": "John Bridle, Training Stochastic Model Recognition Algorithms as Networks (NIPS 1989), page 213",
+        "url": "https://proceedings.neurips.cc/paper_files/paper/1989/file/0336dcbab05b9d5ad24f4333c7658a0e-Paper.pdf"
+      }
+    },
+    {
+      "id": "two-irises",
+      "title": "Two copies of the irises do not agree",
+      "body": "This famous data set was first used by R. A. Fisher. The scikit-learn guide notes that its own copy is the same as the one in the language R, but not the same as the one in the UCI Machine Learning Repository, which has two wrong data points. If your result differs a little from somebody else's, compare the data first.",
+      "source": {
+        "title": "scikit-learn user guide, Iris plants dataset",
+        "url": "https://scikit-learn.org/stable/datasets/toy_dataset.html"
+      }
+    },
+    {
+      "id": "logistic-belgium",
+      "title": "The sigmoid began as a law of population",
+      "body": "Pierre Verhulst proposed the equation behind this curve in 1838. It describes a population that levels off, because its country can feed only so many. Later he named the solution the logistic function, and it is unclear why. He predicted an upper limit of 9.4 million people for Belgium. In 1994 it had 10.1 million. His equation was ignored for many years, until 1920.",
+      "source": {
+        "title": "MacTutor History of Mathematics, Pierre François Verhulst",
+        "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Verhulst/"
+      }
+    }
+  ]
+}

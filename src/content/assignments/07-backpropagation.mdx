@@ -1,0 +1,92 @@
+---
+id: 07-backpropagation
+title: Walk the record backwards
+summary: "Write a small version of the machine inside PyTorch and TensorFlow: it takes the record of a calculation, walks it in reverse, and returns the slope of every value."
+minutes: 110
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. Each one takes a few minutes.
+
+### 1. The whole way by hand
+
+A model is `pred = w2 * relu(w1 * x)`, and the loss is the squared miss. Take $x = 3$, $w_1 = 2$, $w_2 = -1$ and $y = 2$. Work out the loss, and the slopes for both weights. Then take one step with a learning rate of 0.001. Does the loss fall?
+
+<Details summary="Show answer">
+Forward: `z1` is 6, `a1` is 6, `pred` is −6. The miss is −8 and the loss is 64.
+
+Backward: the slope at the prediction is 2 × (−8) = −16. For $w_2$ it is −16 × 6 = −96. At `a1` it is −16 × (−1) = 16, ReLU passes it on, and for $w_1$ it is 16 × 3 = 48.
+
+The step gives $w_1$ = 2 − 0.048 = 1.952 and $w_2$ = −1 + 0.096 = −0.904. The new prediction is −0.904 × 5.856 = −5.29, and the loss falls to 53.2.
+</Details>
+
+### 2. One value, two jobs
+
+Let `z = a * b + a` and `loss = z * z`, with $a = 2$ and $b = 3$. Find the slopes for $a$ and $b$. In how many places does a slope have to be added?
+
+<Details summary="Show answer">
+`z` is 8 and the loss is 64. The slope at `z` is 2 × 8 = 16.
+
+`b` has one reader, the product, so its slope is 16 × 2 = 32. `a` has two. Through the product it gets 16 × 3 = 48, and through the sum it gets 16. Together that is 64.
+
+There are two places. The second one is `z` itself: `z * z` reads it twice, and each reading brings a slope of 8. That is where the 2 in "2 × 8" comes from.
+</Details>
+
+### 3. A check with a pattern
+
+You check a backward pass on a batch of 50 rows. `W1` and `W2` agree with the nudges. `b1` and `b2` are both exactly 50 times too small. What is the mistake, and why do the weights not have it?
+
+<Details summary="Show answer">
+The code takes the average of the slopes over the rows for each bias, where it should take the sum. The division by the number of rows was already done once, at the loss, so now it is done twice.
+
+The weights are fine because `X.T @ grad_z1` adds over the rows by itself. Nobody has to choose between a sum and an average there.
+</Details>
+
+### 4. When is nudging good enough?
+
+A network has 784 inputs, 100 hidden units and 10 outputs. How many forward passes does it take to nudge every parameter up and down? If one forward pass takes a thousandth of a second, how long does one training step take? Name a situation in which you would still nudge.
+
+<Details summary="Show answer">
+There are 784 × 100 + 100 + 100 × 10 + 10 = 79,510 parameters, so it takes 159,020 passes. At a thousandth of a second each, that is 159 seconds for a single step. One forward and one backward pass would take a few thousandths.
+
+Nudging is still the right tool for a check. It needs no slope rules, so it cannot contain the same mistake as your backward pass. You run it once, on a few rows and a small network.
+</Details>
+
+## Your task
+
+A forward pass has been written down as a list of steps. One step looks like this:
+
+```text
+("add", ("p1", "b1"), "z1")
+```
+
+It names an operation, the values that it read, and the value that it made. You write three functions, in PyTorch or in TensorFlow, that turn such a record into slopes. The starter files hold the exact description of each one, and a finished `forward` that runs a record.
+
+- `unbroadcast(grad, shape)` adds up a gradient until it has the shape of a value that was spread out, such as a bias.
+- `local_rule(op, inputs, upstream)` passes a slope back through one operation: matrix product, add, multiply, ReLU or mean.
+- `backward(record, values, output)` walks the record in reverse and returns a gradient for every value.
+
+Together they are a small version of what PyTorch and TensorFlow do for you.
+
+### It is finished when
+
+- the walk from the lesson gives −32 and −80
+- every gradient has the shape of its value, also for a bias that was spread over a batch
+- a value that is used twice gets the sum of both slopes, even when one step reads it twice
+- a value that never reaches the output gets zeros
+- every step is visited once, however many paths lead through it
+- your slopes agree with the framework's on twelve random records, in `float64`
+- the framework's own backward pass is not used anywhere in your file
+
+### If you get stuck
+
+Go in the order of the list. The tests for `unbroadcast` and `local_rule` do not need `backward`, and several show their sum in a comment. Then get `test_the_walk_from_the_lesson` right, because you know every number in it.
+
+If a gradient is wrong and you cannot see why, use the gradient checker that you wrote in the assignment of [lesson 2](/assignments/02-maths-you-need/). It tells you which entry is off.
+
+## Go further
+
+1. **Teach it a new operation.** Add `exp` to the table `FORWARD` and to `local_rule`. The slope of exp is exp itself. Then check a short record that uses it with your checker from lesson 2.
+2. **Train with your own machine.** Write down the record of a network with 2 inputs, 16 hidden units and one output, scored by the mean of the squared misses. Give it the four corners of XOR, start from random weights with a spread of 1 and from biases of 0, and take 500 steps with a learning rate of 0.05. In our six tries the loss fell below 0.000001 every time. At a rate of 0.1, one of the six got stuck.

@@ -1,0 +1,98 @@
+---
+id: 01-tensors
+title: A small tensor toolkit
+summary: "Write four small functions that every training script needs in some form: cut images into batches, rescale columns, measure all distances at once, and refuse to compare shapes that differ."
+minutes: 75
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. Each one takes a few minutes.
+
+### 1. Shapes without a computer
+
+`rows` holds 200 images with 64 pixels each, so its shape is `(200, 64)`. Give the shape of each result, or say that it is an error.
+
+- the average over axis 0
+- `rows` minus the average over axis 0
+- the average over axis 1
+- `rows` minus the average over axis 1
+
+<Details summary="Show answer">
+The average over axis 0 has the shape `(64,)`, one number for each pixel. Lined up from the right, 64 meets 64, so the subtraction works and gives `(200, 64)`.
+
+The average over axis 1 has the shape `(200,)`, one number for each image. Subtracting it is an error, because 200 meets 64. Keep the axis, and the shape is `(200, 1)`. Then the 1 is stretched over the 64 pixels, and the result is `(200, 64)` again.
+</Details>
+
+### 2. Two hikers, three days
+
+A table holds the kilometres of two hikers on three days: `[[5, 8, 2], [9, 4, 7]]`, with one row for each hiker. You need one row for each day. A friend writes a reshape to `(3, 2)`. What does the friend's table say about day 0, and what should it say?
+
+<Details summary="Show answer">
+The reshape reads on in order and gives `[[5, 8], [2, 9], [4, 7]]`. Its first row claims that on day 0 the hikers walked 5 and 8 km. But 5 and 8 are the first two days of the same hiker.
+
+The transpose gives `[[5, 9], [8, 4], [2, 7]]`. On day 0 they walked 5 and 9 km. Both tables have the shape `(3, 2)`, so a check of the shape would not have found the mistake.
+</Details>
+
+### 3. The price of one line
+
+In lesson 0, the first layer multiplies a table of shape `(1257, 64)` by one of shape `(64, 32)`. How many multiplications is that? How many bytes does the result take as `float32`?
+
+<Details summary="Show answer">
+The result has 1,257 × 32 cells, and each cell adds up 64 products. That makes 1,257 × 32 × 64 = 2,574,336 multiplications.
+
+The result holds 1,257 × 32 = 40,224 numbers of 4 bytes each, which is 160,896 bytes. The products are added up on the way and do not have to be kept.
+</Details>
+
+### 4. What the quiet bug likes
+
+There are two targets, 10 and 20, with the shape `(2,)`. The predictions have the shape `(2, 1)`. What does the average of `(pred - target) ** 2` give for the perfect predictions 10 and 20? What does it give when both predictions are 15? What should the two answers be?
+
+<Details summary="Show answer">
+For 10 and 20, the four differences are 0, −10, 10 and 0. The average of the squares is 200 ÷ 4 = 50. For 15 and 15 they are 5, −5, 5 and −5, which gives 100 ÷ 4 = 25.
+
+So the faulty line prefers the model that says 15 to everybody. With matching shapes, the perfect predictions get 0, and the two times 15 get (25 + 25) ÷ 2 = 25.
+</Details>
+
+### 5. A dark average
+
+Two photos are stored as `uint8`. A certain pixel is 200 in one and 100 in the other. A script computes `(a + b) / 2` and gets 22 for this pixel. What happened, and how do you repair it?
+
+<Details summary="Show answer">
+The sum should be 300, but a `uint8` starts again at 0 after 255. So the sum becomes 300 − 256 = 44, and half of it is 22. The right answer is 150.
+
+Convert both photos to `float32` before you add them. Converting the result comes too late, because the wrong number is already stored.
+</Details>
+
+## Your task
+
+Write four functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+
+- `batch_images(images, size)` turns every image into a row and cuts the table into batches.
+- `rescale_columns(x)` maps every column to the range from 0 to 1.
+- `pairwise_sq_dists(a, b)` gives the squared distance between every row of `a` and every row of `b`.
+- `safe_squared_error(pred, target)` averages the squared differences, and refuses shapes that differ.
+
+There is one rule: no Python loop over rows. The tests compare your results with slow versions that do use loops, so you do not have to trust your own eyes.
+
+### It is finished when
+
+- every result is `float32`, whatever type goes in
+- the images keep their order, the last batch may be shorter, and a single image still gives a table with one row
+- a column in which all values are equal becomes 0, and not `nan`
+- `rescale_columns` leaves its input as it was
+- the distances match the slow version for tables of different lengths
+- `safe_squared_error` raises a `ValueError` that names both shapes, even where broadcasting would have worked
+- there is no loop outside `batch_images`, where you may loop over the batches
+
+### If you get stuck
+
+Start with `safe_squared_error`, which you have nearly written in the lesson. The test called `test_whole_numbers_without_a_sign` is the one that catches people. Think of question 5.
+
+For `pairwise_sq_dists`, write the shapes on paper first. You have `(n, d)` and `(m, d)`, and you want every row to meet every row. Add an axis of size 1 to each, so that broadcasting gives `(n, m, d)`. Then one sum is left.
+
+## Go further
+
+1. **Recognise digits without training.** Mix the 1,797 digits, keep the first 1,257 as examples, and hold back 540. Use `pairwise_sq_dists` to find the nearest example for each image you held back, and predict its label. With four different orders, we got 98% to 99% right. No multiplier was learned. What does this method have to carry around that a trained network does not?
+2. **Save memory, and pay for it.** Your distances build a tensor of shape `(n, m, d)` on the way. For the digits above that is 540 × 1,257 × 64 numbers, or 174 megabytes. The formula $|a - b|^2 = |a|^2 + |b|^2 - 2\, a \cdot b$ needs only matrix products. Write it and compare the results. Then add 1,000 to every value in both tables. The true distances stay the same. What does the formula say now, and why? We tried it on random tables with 64 columns. The formula was right to within 0.0001 at first. After adding 1,000 it was off by about 60, where a typical distance is 127, and some distances came out negative.

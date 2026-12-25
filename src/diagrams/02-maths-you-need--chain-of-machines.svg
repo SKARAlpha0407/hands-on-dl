@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 256">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .line { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .curve { fill: none; stroke: var(--contour); stroke-width: 3; stroke-linecap: round; }
+  .path { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linecap: round; }
+  .nudge { fill: none; stroke: var(--water); stroke-width: 3; stroke-linecap: round; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .dot { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .plate { fill: var(--bg); }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<text x="48" y="80" class="soft" text-anchor="middle">time</text>
+<text x="48" y="104" class="strong" text-anchor="middle">4 h</text>
+<rect class="box" x="120" y="50" width="150" height="74" rx="6"/><text x="195" y="82" class="strong" text-anchor="middle">grow</text><text x="195" y="106" text-anchor="middle">0.5 × hours</text>
+<text x="345" y="80" class="soft" text-anchor="middle">side</text>
+<text x="345" y="104" class="strong" text-anchor="middle">2 cm</text>
+<rect class="box" x="420" y="50" width="150" height="74" rx="6"/><text x="495" y="82" class="strong" text-anchor="middle">fill up</text><text x="495" y="106" text-anchor="middle">side × side × side</text>
+<text x="660" y="80" class="soft" text-anchor="middle">volume</text>
+<text x="660" y="104" class="strong" text-anchor="middle">8 cm³</text>
+<path class="axis" d="M78 88H114" marker-end="url(#k)"/>
+<path class="axis" d="M272 88H306" marker-end="url(#k)"/>
+<path class="axis" d="M380 88H414" marker-end="url(#k)"/>
+<path class="axis" d="M572 88H614" marker-end="url(#k)"/>
+<text x="48" y="182" class="blue" text-anchor="middle">+0.01</text>
+<text x="195" y="182" class="red" text-anchor="middle">slope 0.5</text>
+<text x="345" y="182" class="blue" text-anchor="middle">+0.005</text>
+<text x="495" y="182" class="red" text-anchor="middle">slope 12</text>
+<text x="660" y="182" class="blue" text-anchor="middle">+0.06</text>
+<path class="axis" d="M82 176H142" marker-end="url(#k)"/>
+<path class="axis" d="M248 176H306" marker-end="url(#k)"/>
+<path class="axis" d="M384 176H446" marker-end="url(#k)"/>
+<path class="axis" d="M544 176H624" marker-end="url(#k)"/>
+<path class="path" d="M48 200V232H660V204" marker-end="url(#r)"/>
+<rect class="plate" x="204" y="218" width="290" height="28"/>
+<text x="349" y="238" class="red" text-anchor="middle">whole chain: 0.5 × 12 = 6</text>
+<text x="12" y="28">Each machine passes the nudge on, multiplied by its own slope.</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 336">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs>
+  <marker id="tl-tape-recorder-go" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="tl-tape-recorder-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<text x="12" y="26" class="strong">Predict and measure: every operation is written down</text>
+<path class="go" d="M12 44H700" marker-end="url(#tl-tape-recorder-go)"/>
+<rect x="4" y="62" width="712" height="112" rx="6" fill="var(--land)" stroke="var(--contour)" stroke-width="1.5"/>
+<rect x="22" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="22" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="49" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="49" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="76" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="76" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="103" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="103" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="130" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="130" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="157" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="157" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="14" y="82" width="166" height="72" rx="4" class="box"/>
+<text x="97" y="111" class="mid code">z1 = w1 × x</text>
+<text x="97" y="138" class="mid soft">5 × 2 = 10</text>
+<text x="97" y="234" class="mid strong">w1: −32</text>
+<rect x="197.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="197.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="224.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="224.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="251.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="251.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="278.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="278.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="305.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="305.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="332.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="332.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="189.5" y="82" width="166" height="72" rx="4" class="box"/>
+<text x="272.5" y="111" class="mid code">a1 = relu(z1)</text>
+<text x="272.5" y="138" class="mid soft">10</text>
+<text x="272.5" y="234" class="mid strong">z1: −16</text>
+<rect x="373" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="373" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="400" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="400" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="427" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="427" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="454" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="454" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="481" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="481" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="508" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="508" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="365" y="82" width="166" height="72" rx="4" class="box"/>
+<text x="448" y="111" class="mid code">pred = w2 × a1</text>
+<text x="448" y="138" class="mid soft">2 × 10 = 20</text>
+<text x="448" y="234" class="mid strong">w2: −80</text>
+<text x="448" y="258" class="mid strong">a1: −16</text>
+<rect x="548.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="548.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="575.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="575.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="602.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="602.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="629.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="629.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="656.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="656.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="683.5" y="68" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="683.5" y="160" width="12" height="7" rx="2" fill="var(--bg)" stroke="var(--contour)"/>
+<rect x="540.5" y="82" width="166" height="72" rx="4" class="box"/>
+<text x="623.5" y="111" class="mid code">loss = miss²</text>
+<text x="623.5" y="138" class="mid soft">(20 − 24)² = 16</text>
+<text x="623.5" y="234" class="mid strong">pred: −8</text>
+<path class="back" d="M708 194H20" marker-end="url(#tl-tape-recorder-back)"/>
+<text x="12" y="300" class="strong">Go backward: read the record from the end, one local slope at a time</text>
+<text x="12" y="324" class="soft">Afterwards the record is thrown away.</text>
+</svg>

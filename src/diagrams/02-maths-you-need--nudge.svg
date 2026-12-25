@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .line { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .curve { fill: none; stroke: var(--contour); stroke-width: 3; stroke-linecap: round; }
+  .path { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linecap: round; }
+  .nudge { fill: none; stroke: var(--water); stroke-width: 3; stroke-linecap: round; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .dot { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .plate { fill: var(--bg); }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs><marker id="w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<path class="axis" d="M70 20V330H500"/>
+<polyline class="curve" points="70.0,330.0 75.1,330.0 80.3,330.0 85.4,330.0 90.5,330.0 95.7,329.9 100.8,329.9 105.9,329.8 111.1,329.7 116.2,329.6 121.3,329.4 126.5,329.2 131.6,328.9 136.7,328.6 141.9,328.3 147.0,327.9 152.1,327.5 157.3,327.0 162.4,326.4 167.5,325.8 172.7,325.1 177.8,324.3 183.0,323.4 188.1,322.5 193.2,321.5 198.4,320.4 203.5,319.2 208.6,317.9 213.8,316.5 218.9,315.0 224.0,313.4 229.2,311.6 234.3,309.8 239.4,307.9 244.6,305.8 249.7,303.6 254.8,301.3 260.0,298.8 265.1,296.2 270.2,293.5 275.4,290.6 280.5,287.5 285.6,284.4 290.8,281.0 295.9,277.5 301.0,273.9 306.2,270.0 311.3,266.0 316.4,261.9 321.6,257.5 326.7,253.0 331.8,248.3 337.0,243.4 342.1,238.3 347.2,233.0 352.4,227.5 357.5,221.8 362.6,215.9 367.8,209.8 372.9,203.5 378.1,196.9 383.2,190.2 388.3,183.2 393.5,176.0 398.6,168.5 403.7,160.8 408.9,152.9 414.0,144.7 419.1,136.3 424.3,127.6 429.4,118.7 434.5,109.5 439.7,100.1 444.8,90.4 449.9,80.4 455.1,70.1 460.2,59.6 465.3,48.8 470.5,37.7 475.6,26.3"/>
+<path class="dash" d="M200 320V330"/>
+<text x="200" y="352" class="soft" text-anchor="middle">1</text>
+<path class="dash" d="M330 250V330"/>
+<text x="330" y="352" class="soft" text-anchor="middle">2</text>
+<path class="dash" d="M460 60V330"/>
+<text x="460" y="352" class="soft" text-anchor="middle">3</text>
+<text x="285" y="380" class="soft" text-anchor="middle">side of the ice cube (cm)</text>
+<text x="80" y="34" class="soft">volume (cm³)</text>
+<path class="nudge" d="M200 320H460" marker-end="url(#w)"/>
+<path class="path" d="M460 320V68" marker-end="url(#r)"/>
+<text x="396" y="306" class="blue" text-anchor="middle">input: +2 cm</text>
+<text x="474" y="180" class="red">output: +26 cm³</text>
+<text x="474" y="212">26 ÷ 2 = 13 cm³</text>
+<text x="474" y="236">for each cm of side</text>
+<circle class="dot" cx="200" cy="320" r="6"/>
+<circle class="dot" cx="330" cy="250" r="6"/>
+<circle class="dot" cx="460" cy="60" r="6"/>
+<text x="316" y="244" class="strong" text-anchor="end">you are here</text>
+<text x="188" y="310" text-anchor="end">1 cm³</text>
+<text x="344" y="264">8 cm³</text>
+<text x="446" y="66" text-anchor="end">27 cm³</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 404">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .main { fill: none; stroke: var(--blaze); stroke-width: 3.5; stroke-linecap: round; }
+  .other { fill: none; stroke: var(--water); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 8 6; }
+  .dot { fill: var(--ink-2); }
+  .contour { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+</style>
+<path class="axis" d="M58 24V372H646"/>
+<text x="48" y="363.6" class="soft" text-anchor="end">30</text>
+<text x="48" y="291.6" class="soft" text-anchor="end">40</text>
+<text x="48" y="219.6" class="soft" text-anchor="end">50</text>
+<text x="48" y="147.6" class="soft" text-anchor="end">60</text>
+<text x="48" y="75.6" class="soft" text-anchor="end">70</text>
+<text x="254" y="394" class="soft" text-anchor="middle">1 km</text>
+<text x="450" y="394" class="soft" text-anchor="middle">2 km</text>
+<text x="646" y="394" class="soft" text-anchor="middle">3 km</text>
+<text x="66" y="38" class="soft">minutes</text>
+<rect x="120" y="278.4" width="36" height="36" fill="var(--water-soft)" stroke="var(--water)" stroke-width="1.5"/>
+<rect x="254" y="271.2" width="28.8" height="28.8" fill="var(--water-soft)" stroke="var(--water)" stroke-width="1.5"/>
+<rect x="323.2" y="199.2" width="28.8" height="28.8" fill="var(--water-soft)" stroke="var(--water)" stroke-width="1.5"/>
+<rect x="450" y="184.8" width="21.6" height="21.6" fill="var(--water-soft)" stroke="var(--water)" stroke-width="1.5"/>
+<rect x="461.6" y="55.2" width="86.4" height="86.4" fill="var(--water-soft)" stroke="var(--water)" stroke-width="1.5"/>
+<path class="main" d="M58 357.6L646 98.4"/>
+<path d="M156 314.4V278.4" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+<circle cx="156" cy="278.4" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>
+<path d="M254 271.2V300" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+<circle cx="254" cy="300" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>
+<path d="M352 228V199.2" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+<circle cx="352" cy="199.2" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>
+<path d="M450 184.8V206.4" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+<circle cx="450" cy="206.4" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>
+<path d="M548 141.6V55.2" stroke="var(--ink)" stroke-width="2.5" fill="none"/>
+<circle cx="548" cy="55.2" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>
+<text x="138" y="302.4" text-anchor="middle" class="strong">25</text>
+<text x="268.4" y="291.6" text-anchor="middle" class="strong">16</text>
+<text x="337.6" y="219.6" text-anchor="middle" class="strong">16</text>
+<text x="460.8" y="201.6" text-anchor="middle" class="strong">9</text>
+<text x="504.8" y="104.4" text-anchor="middle" class="strong">144</text>
+<text x="562" y="69.2">12 minutes off,</text><text x="562" y="91.2">so 12 × 12 = 144</text>
+<text x="642" y="156.4" text-anchor="end">the line</text>
+</svg>

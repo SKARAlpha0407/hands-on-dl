@@ -1,0 +1,271 @@
+---
+id: 08-the-training-loop
+order: 8
+part: engine-room
+title: "The PyTorch way: own the training loop"
+summary: "Hand the backward pass to autograd, wrap the weights in a model class, and write the short loop at the centre of most PyTorch code. TensorFlow's explicit loop sits beside it."
+minutes: 85
+objectives:
+  - Explain what autograd and GradientTape record, and when each lets go
+  - Feed a model with a DataLoader or a tf.data pipeline
+  - Write a training loop and give the reason for the order of its steps
+  - Demonstrate what happens when old gradients are not cleared
+  - Save and reload weights so that predictions match exactly
+  - Read training examples from files as they are needed, and keep the model and its data on one device
+prerequisites: [07-backpropagation]
+game: loop-builder
+hasLab: true
+sources:
+  - title: "PyTorch documentation: Autograd mechanics"
+    url: https://docs.pytorch.org/docs/2.16/notes/autograd.html
+  - title: "PyTorch documentation: Tensor.backward, which adds to the gradients that are there"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.Tensor.backward.html
+  - title: "PyTorch documentation: torch.utils.data"
+    url: https://docs.pytorch.org/docs/2.16/utils/data.html
+  - title: "TensorFlow guide: Introduction to gradients and automatic differentiation"
+    url: https://www.tensorflow.org/guide/autodiff
+  - title: "TensorFlow guide: Better performance with tf.function"
+    url: https://www.tensorflow.org/guide/function
+  - title: "Murray and others: tf.data, a machine learning data processing framework (2021)"
+    url: https://arxiv.org/abs/2101.12127
+---
+
+## Please add one layer
+
+Your digit network from [lesson 7](/lessons/07-backpropagation/) works. Then a colleague asks for one small change: "Could you add a second hidden layer?" In the forward pass that takes two new lines and one small change. Here is what it does to the backward pass. A plus marks a line that is new, and a tilde marks a line that you have to change:
+
+```text
+~ grad_W3 = a2ᵀ × grad_scores
+~ grad_b3 = column sums of grad_scores
++ grad_a2 = grad_scores × W3ᵀ
++ grad_z2 = grad_a2, but 0 where z2 ≤ 0
++ grad_W2 = a1ᵀ × grad_z2
++ grad_b2 = column sums of grad_z2
+~ grad_a1 = grad_z2 × W2ᵀ
+  grad_z1 = grad_a1, but 0 where z1 ≤ 0
+  grad_W1 = Xᵀ × grad_z1
+  grad_b1 = column sums of grad_z1
+```
+
+Your six lines have become ten, and only three of them are as you wrote them. A slip in one of the others may raise no error at all. In lesson 7 a version with a forgotten slope still trained, and it ended in a worse place. Next week somebody asks for a third layer.
+
+Now read the ten lines again. Not one of them needs a new idea. Each follows from the forward pass: multiply along a path, add where paths meet. Work that follows fixed rules is work for a machine.
+
+In this lesson you hand it over, and what stays with you is a loop of five steps. At the end you will add that layer, and write no backward code for it.
+
+## Let the framework take notes
+
+To go backward, you need to know what happened on the way forward: which operations ran, in which order, and with which values. In lesson 7 you kept those values yourself. A framework can write them down while your code runs.
+
+In PyTorch this part is called <Term id="autograd">autograd</Term> and it starts to record as soon as a calculation uses a tensor that asks for gradients. The weights of a model do. TensorFlow uses a <Term id="gradient-tape">gradient tape</Term> that you switch on yourself, with a `with` block. What happens inside the block is recorded, and what happens outside is not.
+
+<Figure
+  name="tape-recorder"
+  alt="A strip like a tape with four frames: z1 is 5 times 2, which is 10. a1 is relu of z1, 10. pred is 2 times 10, which is 20. The loss is 20 minus 24, squared, which is 16. An arrow above the tape runs from left to right. An arrow below it runs from right to left, past the gradients: pred minus 8, a1 minus 16, w2 minus 80, z1 minus 16, w1 minus 32."
+  caption="The walk from lesson 7: 2 km in 24 minutes, with weights 5 and 2. The record is made from left to right and read from right to left."
+/>
+
+Check the last frame by hand. The slope that arrives for $z_1$ is −16. The recorded operation says that $z_1$ is $w_1$ times 2, so its local slope is 2, and $w_1$ gets −16 × 2 = −32. That is what you worked out in lesson 7. The machine does nothing that you did not do.
+
+A record holds many values, so it takes memory. Both frameworks therefore let go of it after one use. In PyTorch, `loss.backward()` frees it. In TensorFlow, a tape is empty after one call of `tape.gradient`. Ask a second time and you get an error, which the lab will show you.
+
+<QuickCheck id="q-record" />
+
+## A home for the weights
+
+In lesson 7 every function took a list with `W1`, `b1`, `W2` and `b2`, and unpacked it in the right order. With ten layers, that is one more place for a slip. So both frameworks let you put the weights and the calculation into one object. PyTorch calls it a <Term id="module">module</Term> and Keras calls it a model.
+
+You write a class with two parts. The first creates the layers. The second says how pictures become raw scores.
+
+<Details summary="Show how the data and the first weights are made">
+<LabCode region="data" />
+</Details>
+
+<LabCode region="module" />
+
+<LabOutput region="module" />
+
+These are the 2,410 parameters of lesson 7. Nobody handed the model a list. It found its weights because the layers are stored in `self`. And because it knows them, you can hand all of them to an optimiser in one go.
+
+The function `fresh_model` copies in first weights that were made in NumPy, so that every run in this lesson starts from the same place. PyTorch's `Linear` stores its table as (outputs, inputs), so there the table has to be turned on its side. A Keras `Dense` layer stores it as you do.
+
+## Five steps, in this order
+
+Now to the centre of the lesson. A <Term id="training-loop">training loop</Term> repeats the same five steps for every batch:
+
+<Figure
+  name="training-loop"
+  alt="A circular trail with five numbered stops, joined by arrows. 1 Clear: empties every gradient. 2 Predict: reads X and the weights, writes the scores and the record. 3 Measure: reads the scores and y, writes the loss. 4 Go backward: reads the record, writes the gradients. 5 Step: reads the gradients, writes the weights. In the middle: once for every batch."
+  caption="Each stop reads what an earlier one has written. That fixes the order."
+/>
+
+You cannot measure before you predict, go backward before there is a loss, or step before there are gradients. Clearing has more freedom, with one exception. Between "go backward" and "step" it would wipe out the gradients before anybody has used them.
+
+<LabCode region="train_step" />
+
+<LabOutput region="train_step" />
+
+Read the output from the top:
+
+- **The first loss is 2.398**, close to the ln(10) = 2.303 of a model without a clue, which you know from lesson 5. A first loss that is far from this number is a sign of a mistake.
+- **The step is the one you know.** Since lesson 4 you have written `w - rate * slope` yourself. From here on the optimiser does it, and the lab checks that it took exactly that step, apart from rounding.
+- **Not every weight moved.** Twelve pixels are blank in all 32 pictures. A weight that multiplies 0 has no influence on the loss, so its gradient is 0. That explains 12 × 32 = 384 of the 572 weights that stayed. The others belong to pixels that had ink only while their unit was switched off by ReLU.
+- **The last line** is the error for asking the same record twice.
+
+<KeyIdea>
+Clear, predict, measure, go backward, step. The model holds the weights, the record finds the gradients, and only the optimiser changes anything.
+</KeyIdea>
+
+If you use both frameworks, or read code from the other one, this is the map:
+
+<Figure
+  name="two-loops"
+  alt="Two columns of code joined by lines, one row for each step. Clear: optimiser.zero_grad() empties every w.grad, and in TensorFlow a new tape starts empty. Predict: scores = model(X) in both. Measure: PyTorch takes the prediction first, Keras the target first. Backward: loss.backward() adds to every w.grad, and tape.gradient hands you new gradients. Step: optimiser.step() reads every w.grad, and apply_gradients reads the ones you give it."
+  caption="The same five steps in both frameworks. The names X and y stand for one batch."
+/>
+
+The real difference is where the gradients live. PyTorch keeps each one inside its weight, as `w.grad`. TensorFlow hands you a list, and you pass it on.
+
+<QuickCheck id="q-order" />
+
+Now build the loop yourself, card by card, and watch what a wrong order does:
+
+<Game slug="loop-builder" />
+
+How does an optimiser know what to change? You give it the weights once, and it changes those same arrays in place. Write one:
+
+<PyRunner exercise="mini-optimiser" />
+
+## Feed the loop
+
+In lesson 4, many rough steps got further than a few exact ones. So the loop wants small batches, in a new random order for every epoch. A <Term id="data-loader">data loader</Term> takes care of that.
+
+<Figure
+  name="batch-slicing"
+  alt="Ten numbered rows in order. Lines lead from each row to its new place: 4, 6, 2, 7, 3, 5, 9, 0, 8, 1. The new order is cut into two batches of 4 rows and a short last batch of 2. Below: 1,257 digits make 39 batches of 32, and a last one of 9."
+  caption="Shuffle, then cut. Every row comes once in each epoch, and the last batch may be short."
+/>
+
+<LabCode region="batches" />
+
+<LabOutput region="batches" />
+
+The second half of the code deals with a problem that you do not have yet. The digits fit into memory, and millions of photos do not. So the loader does not insist on a table. It asks a data set two questions: how many items are there, and what is item number `i`? `DigitFiles` answers the second one by opening a file, and only then. In TensorFlow, `map` does the same: it runs `read_digit` on a path when its turn comes.
+
+The pixels come back almost unchanged. A PNG file with 8 bits has room for 256 levels, so rounding moves a value by at most half a level, and 0.5 ÷ 255 = 0.002.
+
+Opening files takes time. If reading a batch takes 30 ms and a step takes 50 ms, taking turns costs 80 ms for each batch. <Term id="prefetching">Prefetching</Term> means that the next batch is read while the model still works on this one, and then it costs 50 ms. In TensorFlow that is the line with `prefetch`. In PyTorch you set `num_workers`, and other processes do the reading. Our lab reads so little that it does without them.
+
+<Fact id="feeding-millions" />
+
+<PyRunner exercise="mini-loader" />
+
+With batches and a step, the whole training fits into a few lines:
+
+<LabCode region="train" />
+
+<LabOutput region="train" />
+
+Both runs read the data five times. With all rows in one batch, that makes 5 steps, and the loss has hardly moved. In batches of 32 it makes 200 steps, and the loss is down to about 0.4.
+
+<Fact id="draft-lottery" />
+
+## Is it still the same walk?
+
+You have given away the backward pass and the update. Do you still get what you would have worked out yourself? The lab takes the backward pass of lesson 7, in NumPy, and lets it walk beside the framework: the same first weights, the same 100 batches, the same rate.
+
+<Details summary="Show the two walks in code">
+<LabCode region="matches_numpy" />
+</Details>
+
+<LabOutput region="matches_numpy" />
+
+The losses agree to less than a millionth after 100 steps. What is left is rounding in 32-bit numbers. The TensorFlow lab prints the same NumPy column, so all three walks are one.
+
+A framework does more than save you work. It can also turn your Python into a fixed plan of operations, which can run faster. This is called <Term id="graph-mode">graph mode</Term> and in TensorFlow you ask for it with `tf.function`. It reads your Python code once for each new shape of input, and after that it runs the plan. That is why the TensorFlow lab counts two readings in 200 steps: one for batches of 32, and one for the last batch of 9. A `print` inside such a function runs only during those readings, so leave `tf.function` off while you look for a mistake. PyTorch has `torch.compile` for the same purpose.
+
+<Fact id="distbelief" />
+
+## What if nobody clears?
+
+PyTorch does not replace old gradients. It adds the new ones to them. There is a good reason: when a weight is used twice, its two gradients have to be added, as in lesson 7. The price is that you have to say when a new sum starts.
+
+Take one weight, $w = 3$, and the loss $w^2$. The slope is 2 × 3 = 6. Ask for it three times without clearing, and look at the first line of the output:
+
+<LabCode region="stale_gradients" />
+
+<LabOutput region="stale_gradients" />
+
+A tape starts empty every time, so in TensorFlow this mistake cannot happen by accident. That lab has to pile the gradients up on purpose.
+
+The chart shows the same network, the same start and the same batches, with and without clearing. For the first 25 steps or so, the careless loop is ahead. Its gradients mostly point the same way, and the pile makes the steps longer. Then the walk passes the low ground, the slope turns round, and the old gradients go on pushing. On held-out digits the careless model gets fewer than half right. The careful one gets about nine in ten. And there was no error message.
+
+<PyRunner exercise="loop-order" />
+
+Sometimes you want the pile. Suppose that a batch of 64 does not fit into memory. Go backward on four batches of 16, and step once after the fourth. This is <Term id="gradient-accumulation">gradient accumulation</Term> and it needs one correction. Each loss is an average over its own 16 rows. If one weight gets the gradients 2, 4, 6 and 8, the pile holds 20, but the average over all 64 rows is 20 ÷ 4 = 5. So divide each loss by 4 first. In the assignment you make this work for short batches too.
+
+<QuickCheck id="q-stale" />
+
+## Measure without touching
+
+Between epochs you want to know how the model does on held-out digits. Using a trained model to predict is called <Term id="inference">inference</Term> and it needs only the second and the third step of the loop. Three details matter.
+
+**Average over rows, not over batches.** Say four rows have a loss of 1 each, and a fifth row, alone in the last batch, has a loss of 6. The batch averages are 1 and 6, and their average is 3.5. The average of the five rows is (4 × 1 + 6) ÷ 5 = 2. So multiply each batch average by its number of rows, add up, and divide at the end.
+
+**Switch the mode.** Some layers behave differently while you measure. You will meet dropout in lesson 11 and batch norm in lesson 13. <Term id="evaluation-mode">Evaluation mode</Term> tells them, with `model.eval()` in PyTorch and `training=False` in Keras. Our small network has no such layer yet, so for now this is a good habit.
+
+**Turn recording off.** Nobody will go backward from here, so a record is wasted memory. In PyTorch, use `torch.inference_mode()`. In TensorFlow, leave out the tape.
+
+<LabCode region="evaluate" />
+
+<LabOutput region="evaluate" />
+
+The loss is the same in batches and with all rows at once, so the average is right. And no weight moved. At the bottom is the change request from the start of the lesson, which we will come back to.
+
+<QuickCheck id="q-average" />
+
+<QuickCheck id="q-eval" />
+
+## Keep what it has learned
+
+When the program ends, the weights are gone, unless you save them. In PyTorch, `model.state_dict()` gives you a dictionary of names and numbers, the <Term id="state-dict">state dict</Term> of the model. Keras has `save_weights`.
+
+<LabCode region="save_load" />
+
+<LabOutput region="save_load" />
+
+A new model starts with random weights, so its scores differ. After loading, every score is the same to the last digit. That is the test to run whenever you save a model.
+
+The file does not contain your class. Whoever loads it needs the code of `DigitNet` as well, so keep the two together.
+
+<Callout type="pitfall" title="Save the numbers, not the object">
+Older PyTorch code often saves the whole model with `torch.save(model)`. Today `torch.load` refuses such a file unless you ask for it, because opening it can run any code that somebody has hidden inside. Save the state dict, and load files only from people you trust.
+</Callout>
+
+## Move to a faster chip
+
+Every tensor lives on a <Term id="device">device</Term> such as the main processor (CPU) or a graphics card (GPU). A chip can only calculate with numbers in its own memory. So the model and its batch have to be on the same one.
+
+Look again at `train` above. In PyTorch, `model.to(device)` moves the weights once, before the first step. `X_batch.to(device)` moves each batch when its turn comes. Forget one of them, and you get an error such as this one from an Apple GPU:
+
+```text
+RuntimeError: Tensor for argument input is on cpu but expected on mps
+```
+
+TensorFlow uses a GPU by itself if it finds one, and our lab prints where the weights are. TensorFlow 2.22 finds none on a Mac, so there it stays on the CPU.
+
+We ran both labs on the CPU, so that you can repeat them on any computer. Nothing in the five steps would change on a GPU. Only the place where the numbers live would.
+
+<Fact id="alexnet-bedroom" />
+
+## What you can do now, and what is still open
+
+Back to the colleague who wanted one more layer. The class `DeeperNet` in the evaluation code is the answer: one new line that creates the layer, and one changed line that uses it. The loop is the same. There is no backward code, and after 20 epochs it reads 96% of the held-out digits.
+
+<KeyIdea>
+Describe the way forward, and the framework finds the way back.
+</KeyIdea>
+
+When you read or write a training loop, ask yourself three things. Are the gradients cleared once for every step, and never between the backward pass and the step? Does every reported loss count each row once? Is the evaluation in the right mode, with recording off?
+
+One problem is left. You will need this loop in every project, and most people copy it from the last one. Then a line gets lost, or an average forgets that the last batch is short, and no error tells you. [Lesson 9](/lessons/09-fit-and-callbacks/) starts with exactly such a loop. Then it hands the loop over as well, to a function called `fit`, and shows you how to stay in charge.

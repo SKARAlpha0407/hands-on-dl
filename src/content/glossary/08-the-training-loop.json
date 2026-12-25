@@ -1,0 +1,77 @@
+{
+  "lesson": "08-the-training-loop",
+  "terms": [
+    {
+      "id": "autograd",
+      "term": "Autograd",
+      "short": "The part of PyTorch that records what you do with tensors, and then finds the gradients with a backward pass through that record.",
+      "also": ["torch.autograd"]
+    },
+    {
+      "id": "gradient-tape",
+      "term": "Gradient tape",
+      "short": "TensorFlow's recorder for gradients. It notes the operations inside its with block. One request for gradients uses it up, unless you make it persistent.",
+      "also": ["tf.GradientTape"]
+    },
+    {
+      "id": "module",
+      "term": "Module",
+      "short": "PyTorch's building block for models: a class that holds weights and says how an input becomes an output. Modules can hold other modules. Keras has Layer and Model instead.",
+      "also": ["nn.Module"]
+    },
+    {
+      "id": "training-loop",
+      "term": "Training loop",
+      "short": "The code that repeats the same steps for every batch: clear the old gradients, predict, measure the loss, go backwards, update the weights.",
+      "also": []
+    },
+    {
+      "id": "data-loader",
+      "term": "Data loader",
+      "short": "The part of a program that shuffles the examples, cuts them into batches and hands these to the training loop one by one. TensorFlow uses tf.data for this.",
+      "also": ["DataLoader", "input pipeline"]
+    },
+    {
+      "id": "prefetching",
+      "term": "Prefetching",
+      "short": "Getting the next batch ready while the model is still busy with the current one, so that the model does not have to wait.",
+      "also": ["prefetch"]
+    },
+    {
+      "id": "gradient-accumulation",
+      "term": "Gradient accumulation",
+      "short": "Adding up the gradients of several small batches before one update. It gives the step of a large batch without holding all of that batch in memory.",
+      "also": ["accumulated gradients"]
+    },
+    {
+      "id": "evaluation-mode",
+      "term": "Evaluation mode",
+      "short": "A switch that tells the layers that you are measuring and not training. Some layers that you meet from lesson 11 on behave differently in the two modes.",
+      "also": ["eval mode", "model.eval()", "training=False"]
+    },
+    {
+      "id": "inference",
+      "term": "Inference",
+      "short": "Using a trained model to make predictions. The weights stay as they are, so nothing has to be recorded for gradients.",
+      "also": ["prediction time"]
+    },
+    {
+      "id": "state-dict",
+      "term": "State dict",
+      "short": "PyTorch's dictionary of the numbers that a model has to keep, above all its weights, each under a name. Saving it is the usual way to keep a trained model.",
+      "also": ["state_dict"]
+    },
+    {
+      "id": "graph-mode",
+      "term": "Graph mode",
+      "short": "Running Python code as a fixed plan of operations, which can be faster. In TensorFlow, tf.function makes the plan when it first meets inputs of a new shape or type.",
+      "also": ["tf.function", "static graph"]
+    },
+    {
+      "id": "device",
+      "term": "Device",
+      "short": "The chip that holds a tensor and does the sums: the main processor (CPU) or a graphics card (GPU). A model and its data have to be on the same one.",
+      "also": ["CPU or GPU", "accelerator"]
+    }
+  ]
+}

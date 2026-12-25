@@ -1,0 +1,65 @@
+{
+  "lesson": "02-maths-you-need",
+  "terms": [
+    {
+      "id": "function",
+      "term": "Function",
+      "short": "A rule that turns each input into one output, such as \"square it\". A model is a function too: an input goes in and a prediction comes out.",
+      "also": ["mapping"]
+    },
+    {
+      "id": "slope",
+      "term": "Slope",
+      "short": "How much the output of a function changes for each unit that the input moves. With a slope of 3, a nudge of 0.01 moves the output by about 0.03.",
+      "also": ["rate of change"]
+    },
+    {
+      "id": "derivative",
+      "term": "Derivative",
+      "short": "The exact slope of a function at one point. You get it from slope rules, or by watching what the measured slope settles on as the nudge shrinks.",
+      "also": ["f prime", "df/dx"]
+    },
+    {
+      "id": "partial-derivative",
+      "term": "Partial derivative",
+      "short": "The slope for one input of a function while all the other inputs stay still. A function of ten inputs has ten of them at every point.",
+      "also": ["partial slope"]
+    },
+    {
+      "id": "gradient",
+      "term": "Gradient",
+      "short": "The list of all the slopes of a function, one for each input. It points in the direction in which the output climbs fastest.",
+      "also": ["grad"]
+    },
+    {
+      "id": "chain-rule",
+      "term": "Chain rule",
+      "short": "When one function feeds the next, their slopes multiply. If the first doubles a nudge and the second triples it, the whole chain makes it 6 times larger.",
+      "also": []
+    },
+    {
+      "id": "logarithm",
+      "term": "Logarithm",
+      "short": "The function that undoes exp: ln(exp(x)) = x. It turns products into sums, so ln(a × b) = ln(a) + ln(b). In this course it is always the natural one.",
+      "also": ["log", "ln", "natural logarithm"]
+    },
+    {
+      "id": "numerical-gradient",
+      "term": "Numerical gradient",
+      "short": "Slopes estimated by nudging each input a little up and a little down and measuring the output. Slow and not quite exact, but it needs no slope rules.",
+      "also": ["finite differences", "numerical differentiation"]
+    },
+    {
+      "id": "gradient-check",
+      "term": "Gradient check",
+      "short": "Comparing the slopes from your own formula with slopes measured by small nudges. A large difference means that one of the two is wrong.",
+      "also": ["gradcheck"]
+    },
+    {
+      "id": "automatic-differentiation",
+      "term": "Automatic differentiation",
+      "short": "How a library works out exact slopes of your code: it applies the slope rules to every small operation and combines them with the chain rule.",
+      "also": ["autodiff", "AD"]
+    }
+  ]
+}

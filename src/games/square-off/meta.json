@@ -1,0 +1,19 @@
+{
+  "slug": "square-off",
+  "title": "Square Off",
+  "lesson": "03-linear-regression",
+  "blurb": "Move a line through a hut's log book. Every miss grows a real square, and all squares together have to fit into a small one.",
+  "skill": "Making the total squared error small when one large miss dominates it",
+  "howto": [
+    "Drag an end of the red line to turn it. Drag the middle to lift or lower all of it.",
+    "Every miss is one side of a square. Watch the squares while you drag: their total area is measured when you let go.",
+    "Next to the board, one large square holds all of them together. Make it fit into the blue frame, the target.",
+    "Do it in few moves. In 3 rounds, with new walks each time, the misses get harder to please."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag one of the three grips on the line, then let go" },
+    { "input": "Tab, then up and down arrows", "action": "Choose a grip and move it by 1 minute, or by 5 with Page Up and Page Down" },
+    { "input": "Enter", "action": "Let go of the line and measure the squares" }
+  ],
+  "minutes": 5
+}

@@ -1,0 +1,41 @@
+{
+  "lesson": "07-backpropagation",
+  "facts": [
+    {
+      "id": "copenhagen-park",
+      "title": "An idea from a sunny afternoon in the park",
+      "body": "Seppo Linnainmaa of Helsinki says that the idea of going backwards came to him on a sunny afternoon in a Copenhagen park in 1970. He used it to estimate how rounding errors affect the results of long calculations. Andreas Griewank, who tells the story, adds that several people in various fields had suggested the same trick since the late 1960s, if not earlier.",
+      "source": {
+        "title": "Andreas Griewank, Who Invented the Reverse Mode of Differentiation? (Documenta Mathematica, 2012)",
+        "url": "https://ems.press/content/book-chapter-files/27379?nt=1"
+      }
+    },
+    {
+      "id": "freud",
+      "title": "Paul Werbos points to Sigmund Freud",
+      "body": "Paul Werbos worked on training networks backwards in the early 1970s. He writes that in 1968 he had proposed to imitate an idea of Freud: a backwards flow of credit from neuron to neuron. Of the calculation in his thesis proposal of 1972, he says that it was almost exactly a translation of Freud's theory into mathematics.",
+      "source": {
+        "title": "Paul Werbos, Backwards Differentiation in AD and Neural Nets: Past Links and New Opportunities",
+        "url": "https://www.werbos.com/AD2004.pdf"
+      }
+    },
+    {
+      "id": "flight-paths",
+      "title": "A forerunner that planned flights",
+      "body": "In 1960 Henry J. Kelley published a paper called Gradient Theory of Optimal Flight Paths. Jürgen Schmidhuber, who has written a history of the method, calls it a precursor of backpropagation. He gives the credit for the modern version to Linnainmaa. He is not a neutral witness: his pages argue strongly about who deserves credit for what.",
+      "source": {
+        "title": "Jürgen Schmidhuber, Who Invented Backpropagation?",
+        "url": "https://people.idsia.ch/~juergen/who-invented-backpropagation.html"
+      }
+    },
+    {
+      "id": "random-feedback",
+      "title": "Blame through random weights still teaches",
+      "body": "Going back through a layer uses the weights of that layer, and this is thought to be impossible in the brain. In 2014 four researchers sent the blame back through random weights instead. Their networks still learned, on a variety of problems as quickly and accurately as with backpropagation. In a way, a network learns to get something useful out of a scrambled signal.",
+      "source": {
+        "title": "Lillicrap and others, Random feedback weights support learning in deep neural networks (2014)",
+        "url": "https://arxiv.org/abs/1411.0247"
+      }
+    }
+  ]
+}

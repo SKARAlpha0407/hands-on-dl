@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.75; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 2.5; stroke-linecap: round; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="bak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker><marker id="bar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<text x="62" y="140" class="soft" text-anchor="middle">a1</text>
+<text x="62" y="164" class="blue" text-anchor="middle">10</text>
+<rect class="box" x="228" y="40" width="84" height="46" rx="6"/><text x="270" y="69.0" class="strong" text-anchor="middle">× 3</text>
+<rect class="box" x="228" y="214" width="84" height="46" rx="6"/><text x="270" y="243.0" class="strong" text-anchor="middle">× (−1)</text>
+<rect class="box" x="443" y="127" width="54" height="46" rx="6"/><text x="470" y="156.0" class="strong" text-anchor="middle">+</text>
+<text x="560" y="140" class="soft" text-anchor="middle">pred</text>
+<text x="560" y="164" class="blue" text-anchor="middle">20</text>
+<text x="680" y="140" class="soft" text-anchor="middle">loss</text>
+<text x="680" y="164" class="blue" text-anchor="middle">16</text>
+<path class="axis" d="M88 134L222 72" marker-end="url(#bak)"/>
+<path class="axis" d="M88 162L222 226" marker-end="url(#bak)"/>
+<path class="axis" d="M314 63L446 126" marker-end="url(#bak)"/>
+<path class="axis" d="M314 237L446 174" marker-end="url(#bak)"/>
+<path class="axis" d="M499 144L536 144" marker-end="url(#bak)"/>
+<path class="axis" d="M586 144L656 144" marker-end="url(#bak)"/>
+<text x="386" y="72" class="blue" text-anchor="middle">30</text>
+<text x="386" y="240" class="blue" text-anchor="middle">−10</text>
+<path class="back" d="M656 162L588 162" marker-end="url(#bar)"/>
+<path class="back" d="M536 162L501 162" marker-end="url(#bar)"/>
+<text x="622" y="186" class="red" text-anchor="middle">−8</text>
+<path class="back" d="M438 140L316 82" marker-end="url(#bar)"/>
+<path class="back" d="M438 160L316 220" marker-end="url(#bar)"/>
+<text x="362" y="140" class="red" text-anchor="middle">−8</text>
+<text x="362" y="172" class="red" text-anchor="middle">−8</text>
+<path class="back" d="M222 88L96 146" marker-end="url(#bar)"/>
+<path class="back" d="M222 210L96 152" marker-end="url(#bar)"/>
+<text x="196" y="136" class="red" text-anchor="middle">−24</text>
+<text x="196" y="176" class="red" text-anchor="middle">+8</text>
+<text x="8" y="30">Two paths leave a1,</text>
+<text x="8" y="52">so two answers return.</text>
+<text x="8" y="262">They are added:</text>
+<text x="8" y="286" class="red">−24 + 8 = −16</text>
+</svg>

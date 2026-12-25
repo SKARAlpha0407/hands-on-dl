@@ -1,0 +1,41 @@
+{
+  "lesson": "06-hidden-layers",
+  "facts": [
+    {
+      "id": "perceptron-1958",
+      "title": "One layer, and very large headlines",
+      "body": "In July 1958, a computer the size of a room was fed punched cards. After 50 trials it had taught itself to tell cards marked on the left from cards marked on the right. Frank Rosenblatt's perceptron made the New York Times, and the New Yorker saw a first serious rival to the human brain. It was a network with a single layer.",
+      "source": {
+        "title": "Cornell Chronicle, Professor's perceptron paved the way for AI, 60 years too soon (2019)",
+        "url": "https://news.cornell.edu/stories/2019/09/professors-perceptron-paved-way-ai-60-years-too-soon"
+      }
+    },
+    {
+      "id": "one-cell",
+      "title": "A nerve cell that needs no hidden layer",
+      "body": "In 2020, researchers described a new kind of signal in the branches of cells from the human cortex. It is strongest when the input is barely strong enough, and weaker when the input grows. With branches like that, a single cell can separate inputs that no straight cut can separate. Until then, this was thought to need a network with several layers.",
+      "source": {
+        "title": "Gidon and others, Dendritic action potentials and computation in human layer 2/3 cortical neurons (Science, 2020)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/31896716/"
+      }
+    },
+    {
+      "id": "folding-paper",
+      "title": "Folding paper that is already folded",
+      "body": "A paper from 2014 describes each hidden layer as an operation that folds the space it receives. The next layer folds the folded result, so one crease there appears in many places once you open the sheet again. That is one reason for depth: the number of straight-edged pieces can grow exponentially with the number of layers.",
+      "source": {
+        "title": "Montúfar and others, On the Number of Linear Regions of Deep Neural Networks (2014)",
+        "url": "https://arxiv.org/abs/1402.1869"
+      }
+    },
+    {
+      "id": "hinge-and-nerves",
+      "title": "The hinge that looked too simple",
+      "body": "A hinge has a corner and a dead flat side, which sounds bad for a method that follows slopes. In 2011, Xavier Glorot, Antoine Bordes and Yoshua Bengio found that networks of such units did as well as networks with tanh, or better. They also argued that a hinge is the better model of a real nerve cell. Many of its outputs are exactly 0.",
+      "source": {
+        "title": "Glorot, Bordes and Bengio, Deep Sparse Rectifier Neural Networks (2011)",
+        "url": "https://proceedings.mlr.press/v15/glorot11a.html"
+      }
+    }
+  ]
+}

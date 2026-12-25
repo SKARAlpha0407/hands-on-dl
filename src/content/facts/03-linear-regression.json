@@ -1,0 +1,41 @@
+{
+  "lesson": "03-linear-regression",
+  "facts": [
+    {
+      "id": "legendre-gauss",
+      "title": "A quarrel over least squares",
+      "body": "Adrien-Marie Legendre explained least squares in an appendix to his book on the orbits of comets. Carl Friedrich Gauss published his own version in 1809. He admitted that Legendre's book already had it, but said that he had been first all the same. Legendre was deeply hurt, and for years he argued that the credit belonged to him.",
+      "source": {
+        "title": "MacTutor History of Mathematics, Adrien-Marie Legendre",
+        "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/"
+      }
+    },
+    {
+      "id": "galton-heights",
+      "title": "Why a line through dots is called regression",
+      "body": "In 1886 Francis Galton compared the heights of 930 adult children with those of their parents. When parents were far from the average height, their children were too, but typically only two thirds as far. He called this \"regression towards mediocrity\". Today the same word stands for predicting any number.",
+      "source": {
+        "title": "Francis Galton, Regression towards Mediocrity in Hereditary Stature (1886), pages 246 and 247",
+        "url": "https://galton.org/essays/1880-1889/galton-1886-jaigi-regression-stature.pdf"
+      }
+    },
+    {
+      "id": "dinosaur",
+      "title": "The dinosaur in the averages",
+      "body": "Alberto Cairo drew a cloud of dots with ordinary averages and spreads. On a chart it is a dinosaur. Researchers at Autodesk then moved the dots, a little at a time, into 12 other shapes. The averages, the standard deviations and the correlation stayed the same to two decimal places. So draw your data before you trust a summary of it.",
+      "source": {
+        "title": "Autodesk Research, Same Stats, Different Graphs",
+        "url": "https://www.research.autodesk.com/publications/same-stats-different-graphs/"
+      }
+    },
+    {
+      "id": "ox",
+      "title": "787 people guess the weight of an ox",
+      "body": "At a cattle show in Plymouth, people paid sixpence to guess what an ox would weigh once it was slaughtered and dressed. Francis Galton borrowed the cards and found 787 that he could use. He took the middle guess and not the mean. It was 1,207 pounds. The true weight was 1,198, so the crowd was 0.8% too high.",
+      "source": {
+        "title": "Francis Galton, Vox Populi (Nature, 7 March 1907), pages 450 and 451",
+        "url": "https://galton.org/essays/1900-1911/galton-1907-vox-populi.pdf"
+      }
+    }
+  ]
+}

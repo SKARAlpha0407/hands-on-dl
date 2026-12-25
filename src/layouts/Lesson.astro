@@ -26,8 +26,14 @@ const previous = lessons[position - 1];
 const next = lessons[position + 1];
 const href = (lessonId: string) => url(`/lessons/${lessonId}/`);
 
-// Lessons go live one by one, so a prerequisite may not be written yet. The validator catches ids that no syllabus entry has.
-const prerequisites = data.prerequisites.flatMap((needed) => lessons.filter((candidate) => candidate.id === needed));
+const prerequisites = lessons.filter((entry) => data.prerequisites.includes(entry.id));
+/** The numbers of the lessons before this one that nobody has written yet, such as "2 and 3". */
+const missing = data.prerequisites.filter((needed) => !prerequisites.some((entry) => entry.id === needed)).map((needed) => {
+  const plan = plannedLesson(needed);
+  if (!plan) throw new Error(`src/content/lessons/${id}.mdx: prerequisite "${needed}" is not a lesson.`);
+  return String(plan.number);
+});
+const missingText = new Intl.ListFormat('en-GB').format(missing);
 
 const quiz = (await getCollection('quizzes')).find((entry) => entry.data.lesson === id);
 const assignment = (await getCollection('assignments')).find((entry) => entry.id === id);

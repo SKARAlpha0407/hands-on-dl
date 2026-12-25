@@ -1,0 +1,377 @@
+{
+  "lesson": "02-maths-you-need",
+  "checks": [
+    {
+      "id": "q-two-readings",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "A machine gives $10.3$ for an input of $2.1$ and $9.7$ for an input of $1.9$. What slope do you estimate at $2$?",
+      "answer": 3,
+      "tolerance": 0.01,
+      "verify": "(10.3 - 9.7) / (2.1 - 1.9)",
+      "explanation": "The output changed by $10.3 - 9.7 = 0.6$ while the input changed by $2.1 - 1.9 = 0.2$. The slope is $0.6 / 0.2 = 3$. If you got $6$, you divided by the nudge of $0.1$, but the two readings are two nudges apart."
+    },
+    {
+      "id": "q-rules",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "What is the slope of $5x^2 + 3x$ at $x = 2$?",
+      "answer": 23,
+      "tolerance": 0.01,
+      "verify": "5 * 2 * 2 + 3",
+      "explanation": "The power rule turns $5x^2$ into $5 \\times 2x = 10x$, and $3x$ has the slope $3$. A sum adds its slopes, so the slope is $10x + 3$, and at $2$ that is $23$. The value of the function there, $26$, is a different question."
+    },
+    {
+      "id": "q-read-formula",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "What does $\\frac{1}{n} \\sum_{i=1}^{n} x_i^2$ tell you to do?",
+      "verify": "(1**2 + 3**2) / 2 == 5 and ((1 + 3) / 2)**2 == 4",
+      "options": [
+        {
+          "text": "Square every value, then take the mean",
+          "correct": true,
+          "why": "Right. The square sits on each $x_i$, inside the sum."
+        },
+        {
+          "text": "Take the mean, then square the result",
+          "correct": false,
+          "why": "The square belongs to each $x_i$. For this order it would stand outside a bracket around the sum."
+        },
+        {
+          "text": "Add up all the values, then square the sum",
+          "correct": false,
+          "why": "This squares too late, and it also leaves out the division by $n$."
+        },
+        {
+          "text": "Square every value, then add them all up",
+          "correct": false,
+          "why": "This is the sum of the squares. The $1/n$ in front turns it into a mean."
+        }
+      ],
+      "explanation": "Read it from the inside out: square each value, add the squares, divide by how many there are. For $1$ and $3$ that is $(1 + 9) / 2 = 5$. Squaring the mean instead gives $2^2 = 4$, so the order matters."
+    },
+    {
+      "id": "q-gradient",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "At the place where you stand, a loss has the gradient $(-3, 0.5)$ for two knobs $a$ and $b$. You may give one knob a small turn. What lowers the loss most?",
+      "verify": "abs(-3) / abs(0.5) == 6",
+      "options": [
+        {
+          "text": "Turn $a$ up",
+          "correct": true,
+          "why": "Right. Its slope is negative and by far the larger in size."
+        },
+        {
+          "text": "Turn $a$ down",
+          "correct": false,
+          "why": "A negative slope means that the loss falls when the input rises. Turning $a$ down raises the loss."
+        },
+        {
+          "text": "Turn $b$ up",
+          "correct": false,
+          "why": "The slope for $b$ is positive, so this raises the loss a little."
+        },
+        {
+          "text": "Turn $b$ down",
+          "correct": false,
+          "why": "This does lower the loss, but only by a sixth as much as the same turn of $a$."
+        }
+      ],
+      "explanation": "The slope for $a$ is negative, so the loss falls when $a$ goes up. The size of the slope says how much: a small turn of $a$ matters six times as much as the same turn of $b$."
+    },
+    {
+      "id": "q-chain",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "The first machine squares its input, and the second multiplies by $5$. The input is $3$. What is the slope of the whole chain?",
+      "verify": "2 * 3 * 5 == 30 and 10 * 3 == 30",
+      "options": [
+        {
+          "text": "$30$",
+          "correct": true,
+          "why": "Right. The slopes are $6$ and $5$, and in a chain they multiply."
+        },
+        {
+          "text": "$11$",
+          "correct": false,
+          "why": "This adds the slopes $6$ and $5$. You add slopes for a sum of two machines, not for a chain."
+        },
+        {
+          "text": "$45$",
+          "correct": false,
+          "why": "This is the output of the chain, $5 \\times 3^2$, not its slope."
+        },
+        {
+          "text": "$5$",
+          "correct": false,
+          "why": "This is the slope of the second machine alone. The first one stretches the nudge too."
+        }
+      ],
+      "explanation": "The slope of $x^2$ at $3$ is $2 \\times 3 = 6$, and the second machine has a slope of $5$ everywhere. The product is $30$. You can check it: the chain is $5x^2$, and its slope is $10x$."
+    }
+  ],
+  "questions": [
+    {
+      "id": "predict-the-change",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "At $x = 2$ a function has the value $10$ and the slope $-3$. About what value do you expect at $x = 2.1$?",
+      "answer": 9.7,
+      "tolerance": 0.01,
+      "verify": "10 + (-3) * (2.1 - 2)",
+      "explanation": "The input moves by $0.1$, so the output moves by about $-3 \\times 0.1 = -0.3$. That gives $9.7$. It is an estimate, because the curve may bend a little on the way."
+    },
+    {
+      "id": "nudge-order",
+      "type": "order",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "Put the steps for measuring one slope with nudges in order.",
+      "items": [
+        "Choose the place and the size of the nudge",
+        "Read the output a nudge above and a nudge below",
+        "Subtract the lower reading from the upper one",
+        "Divide by twice the size of the nudge"
+      ],
+      "explanation": "First you choose where and how far to nudge. Then you take the two readings, and only when you have both can you work out the change and divide it by the distance."
+    },
+    {
+      "id": "too-small",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "In `float32` you measure the slope of $x^3$ at $2$ with a nudge of $0.000000001$, and you get $0$. Why?",
+      "options": [
+        {
+          "text": "Both nudged inputs are stored as plain 2",
+          "correct": true,
+          "why": "Right. The nudge is smaller than the last digit that can be kept."
+        },
+        {
+          "text": "The curve is flat when you look closely enough",
+          "correct": false,
+          "why": "Up close it looks straight, not flat. The line still climbs at a slope of 12."
+        },
+        {
+          "text": "The change in volume is divided by too small a number",
+          "correct": false,
+          "why": "Dividing by a tiny number makes a result larger. Here the change itself is already 0."
+        },
+        {
+          "text": "A nudge must be a whole number in this data type",
+          "correct": false,
+          "why": "`float32` stores fractions well. It only runs out of digits."
+        }
+      ],
+      "explanation": "`float32` keeps about seven digits, and $2.000000001$ needs ten. The computer stores $2$ for both places, the two readings are equal, and their difference is $0$. Take a larger nudge, or more digits with `float64`."
+    },
+    {
+      "id": "power-rule",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "Which is the slope of $4x^3$?",
+      "options": [
+        {
+          "text": "$12x^2$",
+          "correct": true,
+          "why": "Right. Bring the 3 down in front, and lower the power by 1."
+        },
+        {
+          "text": "$12x^3$",
+          "correct": false,
+          "why": "The 3 came down, but the power has to go down by 1 as well."
+        },
+        {
+          "text": "$4x^2$",
+          "correct": false,
+          "why": "The power went down, but the 3 has to come down in front."
+        },
+        {
+          "text": "$7x^2$",
+          "correct": false,
+          "why": "This adds 4 and 3. The power multiplies the factor in front."
+        }
+      ],
+      "explanation": "The power rule turns $x^3$ into $3x^2$, and the factor $4$ stays in front: $4 \\times 3x^2 = 12x^2$."
+    },
+    {
+      "id": "product-rule",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "Use the product rule: what is the slope of $x^2 (x + 1)$ at $x = 3$?",
+      "answer": 33,
+      "tolerance": 0.01,
+      "verify": "2 * 3 * (3 + 1) + 3**2 * 1",
+      "explanation": "The slopes of the two parts are $2x = 6$ and $1$. Each part takes a turn: $6 \\times (3 + 1) + 3^2 \\times 1 = 24 + 9 = 33$. Multiplying the two slopes would give $6$, which is wrong."
+    },
+    {
+      "id": "partial-by-hand",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "For $f(a, b) = a^2 b$, what is the partial slope for $a$ at $a = 3$, $b = 2$?",
+      "answer": 12,
+      "tolerance": 0.01,
+      "verify": "2 * 3 * 2",
+      "explanation": "Hold $b$ still, so it acts like a constant factor. The slope of $a^2$ is $2a$, so the partial slope is $2ab = 2 \\times 3 \\times 2 = 12$. The partial slope for $b$ would be $a^2 = 9$."
+    },
+    {
+      "id": "gradient-facts",
+      "type": "multi",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "What is true for the gradient of a loss with ten inputs?",
+      "options": [
+        {
+          "text": "It holds ten slopes, one for each input",
+          "correct": true,
+          "why": "Right. Each one is measured while the other nine inputs stay still."
+        },
+        {
+          "text": "Its direction is the steepest way up",
+          "correct": true,
+          "why": "Right. For two inputs the lab tried 360 directions, and no other one climbed more."
+        },
+        {
+          "text": "It can change when you move to another place",
+          "correct": true,
+          "why": "Right. A slope belongs to the place where you measured it."
+        },
+        {
+          "text": "It is the sum of all ten slopes",
+          "correct": false,
+          "why": "Adding them up would lose what you need: which input does what."
+        },
+        {
+          "text": "It points at the inputs with the lowest loss",
+          "correct": false,
+          "why": "It points uphill. Even the opposite direction is only the steepest start, not the way to the goal."
+        }
+      ],
+      "explanation": "The gradient is a list with one slope for each input, measured at one place. As an arrow it points the steepest way up, so training goes the other way. At the lowest point the ground is flat in every direction, and all ten slopes are $0$."
+    },
+    {
+      "id": "flat-partial",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "At some place the gradient of $f(a, b)$ is $(0, 4)$. What do you know?",
+      "options": [
+        {
+          "text": "A small nudge of $a$ alone hardly changes the output here",
+          "correct": true,
+          "why": "Right. That is what a partial slope of 0 means."
+        },
+        {
+          "text": "The function does not use $a$ at all, so you can leave it out",
+          "correct": false,
+          "why": "It might. But $a^2$ also has a slope of 0 at one place, and it does use $a$."
+        },
+        {
+          "text": "This is the lowest point of the function for both inputs",
+          "correct": false,
+          "why": "At a lowest point of a smooth function both slopes are 0. Here the slope for $b$ is 4."
+        },
+        {
+          "text": "The value of $a$ is 0 at this place, and that of $b$ is 4",
+          "correct": false,
+          "why": "These are slopes, not the values of the inputs."
+        }
+      ],
+      "explanation": "A partial slope of $0$ says that the output does not react to a small nudge of $a$ alone, here and now. It says nothing about other places, and nothing about $b$, which still has a slope of $4$."
+    },
+    {
+      "id": "nudge-through-chain",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Machine one has a slope of $4$ and feeds machine two, which has a slope of $-0.5$. You raise the input by $0.01$. By how much does the final output change?",
+      "answer": -0.02,
+      "tolerance": 0.0005,
+      "verify": "0.01 * 4 * (-0.5)",
+      "explanation": "The first machine turns the nudge into $0.04$. The second turns that into $-0.02$. In one go: the chain has the slope $4 \\times (-0.5) = -2$, and $-2 \\times 0.01 = -0.02$. The minus sign says that the output falls."
+    },
+    {
+      "id": "where-to-measure",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "Machine one turns $x$ into $u = 3x$. Machine two turns $u$ into $u^2$. For $x = 2$, which sum gives the slope of the chain?",
+      "verify": "3 * (2 * 6) == 36 and 18 * 2 == 36",
+      "options": [
+        {
+          "text": "$3 \\times (2 \\times 6)$",
+          "correct": true,
+          "why": "Right. The slope of the square is measured at 6, the input that machine two receives."
+        },
+        {
+          "text": "$3 \\times (2 \\times 2)$",
+          "correct": false,
+          "why": "This measures the second slope at $x$. Machine two never sees $x$, it receives 6."
+        },
+        {
+          "text": "$3 + (2 \\times 6)$",
+          "correct": false,
+          "why": "Both slopes are right, but in a chain they multiply."
+        },
+        {
+          "text": "$6 \\times 6^2$",
+          "correct": false,
+          "why": "This multiplies the outputs of the machines. The rule is about their slopes."
+        }
+      ],
+      "explanation": "Machine two receives $u = 3 \\times 2 = 6$, so its slope has to be measured there: $2 \\times 6 = 12$. The first slope is $3$, and $3 \\times 12 = 36$. As a check, the chain is $9x^2$, with a slope of $18x = 36$."
+    },
+    {
+      "id": "log-of-product",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "warmup",
+      "prompt": "Why do people add logarithms of chances instead of multiplying the chances?",
+      "options": [
+        {
+          "text": "A long product becomes too small to store, a sum does not",
+          "correct": true,
+          "why": "Right. In the lab the product became 0, and the sum was −138.6."
+        },
+        {
+          "text": "The sum of the logarithms equals the product of the chances",
+          "correct": false,
+          "why": "It equals the logarithm of the product. You would need exp to get back."
+        },
+        {
+          "text": "Chances below one half have no product that makes sense",
+          "correct": false,
+          "why": "Every set of chances has a product. The trouble is only its size."
+        },
+        {
+          "text": "Logarithms of chances are always between 0 and 1",
+          "correct": false,
+          "why": "The logarithm of a chance is 0 or negative. $\\ln(0.5)$ is about −0.693."
+        }
+      ],
+      "explanation": "$\\ln(a \\times b) = \\ln(a) + \\ln(b)$, so the sum holds the same information as the product. The product of 200 chances of one half is too small for `float32` and becomes $0$, while the sum is $-138.6$."
+    },
+    {
+      "id": "mean-of-logs",
+      "type": "numeric",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Work out $-\\frac{1}{n} \\sum_{i=1}^{n} \\ln(p_i)$ for the two values $p_1 = e^{-1}$ and $p_2 = e^{-3}$.",
+      "answer": 2,
+      "tolerance": 0.01,
+      "verify": "-np.mean(np.log(np.exp([-1.0, -3.0])))",
+      "explanation": "The logarithm undoes exp, so the two logarithms are $-1$ and $-3$. Their sum is $-4$, half of it is $-2$, and the minus sign in front makes it $2$."
+    }
+  ]
+}

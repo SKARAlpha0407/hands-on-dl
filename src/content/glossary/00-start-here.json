@@ -1,0 +1,83 @@
+{
+  "lesson": "00-start-here",
+  "terms": [
+    {
+      "id": "neural-network",
+      "term": "Neural network",
+      "short": "A model built from layers of small units. Each unit multiplies its inputs by adjustable numbers, adds them up and passes the result on. Training finds those numbers.",
+      "also": ["neural net", "artificial neural network"]
+    },
+    {
+      "id": "model",
+      "term": "Model",
+      "short": "The part of a program that turns an input into a prediction. What it says depends on the numbers inside it, and training adjusts those numbers.",
+      "also": []
+    },
+    {
+      "id": "training",
+      "term": "Training",
+      "short": "Adjusting the numbers inside a model, a little at a time, so that its predictions on the examples get better.",
+      "also": ["fitting", "learning"]
+    },
+    {
+      "id": "label",
+      "term": "Label",
+      "short": "The right answer that comes with an example, such as the digit that a picture shows. Training compares each prediction with it.",
+      "also": ["target", "ground truth"]
+    },
+    {
+      "id": "prediction",
+      "term": "Prediction",
+      "short": "What a model answers for one input, such as the digit it sees in a picture. It can be wrong, even when the model seems sure.",
+      "also": ["output", "estimate", "y-hat"]
+    },
+    {
+      "id": "loss",
+      "term": "Loss",
+      "short": "One number that says how wrong the predictions are. Lower is better, and training tries to make it smaller.",
+      "also": ["cost", "loss function", "cost function", "objective"]
+    },
+    {
+      "id": "optimiser",
+      "term": "Optimiser",
+      "short": "The rule that changes the numbers inside the model after each look at some examples, so that the loss gets smaller.",
+      "also": ["optimizer"]
+    },
+    {
+      "id": "epoch",
+      "term": "Epoch",
+      "short": "One pass through all the training examples. A run of 20 epochs shows every example to the model 20 times.",
+      "also": ["pass over the data"]
+    },
+    {
+      "id": "held-out-data",
+      "term": "Held-out data",
+      "short": "Examples that you keep away from training. They show whether the model learned something that works on new cases, or only remembered the old ones.",
+      "also": ["unseen data", "out-of-sample data"]
+    },
+    {
+      "id": "baseline",
+      "term": "Baseline",
+      "short": "The score of a very plain method, such as always giving the most common answer. A model has learned something useful only if it beats this.",
+      "also": ["dummy model"]
+    },
+    {
+      "id": "accuracy",
+      "term": "Accuracy",
+      "short": "The share of predictions that are right. With 96 right out of 100, the accuracy is 0.96, or 96%.",
+      "also": ["acc"]
+    },
+    {
+      "id": "random-seed",
+      "term": "Random seed",
+      "short": "The starting number of a random number generator. The same seed gives the same \"random\" numbers again, so you can repeat a run on the same computer.",
+      "also": ["seed"]
+    },
+    {
+      "id": "virtual-environment",
+      "term": "Virtual environment",
+      "short": "A folder with its own set of Python packages for one project, so that installing something there cannot break your other projects.",
+      "also": ["venv"]
+    }
+  ]
+}

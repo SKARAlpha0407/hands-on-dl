@@ -1,0 +1,19 @@
+{
+  "slug": "loop-builder",
+  "title": "Loop Builder",
+  "lesson": "08-the-training-loop",
+  "blurb": "Put instruction cards in order and press run. A small network obeys your loop, lap after lap, and its map and loss curve show what your order did.",
+  "skill": "Ordering a training loop, and knowing which gradients a step really uses",
+  "howto": [
+    "Each card is one instruction. The walker follows them from top to bottom, then starts the next lap at the top.",
+    "Backward adds a gradient to the pack. The step uses everything in the pack. Only Clear gradients empties it.",
+    "Put the cards in order and run the loop for 40 laps. The loss has to end below the goal line.",
+    "Three rounds: build a loop, say what a broken loop will do and repair it, then train on half the data at a time."
+  ],
+  "controls": [
+    { "input": "Mouse", "action": "Drag a card up or down, or press its arrows" },
+    { "input": "Touch", "action": "Drag a card by its dotted handle, or press its arrows" },
+    { "input": "Up and down arrows", "action": "Move the card you selected with Tab" }
+  ],
+  "minutes": 6
+}

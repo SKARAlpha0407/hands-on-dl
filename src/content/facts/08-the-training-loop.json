@@ -1,0 +1,41 @@
+{
+  "lesson": "08-the-training-loop",
+  "facts": [
+    {
+      "id": "feeding-millions",
+      "title": "How much computing goes into feeding the model",
+      "body": "Engineers at Google looked at millions of training jobs that ran there in one month. One job in five spent more than a third of its computing time on reading and preparing data. Over all jobs together it was 30%. And 13% of the jobs read at least 1 TB, which is a good reason to leave the data in files until it is needed.",
+      "source": {
+        "title": "Murray and others, tf.data: A Machine Learning Data Processing Framework (2021)",
+        "url": "https://arxiv.org/abs/2101.12127"
+      }
+    },
+    {
+      "id": "draft-lottery",
+      "title": "The capsules that nobody mixed well enough",
+      "body": "In December 1969 a lottery decided which young men in the United States would be called up first. There were 366 capsules, one for each birthday, and they went into the box month by month. The mixing was not enough to undo that order. People born late in the year had more than their share of low numbers, which were called first.",
+      "source": {
+        "title": "Norton Starr, Nonrandom Risk: The 1970 Draft Lottery (Journal of Statistics Education, 1997)",
+        "url": "https://jse.amstat.org/v5n2/datasets.starr.html"
+      }
+    },
+    {
+      "id": "distbelief",
+      "title": "TensorFlow is a second attempt",
+      "body": "The Google Brain project started in 2011 and built a system called DistBelief to train very large networks. TensorFlow came out of that experience. Its authors call it their second-generation system, made to be flexible enough for quick experiments and robust enough for products.",
+      "source": {
+        "title": "Abadi and others, TensorFlow: Large-Scale Machine Learning on Heterogeneous Distributed Systems",
+        "url": "https://arxiv.org/abs/1603.04467"
+      }
+    },
+    {
+      "id": "alexnet-bedroom",
+      "title": "A famous network, trained in a bedroom",
+      "body": "AlexNet, from 2012, is the network that set off the present wave of AI. Alex Krizhevsky trained it on one computer with two NVIDIA graphics cards, in his bedroom at his parents’ house. For a year he kept adjusting it and training it again, until it beat its competitors.",
+      "source": {
+        "title": "Computer History Museum, CHM Releases AlexNet Source Code",
+        "url": "https://computerhistory.org/blog/chm-releases-alexnet-source-code/"
+      }
+    }
+  ]
+}

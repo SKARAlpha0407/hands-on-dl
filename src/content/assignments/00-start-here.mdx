@@ -1,0 +1,98 @@
+---
+id: 00-start-here
+title: Change one thing and measure it
+summary: "Write the digit reader yourself, put a baseline beside it, and run your first fair experiment: how many hidden units does the network need?"
+minutes: 60
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer.
+
+### 1. Which part is it?
+
+A friend teaches a program to guess the price of a used bicycle. Name the four parts of training in this list: (a) after each group of bicycles, every number in the program moves a little; (b) 600 bicycles that were sold, each with its price; (c) the average distance between the guesses and the prices; (d) a formula with 12 adjustable numbers that turns age, brand and condition into a guess.
+
+<Details summary="Show answer">
+The data is (b), and the prices are the labels. The model is (d). The loss is (c), because it says with one number how wrong the guesses are. The optimiser is (a).
+
+Nothing here is about pictures or digits. The same four parts fit nearly every problem in this course.
+</Details>
+
+### 2. A baseline by hand
+
+The training labels are 1, 1, 1, 2, 2, 7. The held-out labels are 2, 1, 7, 2, 2. A model answers 2, 1, 7, 1, 2 on the held-out examples. What are the accuracy of the model and the accuracy of the baseline? Somebody computes the baseline as 0.6. What did they do?
+
+<Details summary="Show answer">
+The model is right in 4 of 5 cases, so its accuracy is 0.8.
+
+The most common training label is 1. Always answering 1 is right once in five, so the baseline is 0.2.
+
+Whoever got 0.6 used the most common label of the held-out examples. That is 2, and it is right 3 times out of 5. A baseline has to follow the same rule as a model: it may learn from the training labels only.
+</Details>
+
+### 3. How many small changes?
+
+You train on 1,000 pictures, in groups of 50, for 12 epochs. How often does the optimiser change the numbers in the model? What changes if you use groups of 200?
+
+<Details summary="Show answer">
+One epoch has 1,000 ÷ 50 = 20 groups, and the optimiser acts once for each group. Twelve epochs make 12 × 20 = 240 changes.
+
+With groups of 200 there are 5 groups in an epoch, so there are only 60 changes. The model still sees every picture 12 times, but it gets fewer chances to improve. Lesson 4 shows what you get in return.
+</Details>
+
+### 4. An unfair experiment
+
+A colleague wants to know whether 64 hidden units are better than 32. She trains the first network with 32 units, for 20 epochs, with seed 0. She trains the second with 64 units, for 40 epochs, with seed 1. The second one scores 0.4 points more on held-out pictures. What can she conclude?
+
+<Details summary="Show answer">
+Very little. Three things changed at once: the units, the epochs and the seed. Any of them could have caused the difference.
+
+She should change the number of units and keep the rest. And since a gap of 0.4 points is only about 2 of our 540 pictures, she should repeat both runs with several seeds, and see whether 64 units win nearly every time.
+</Details>
+
+## Your task
+
+Write three functions, in PyTorch or in TensorFlow. The starter file holds the exact description of each one, and it loads the data for you.
+
+- `build_model(hidden)` returns a network with one hidden layer. "Hidden" is the usual name for a layer between the input and the output, and `hidden` is the number of its units.
+- `majority_baseline(train_labels, test_labels)` returns the accuracy of always giving the most common training label.
+- `train_and_score(hidden, epochs, seed)` trains a new network and returns its accuracy on held-out pictures.
+
+You may look at the lab as often as you like. The aim is to put the parts together with your own hands, not to invent them.
+
+When the tests pass, run the file itself. It trains networks with 2, 8, 32 and 128 hidden units, three times each, with another seed every time. Write down your guess before you look, and then answer two questions in a sentence each. From which size on does more stop helping much? And for which size does the seed matter most?
+
+<Details summary="Show what we saw">
+| Hidden units | PyTorch, three seeds | TensorFlow, three seeds |
+|---|---|---|
+| 2 | 0.206, 0.219, 0.550 | 0.550, 0.085, 0.085 |
+| 8 | 0.944, 0.907, 0.907 | 0.924, 0.924, 0.935 |
+| 32 | 0.954, 0.956, 0.957 | 0.967, 0.976, 0.974 |
+| 128 | 0.956, 0.943, 0.976 | 0.972, 0.978, 0.978 |
+
+The step from 2 to 8 units is huge, and the step from 8 to 32 still helps. From 32 to 128 the gain is as small as the differences between seeds, so three runs cannot settle it.
+
+With 2 units, the seed decides nearly everything. Two of these runs never got past the baseline of 0.085. A single run would have told you a story about one seed, not about the size of the network. Your numbers may differ a little from ours.
+</Details>
+
+### It is finished when
+
+- the model gives 10 raw scores for each picture, and `hidden` sets the size of its hidden layer
+- the baseline matches a sum that was done by hand, and it counts training labels only
+- after 20 epochs, the accuracy on held-out pictures is at least 0.8 above the baseline
+- the same seed gives the same score, within 0.005
+- the pictures come in a new random order in every epoch
+- the held-out pictures are never used for training
+
+In five runs with different seeds in each framework, our own answer scored between 0.950 and 0.976. The baseline is 0.085, so a mark of 0.885 leaves you room.
+
+### If you get stuck
+
+Start with `majority_baseline`, which needs no framework at all. The test called `test_baseline_by_hand` has the whole sum in a comment. Then write `build_model`, and `train_and_score` last. Set the seed before you build the model: the first random numbers are drawn at that moment.
+
+## Go further
+
+1. **Vary the examples, not the network.** Train on the first 50, 200 and 800 training pictures only, with 32 hidden units and 20 epochs. Keep the same held-out pictures. How much do you lose with 50? With fewer pictures there are also fewer steps in each epoch, so try it once more with enough epochs to make the number of steps equal.
+2. **Find the hardest digit.** Work out the accuracy for each of the ten digits separately, with three seeds. Is the same digit the hardest every time? Look at the pictures that every one of your networks gets wrong.

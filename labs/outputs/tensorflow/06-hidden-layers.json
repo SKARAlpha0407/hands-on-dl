@@ -1,0 +1,82 @@
+{
+  "id": "06-hidden-layers",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/06-hidden-layers.py",
+  "source_sha256": "8ef20fef2fb529271fcab06b14353f17755c6ab5e51487d3fb2871046e960aad",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 17.6,
+  "regions": {
+    "data": {
+      "stdout": "training: 800 points, 399 of them in class 1\nheld-out: 800 points, 417 of them in class 1\n",
+      "figures": [],
+      "seconds": 5.18
+    },
+    "one_layer_fails": {
+      "stdout": "one layer, six starts: 0.56 0.57 0.53 0.66 0.66 0.60\nthe best of 36,000 straight lines: 0.70\n",
+      "figures": [],
+      "seconds": 1.02
+    },
+    "stacked_linear_fails": {
+      "stdout": "four layers, six starts: 0.31 0.65 0.55 0.67 0.53 0.31\n626 parameters, and one layer with 6 does the same\nits scores differ by less than 0.0001: True\n",
+      "figures": [],
+      "seconds": 1.46
+    },
+    "see_the_fold": {
+      "stdout": "corner      the four hidden units\n[0.0, 0.0]  [0.0, 0.0, 0.0, 1.0]\n[1.0, 1.0]  [0.0, 0.0, 1.0, 0.0]\n[1.0, 0.0]  [1.0, 0.0, 0.0, 0.0]\n[0.0, 1.0]  [0.0, 1.0, 0.0, 0.0]\none fold: 1.00 near the corners, 0.83 overall\ntwo folds: 1.00 overall\n",
+      "figures": [
+        {
+          "file": "see_the_fold-1.png",
+          "alt": "On the left, two classes sit on opposite corners. On the right, the fold has brought one class to the origin and spread the other along two arms, and a straight line separates them. 2 panels. Before the fold. Horizontal axis: first input, vertical axis: second input. What the hidden layer sees. Horizontal axis: unit 1, vertical axis: unit 2.",
+          "sha256": "819100f61afdf888ef7a562132d0ddc05552f667adfcd758c1bcedf79a40796f"
+        }
+      ],
+      "seconds": 0.17
+    },
+    "hidden_layer": {
+      "stdout": " 4 hidden units, six starts: 0.99 0.96 0.83 0.83 0.96 0.96\n16 hidden units, six starts: 0.98 0.99 0.99 0.99 0.99 0.99\nkernel   (2, 16)\nbias     (16,)\nkernel   (16, 2)\nbias     (2,)\nparameters: 82\n",
+      "figures": [
+        {
+          "file": "hidden_layer-1.png",
+          "alt": "On the left a straight line cuts through all four tiles. On the right a bent boundary follows the edges of the tiles. 2 panels. One layer: a straight cut. Horizontal axis: first input, vertical axis: second input. With 16 hidden units: a bent one.",
+          "sha256": "a0b50419eb8cc1bbf22384c0dd805a6cb257274bd93a2ebe4f9fab8713570fb2"
+        }
+      ],
+      "seconds": 2.93
+    },
+    "activations": {
+      "stdout": "z                 -4     -2     -1      0      1      2      4\nsigmoid value   0.02   0.12   0.27   0.50   0.73   0.88   0.98\n        slope   0.02   0.10   0.20   0.25   0.20   0.10   0.02\ntanh    value  -1.00  -0.96  -0.76   0.00   0.76   0.96   1.00\n        slope   0.00   0.07   0.42   1.00   0.42   0.07   0.00\nrelu    value   0.00   0.00   0.00   0.00   1.00   2.00   4.00\n        slope   0.00   0.00   0.00   0.00   1.00   1.00   1.00\ngelu    value  -0.00  -0.05  -0.16   0.00   0.84   1.95   4.00\n        slope  -0.00  -0.09  -0.08   0.50   1.08   1.09   1.00\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "equal_start": {
+      "stdout": "weights of unit 1:  [0.536 0.554]\nweights of unit 16: [0.536 0.554]\nlargest difference between any two units: 0.0000\nheld-out accuracy: 0.67\n",
+      "figures": [],
+      "seconds": 0.22
+    },
+    "width": {
+      "stdout": "hidden units  parameters  held-out accuracy from six starts\n           0           6   0.85 0.85 0.85 0.85 0.85 0.85\n           1           7   0.86 0.85 0.50 0.85 0.85 0.50\n           2          12   0.85 0.88 0.85 0.88 0.86 0.87\n           4          22   0.98 0.88 0.87 0.85 0.87 0.88\n          16          82   0.97 0.97 0.97 0.97 0.97 0.98\n          64         322   0.97 0.97 0.97 0.98 0.98 0.97\n",
+      "figures": [
+        {
+          "file": "width-1.png",
+          "alt": "Two moons with the boundary of four networks. One hidden unit gives a straight line, two give a line with a bend, and 4 and 16 follow the gap between the moons. 4 panels. 1 hidden unit. 2 hidden units. 4 hidden units. 16 hidden units.",
+          "sha256": "4ccb5561e1fbeed9dca04f3903febf26631874240deeaff0cf163f5a3feb3c09"
+        }
+      ],
+      "seconds": 6.62
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.01
+    }
+  },
+  "output_sha256": "cdd02d26c767f13d9d9a87230fc47068f81c5ba1a208bf9c5fdfd9b2cc3d2c2f"
+}

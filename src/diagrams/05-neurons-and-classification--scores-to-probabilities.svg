@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 234">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .big { font-size: 24px; font-weight: 700; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .old { fill: none; stroke: var(--water); stroke-width: 3; stroke-linecap: round; }
+  .new { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linecap: round; }
+  .curve { fill: none; stroke: var(--contour); stroke-width: 3; stroke-linecap: round; }
+  .plate { fill: var(--bg); }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<text x="98.0" y="78.0" class="strong" text-anchor="end">setosa</text>
+<text x="98.0" y="126.0" class="strong" text-anchor="end">versicolor</text>
+<text x="98.0" y="174.0" class="strong" text-anchor="end">virginica</text>
+<text x="118.0" y="28.0" class="strong">raw scores</text>
+<path class="axis" d="M118 46V192"/>
+<rect x="118" y="56" width="38.7" height="32" rx="2" fill="var(--contour)"/>
+<text x="164.7" y="78.0">1</text>
+<rect x="118" y="104" width="116.0" height="32" rx="2" fill="var(--contour)"/>
+<text x="242.0" y="126.0">3</text>
+<rect x="118" y="152" width="77.3" height="32" rx="2" fill="var(--contour)"/>
+<text x="203.3" y="174.0">2</text>
+<text x="322.0" y="28.0" class="strong">after exp</text>
+<path class="axis" d="M322 46V192"/>
+<rect x="322" y="56" width="15.7" height="32" rx="2" fill="var(--water)"/>
+<text x="345.7" y="78.0">2.7</text>
+<rect x="322" y="104" width="116.0" height="32" rx="2" fill="var(--water)"/>
+<text x="446.0" y="126.0">20.1</text>
+<rect x="322" y="152" width="42.7" height="32" rx="2" fill="var(--water)"/>
+<text x="372.7" y="174.0">7.4</text>
+<text x="538.0" y="28.0" class="strong">probabilities</text>
+<path class="axis" d="M538 46V192"/>
+<rect x="538" y="56" width="15.7" height="32" rx="2" fill="var(--good)"/>
+<text x="561.7" y="78.0">0.090</text>
+<rect x="538" y="104" width="116.0" height="32" rx="2" fill="var(--good)"/>
+<text x="662.0" y="126.0">0.665</text>
+<rect x="538" y="152" width="42.7" height="32" rx="2" fill="var(--good)"/>
+<text x="588.7" y="174.0">0.245</text>
+<text x="118.0" y="220.0" class="soft">any number</text>
+<text x="322.0" y="220.0" class="soft">all above 0, total 30.2</text>
+<text x="538.0" y="220.0" class="soft">each ÷ 30.2, total 1</text>
+</svg>

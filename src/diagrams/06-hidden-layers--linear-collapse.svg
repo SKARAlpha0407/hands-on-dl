@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .thin { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .cut { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .crease { fill: none; stroke: var(--contour); stroke-width: 2.5; }
+  .sheet { fill: var(--land); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .deep { fill: var(--land-deep); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .square { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .bend { fill: var(--land); stroke: var(--contour); stroke-width: 2; }
+  .blue { fill: var(--water); stroke: var(--bg); stroke-width: 1.5; }
+  .red { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .wrong { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .level { fill: var(--water-soft); fill-opacity: 0.8; stroke: var(--water); stroke-width: 2; }
+  .curve { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .slope { fill: none; stroke: var(--water); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker></defs>
+<text x="1" y="20" class="strong">Two layers with nothing between them</text>
+<text x="24" y="86" class="code strong mid">X</text>
+<rect class="box" x="66" y="44" width="180" height="74" rx="6"/>
+<text x="156" y="75" class="strong mid">× W1, + b1</text>
+<text x="156" y="99" class=" mid">2 in, 16 out</text>
+<text x="326" y="74" class="soft mid">16 values</text>
+<text x="326" y="98" class="soft mid">for each row</text>
+<rect class="box" x="406" y="44" width="180" height="74" rx="6"/>
+<text x="496" y="75" class="strong mid">× W2, + b2</text>
+<text x="496" y="99" class=" mid">16 in, 2 out</text>
+<text x="646" y="87" class="strong">scores</text>
+<path class="axis" d="M38 81L62 81" marker-end="url(#k)"/>
+<path class="axis" d="M249 81L272 81" marker-end="url(#k)"/>
+<path class="axis" d="M380 81L402 81" marker-end="url(#k)"/>
+<path class="axis" d="M589 81L636 81" marker-end="url(#k)"/>
+<path class="axis" d="M156 124L236 196" marker-end="url(#k)"/>
+<path class="axis" d="M496 124L416 196" marker-end="url(#k)"/>
+<text x="326" y="162" class="soft mid">multiply out</text>
+<rect class="box" x="166" y="200" width="320" height="104" rx="6"/>
+<text x="326" y="234" class="strong mid">× W, + b</text>
+<text x="326" y="258" class=" mid">W = W1 × W2</text>
+<text x="326" y="282" class=" mid">b = b1 × W2 + b2</text>
+<text x="24" y="257" class="code strong mid">X</text>
+<text x="546" y="258" class="strong">the same scores</text>
+<path class="axis" d="M38 252L162 252" marker-end="url(#k)"/>
+<path class="axis" d="M489 252L536 252" marker-end="url(#k)"/>
+<text x="326" y="334" class="mid">One layer: 2 in, 2 out</text>
+</svg>

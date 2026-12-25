@@ -1,0 +1,19 @@
+{
+  "slug": "fold-the-map",
+  "title": "Fold the Map",
+  "lesson": "06-hidden-layers",
+  "blurb": "Press folds into a flat map until every tent stands on land and every boat floats. Each fold is one hidden ReLU unit, and the coast is the decision boundary.",
+  "skill": "Seeing how each hidden unit adds one bend to the boundary",
+  "howto": [
+    "Draw a line across the map to place a fold. The ground stays level on one side of the crease and slopes on the other.",
+    "Press the fold. The game then works out the best output layer: how steeply each fold bends the map up or down, and where sea level lies.",
+    "Read what changed. A ring marks every tent under water and every boat on dry land.",
+    "You get as many folds as a map needs and 4 spare presses to move them. Fewer presses give more points."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Draw a new line, drag the round grips, or tap a side to let the ground slope there" },
+    { "input": "Arrow keys", "action": "Turn and shift the fold, with a slider selected" },
+    { "input": "Enter", "action": "Press the fold" }
+  ],
+  "minutes": 6
+}

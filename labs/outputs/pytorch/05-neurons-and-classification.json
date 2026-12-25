@@ -1,0 +1,75 @@
+{
+  "id": "05-neurons-and-classification",
+  "framework": "pytorch",
+  "source": "labs/pytorch/05-neurons-and-classification.py",
+  "source_sha256": "877f48d6d82df3b83842ce080f1b94d1b5492bca0d94347ab58e9b66494aedd9",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 1.9,
+  "regions": {
+    "data": {
+      "stdout": "made-up flowers: 100\nirises: 105 to train on, 45 held out, kinds ['setosa', 'versicolor', 'virginica']\n",
+      "figures": [],
+      "seconds": 1.57
+    },
+    "line_fails": {
+      "stdout": "80 flowers: the line cuts at 4.92 cm, 0 of 80 wrong\n20 giants arrive. The same line gets 0 of them wrong\nits answer for a petal of 14 cm: 4.1, and the label is 1\nfitted again: the cut is at 5.49 cm, 8 of the old 80 wrong\nreal irises, without the easy setosa: 8 of 100 hard ones wrong\nreal irises, with the easy setosa: 12 of 100 hard ones wrong\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "neuron": {
+      "stdout": "petal 5.0 x 2.0 cm\nscore 1.0, so virginica with probability 0.731\nversicolor or virginica? 95 of 100 real flowers right\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "softmax": {
+      "stdout": "shapes: (1, 2) (2, 3) (3,) (1, 3)\nsetosa     score 1, p 0.090\nversicolor score 3, p 0.665\nvirginica  score 2, p 0.245\nsum of p: 1.000\nPyTorch's own softmax gives versicolor 0.665\n1000 higher, plain formula: [nan, nan, nan]\n1000 higher, our softmax:   [0.09, 0.665, 0.245]\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "loss": {
+      "stdout": "loss for our flower: 1.408, and PyTorch says 1.408\nthree equal scores: 1.0986, and ln(3) is 1.0986\n\nsure and wrong, p = 0.9975\nslope of squared error 0.0049, of cross-entropy 0.9975\nafter 50 steps with squared error: score  5.72, p 0.997\nafter 50 steps with cross-entropy: score -3.74, p 0.023\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "train": {
+      "stdout": "largest gap between our slopes and PyTorch's: 3e-07\nloss 1.0986 at the start, 0.086 after 300 steps\n45 held-out flowers: 0.93 right\nalways answering 'setosa': 0.22 right\nwith the 20 giants: the cut is at 4.92 cm, 0 of 100 wrong\n",
+      "figures": [
+        {
+          "file": "train-1.png",
+          "alt": "The loss starts exactly at 1.099, drops fast in the first 50 steps and then sinks slowly towards 0.1. The loss starts at ln(3) and falls. Horizontal axis: step, vertical axis: cross-entropy on the training flowers.",
+          "sha256": "ac6a33c633d4a028cf3e474d0ecbc4a9b7f89fa3082314d2de5a66a2a51dcb84"
+        }
+      ],
+      "seconds": 0.14
+    },
+    "boundary": {
+      "stdout": "two measurements: 0.91 right, held out\n",
+      "figures": [
+        {
+          "file": "boundary-1.png",
+          "alt": "Straight boundaries split the map of petal sizes into three areas. A few flowers of versicolor and virginica lie on the wrong side of theirs. Three neurons cut the map with straight lines. Horizontal axis: petal length (cm), vertical axis: petal width (cm).",
+          "sha256": "94741b5a7f3a7c41dae7e8438945ca0a62416f343b57880bda6bb9a148214825"
+        }
+      ],
+      "seconds": 0.11
+    },
+    "loss_pairing": {
+      "stdout": "raw scores: the run reports a loss of 0.085\n  judged by the right loss 0.085, held-out score 0.93\nsoftmax twice: the run reports a loss of 0.631\n  judged by the right loss 0.130, held-out score 0.91\n\nlabel as class number 1.408\nlabel as one-hot row  1.408\ntwo true labels, one sigmoid each: 0.496\n",
+      "figures": [],
+      "seconds": 0.07
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "6fcc18f23ae8d2e858ae1d77a85c12eec646086521db6065196060f744967cda"
+}

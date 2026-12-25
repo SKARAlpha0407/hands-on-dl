@@ -1,0 +1,443 @@
+{
+  "lesson": "06-hidden-layers",
+  "checks": [
+    {
+      "id": "q-fourth-corner",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "One layer gives the corner $(0, 0)$ a score of $-2$. It gives $(1, 0)$ a score of $1$ and $(0, 1)$ a score of $3$. Which score does it give to $(1, 1)$?",
+      "answer": 6,
+      "tolerance": 0.01,
+      "verify": "1 + 3 - (-2)",
+      "explanation": "The scores of opposite corners add up to the same number. The red corners give $1 + 3 = 4$, so the blue ones must give 4 as well, and $4 - (-2) = 6$. A score of 6 means red, but this corner is blue. You were never free to choose the fourth score."
+    },
+    {
+      "id": "q-collapse",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A colleague builds ten dense layers in a row, with 100 units each and no activation function between them. Which boundary can this network draw between two classes?",
+      "options": [
+        {
+          "text": "One straight line, the same as a single layer",
+          "correct": true,
+          "why": "Right. Multiply the ten tables of weights, and a single table is left."
+        },
+        {
+          "text": "A line with up to ten bends, one for each layer",
+          "correct": false,
+          "why": "A layer adds a bend only if something that is not straight follows it."
+        },
+        {
+          "text": "A smooth curve, because there are so many weights",
+          "correct": false,
+          "why": "More weights give more ways to write the same straight line, and no new shapes."
+        },
+        {
+          "text": "Any shape, as long as you train for long enough",
+          "correct": false,
+          "why": "Training chooses among the shapes that a model can make. It cannot add new ones."
+        }
+      ],
+      "explanation": "A straight step after a straight step is still a straight step. Ten dense layers without a bend equal one dense layer, so the boundary stays a straight line, however wide the layers are."
+    },
+    {
+      "id": "q-landing",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "The network from the table gets the point $(0.2, 0.9)$. Unit 1 works out $x_1 - x_2$, unit 2 works out $x_2 - x_1$, and both pass through a ReLU. What are the two hidden values?",
+      "verify": "(max(0, 0.2 - 0.9), round(max(0, 0.9 - 0.2), 6)) == (0, 0.7)",
+      "options": [
+        {
+          "text": "$0$ and $0.7$",
+          "correct": true,
+          "why": "Right. The first number is negative, so its ReLU gives 0. The sum is 0.7, above the cut, so the point is red."
+        },
+        {
+          "text": "$-0.7$ and $0.7$",
+          "correct": false,
+          "why": "These are the values before the ReLU. It turns the negative one into 0."
+        },
+        {
+          "text": "$0.7$ and $0$",
+          "correct": false,
+          "why": "This swaps the two units. Unit 1 subtracts the second input from the first."
+        },
+        {
+          "text": "$0.7$ and $0.7$",
+          "correct": false,
+          "why": "ReLU does not drop the minus sign. It replaces the whole negative number with 0."
+        }
+      ],
+      "explanation": "Unit 1 gets $0.2 - 0.9 = -0.7$, and ReLU makes it 0. Unit 2 gets $0.9 - 0.2 = 0.7$ and keeps it. The point lies on one side of the fold, so only one unit lifts it."
+    },
+    {
+      "id": "q-count",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A network has 3 inputs, 5 hidden units and 2 scores. How many parameters does it have, with all biases?",
+      "answer": 32,
+      "tolerance": 0.1,
+      "verify": "(3 + 1) * 5 + (5 + 1) * 2",
+      "explanation": "The hidden layer has $(3 + 1) \\times 5 = 20$ parameters, and the last layer has $(5 + 1) \\times 2 = 12$. Together that is 32. Without the biases you get 25."
+    },
+    {
+      "id": "q-equal-start",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "You start all 64 hidden units of a network with exactly the same weights. What does training do with them?",
+      "options": [
+        {
+          "text": "It moves them all in step, so they stay copies of each other",
+          "correct": true,
+          "why": "Right. Equal values and equal slopes lead to equal steps, at every update."
+        },
+        {
+          "text": "It pulls them apart after the first few random batches",
+          "correct": false,
+          "why": "The batches are random, but all units read the same batch and get the same slope from it."
+        },
+        {
+          "text": "It cannot move them, because all of their slopes are 0",
+          "correct": false,
+          "why": "The slopes need not be 0. In the lab the weights did move, and all by the same amount."
+        },
+        {
+          "text": "It gives each unit the fold that the data needs most",
+          "correct": false,
+          "why": "Nothing in the update rule tells one copy to do something else than the others."
+        }
+      ],
+      "explanation": "Units with the same weights give the same values, get the same slopes and take the same steps. Only a different start can tell them apart, so the start is random."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-one-layer-can",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "Two inputs are 0 or 1, and a point is red or blue. For which rule can one layer get all four corners right?",
+      "options": [
+        {
+          "text": "Red if both inputs are 1",
+          "correct": true,
+          "why": "Right. A slanted line can cut off the corner $(1, 1)$ and leave the other three together."
+        },
+        {
+          "text": "Red if exactly one input is 1",
+          "correct": false,
+          "why": "That is XOR, the puzzle of this lesson. No straight line solves it."
+        },
+        {
+          "text": "Red if both inputs are the same",
+          "correct": false,
+          "why": "That is XOR with the colours swapped. The same proof rules it out."
+        },
+        {
+          "text": "None of them, because four corners always need a hidden layer",
+          "correct": false,
+          "why": "One layer is enough whenever a straight line can separate the colours."
+        }
+      ],
+      "explanation": "The score $x_1 + x_2 - 1.5$ is above 0 only at $(1, 1)$, so one layer can handle \"both\". In the other two rules, equal colours sit on opposite corners, and no straight line can separate those."
+    },
+    {
+      "id": "q-collapse-bias",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "One layer multiplies its input by 3 and adds 2. The next multiplies by 4 and subtracts 5. A single layer does the same as both. What is its bias?",
+      "answer": 3,
+      "tolerance": 0.01,
+      "verify": "2 * 4 - 5",
+      "explanation": "Multiply out: $(3x + 2) \\times 4 - 5 = 12x + 8 - 5 = 12x + 3$. The first bias goes through the second layer, so it is multiplied by 4 before the 5 comes off. Adding the two biases gives $-3$, which is wrong."
+    },
+    {
+      "id": "q-collapse-shape",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "Two dense layers follow each other without an activation function. $W_1$ has the shape `(5, 8)` and $W_2$ has the shape `(8, 3)`. Which shape has the single table that replaces them?",
+      "options": [
+        {
+          "text": "`(5, 3)`",
+          "correct": true,
+          "why": "Right. It goes straight from 5 inputs to 3 scores, and the 8 disappears."
+        },
+        {
+          "text": "`(8, 8)`",
+          "correct": false,
+          "why": "This keeps only the middle. But the 8 is the part that vanishes when you multiply."
+        },
+        {
+          "text": "`(5, 8)`",
+          "correct": false,
+          "why": "This would stop at the hidden values and never reach the 3 scores."
+        },
+        {
+          "text": "`(3, 5)`",
+          "correct": false,
+          "why": "This is turned around. Our tables have the shape (in, out), so the inputs come first."
+        }
+      ],
+      "explanation": "The single table is $W_1 W_2$. A `(5, 8)` table times an `(8, 3)` table gives `(5, 3)`. The width in the middle leaves no trace, which is why a wider stack of straight layers is no stronger."
+    },
+    {
+      "id": "q-trace",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "The input is $(2, 1)$. Hidden unit 1 works out $x_1 - x_2$ and hidden unit 2 works out $x_2 - x_1$, both followed by a ReLU. The score is $3$ times unit 1, plus $5$ times unit 2, minus $1$. What is the score?",
+      "answer": 2,
+      "tolerance": 0.01,
+      "verify": "3 * max(0, 2 - 1) + 5 * max(0, 1 - 2) - 1",
+      "explanation": "Unit 1 gives $2 - 1 = 1$. Unit 2 gives $1 - 2 = -1$, and ReLU turns it into 0. So the score is $3 \\times 1 + 5 \\times 0 - 1 = 2$. If you forget the ReLU, you get $-3$."
+    },
+    {
+      "id": "q-hidden-shape",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "A batch `X` has the shape `(32, 4)`. The network has 10 hidden units and 3 scores. Which shape has `a1`, the hidden layer after its ReLU?",
+      "options": [
+        {
+          "text": "`(32, 10)`",
+          "correct": true,
+          "why": "Right. One row for each input row, and one column for each hidden unit."
+        },
+        {
+          "text": "`(4, 10)`",
+          "correct": false,
+          "why": "That is the shape of the weights `W1`, which does not depend on the batch."
+        },
+        {
+          "text": "`(32, 3)`",
+          "correct": false,
+          "why": "That is the shape of the scores, one layer further on."
+        },
+        {
+          "text": "`(10,)`",
+          "correct": false,
+          "why": "That is the shape of the biases `b1`. The hidden values need a row for every input row."
+        }
+      ],
+      "explanation": "`X @ W1` is `(32, 4)` times `(4, 10)`, which gives `(32, 10)`. Adding the biases and applying ReLU change no shape."
+    },
+    {
+      "id": "q-forward-order",
+      "type": "order",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "Put the steps of a forward pass with one hidden layer in order, starting from the data.",
+      "items": [
+        "Multiply `X` by `W1` and add `b1`",
+        "Turn every negative number in `z1` into 0",
+        "Multiply `a1` by `W2` and add `b2`",
+        "Hand the raw scores to the loss"
+      ],
+      "explanation": "A dense layer, a bend, a second dense layer, and then the loss. No ReLU follows the last layer, because the scores have to be free to go below 0."
+    },
+    {
+      "id": "q-what-folds",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "In the XOR network, the last layer is an ordinary straight cut. Why does it succeed where a single layer failed?",
+      "options": [
+        {
+          "text": "The hidden layer moved both blue corners to the same place",
+          "correct": true,
+          "why": "Right. After the fold the blue corners lie together, away from the red ones, so a straight cut fits."
+        },
+        {
+          "text": "The hidden layer gave the last layer more points to learn from",
+          "correct": false,
+          "why": "The number of points stays the same. Each point gets new coordinates."
+        },
+        {
+          "text": "The hidden layer turned the straight cut into a curve",
+          "correct": false,
+          "why": "The cut stays straight in the hidden space. It looks bent only when you unfold the sheet."
+        },
+        {
+          "text": "The hidden layer removed the points that did not fit",
+          "correct": false,
+          "why": "No point is lost. ReLU turns some coordinates into 0, but every point keeps its row."
+        }
+      ],
+      "explanation": "The hidden layer gives every point new coordinates. The corners $(0, 0)$ and $(1, 1)$ both land on $(0, 0)$, while the red corners land on $(1, 0)$ and $(0, 1)$. Those can be separated by one straight cut."
+    },
+    {
+      "id": "q-one-unit",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A network has one hidden ReLU unit and two scores. On the two moons it does no better than a network without a hidden layer. Why?",
+      "options": [
+        {
+          "text": "Everything it knows about a point is one number, so its boundary is still a straight line",
+          "correct": true,
+          "why": "Right. The unit reads the map in one direction only, and a cut in that direction is a straight line."
+        },
+        {
+          "text": "One unit has too few training points to learn from, so it stops halfway through the training",
+          "correct": false,
+          "why": "It reads the same 500 points as the wider networks, for the same number of passes."
+        },
+        {
+          "text": "A single unit always dies, so its output is 0 for every point on the map",
+          "correct": false,
+          "why": "That happened from some starts only. The others reached 0.85, like a straight line."
+        },
+        {
+          "text": "The ReLU turns half of the points into 0, and those points can never be classified",
+          "correct": false,
+          "why": "They still get a score, from the bias of the last layer. They all get the same one."
+        }
+      ],
+      "explanation": "One unit measures the distance along one direction and bends it. The last layer can only cut that single number at some value, which is a straight line on the map. You need more units, with lines in different directions, before the boundary can bend."
+    },
+    {
+      "id": "q-stuck",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "You know that 4 hidden units can solve a task, because you set such weights by hand. Your trained network with 4 units stops at $0.73$. What does this tell you?",
+      "options": [
+        {
+          "text": "The walk ended in a poor place, so try another start or more units",
+          "correct": true,
+          "why": "Right. Good weights exist, and this run did not find them. A new start or a wider layer often does."
+        },
+        {
+          "text": "The network is too small for this task, so nothing with 4 units can work",
+          "correct": false,
+          "why": "Your own weights prove the opposite. Being able to represent an answer and finding it are two things."
+        },
+        {
+          "text": "The theorem about wide networks must be wrong, because training failed",
+          "correct": false,
+          "why": "The theorem says that good weights exist. It promises nothing about training."
+        },
+        {
+          "text": "The training data must have wrong labels, because the loss stopped falling",
+          "correct": false,
+          "why": "The loss also stops falling when a walk ends in a valley that is not the deepest one."
+        }
+      ],
+      "explanation": "What a network can represent and what training finds are separate questions. In the lab, runs with 4 units ended anywhere from 0.70 to 0.99, depending on the random start alone."
+    },
+    {
+      "id": "q-count-deep",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A network has the layer sizes `[10, 20, 20, 4]`. How many parameters does it have, with all biases?",
+      "answer": 724,
+      "tolerance": 0.1,
+      "verify": "(10 + 1) * 20 + (20 + 1) * 20 + (20 + 1) * 4",
+      "explanation": "Three pairs of neighbours make three layers: $11 \\times 20 = 220$, then $21 \\times 20 = 420$, then $21 \\times 4 = 84$. The sum is 724."
+    },
+    {
+      "id": "q-double-width",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Two hidden layers follow each other, with 100 units each. You double both to 200. What happens to the number of weights between them, without the biases?",
+      "verify": "(200 * 200) / (100 * 100) == 4",
+      "options": [
+        {
+          "text": "It becomes 4 times as large",
+          "correct": true,
+          "why": "Right. There are twice as many units, and each one reads twice as many inputs."
+        },
+        {
+          "text": "It becomes twice as large",
+          "correct": false,
+          "why": "This counts the extra units, and forgets that every unit now has more inputs too."
+        },
+        {
+          "text": "It becomes 100 times as large",
+          "correct": false,
+          "why": "100 is the number of units that you added to each layer, and not a factor."
+        },
+        {
+          "text": "It stays the same, only the biases grow",
+          "correct": false,
+          "why": "Every pair of units needs its own weight, so more units always mean more weights."
+        }
+      ],
+      "explanation": "Between the layers there is one weight for every pair of units. $100 \\times 100$ is 10 thousand, and $200 \\times 200$ is 40 thousand, so there are 4 times as many."
+    },
+    {
+      "id": "q-four-bends",
+      "type": "multi",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Which statements about activation functions are true? Choose every one that fits.",
+      "options": [
+        {
+          "text": "ReLU has a slope of 0 for every negative input",
+          "correct": true,
+          "why": "Right. On the flat side of the hinge nothing changes."
+        },
+        {
+          "text": "The slope of a sigmoid is never above 0.25",
+          "correct": true,
+          "why": "Right. It reaches 0.25 at an input of 0 and is smaller everywhere else."
+        },
+        {
+          "text": "Tanh gives numbers between 0 and 1",
+          "correct": false,
+          "why": "That is the sigmoid. Tanh runs from −1 to 1 and gives 0 for an input of 0."
+        },
+        {
+          "text": "GELU can give a small negative number",
+          "correct": true,
+          "why": "Right. For inputs a little below 0 it dips to about −0.17."
+        },
+        {
+          "text": "The slope of ReLU grows with its input",
+          "correct": false,
+          "why": "The output grows, but the slope stays at 1 for every positive input."
+        }
+      ],
+      "explanation": "Sigmoid and tanh go flat at both ends, and the sigmoid is never steeper than 0.25. ReLU has a slope of 0 or 1. GELU looks like a ReLU with a rounded corner, which dips slightly below 0."
+    },
+    {
+      "id": "q-dead-unit",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "stretch",
+      "prompt": "A hidden ReLU unit gives 0 for every row of the training data. You go on training for a hundred passes. What happens to the weights of this unit?",
+      "options": [
+        {
+          "text": "They stay where they are, because every row gives a slope of 0",
+          "correct": true,
+          "why": "Right. On the flat side of ReLU a small change of the weights changes nothing."
+        },
+        {
+          "text": "They shrink towards 0, because the unit is not needed",
+          "correct": false,
+          "why": "The update rule moves a weight only when its slope is not 0. Nothing shrinks by itself."
+        },
+        {
+          "text": "They grow until the unit gives a positive number again",
+          "correct": false,
+          "why": "Growing would need a slope that says so, and every row gives a slope of 0."
+        },
+        {
+          "text": "They change at random, because the batches are shuffled",
+          "correct": false,
+          "why": "The order of the rows changes, but the slope is 0 for each of them in any order."
+        }
+      ],
+      "explanation": "For a negative input, the slope of ReLU is 0, so no blame gets through to the weights of the unit. If that holds for every row, no step can ever wake it up. People call it a dead unit."
+    }
+  ]
+}

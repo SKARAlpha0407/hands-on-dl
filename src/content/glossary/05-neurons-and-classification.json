@@ -1,0 +1,71 @@
+{
+  "lesson": "05-neurons-and-classification",
+  "terms": [
+    {
+      "id": "classification",
+      "term": "Classification",
+      "short": "Predicting which class an example belongs to, such as the species of a flower, instead of predicting a number.",
+      "also": []
+    },
+    {
+      "id": "neuron",
+      "term": "Neuron",
+      "short": "A small unit that multiplies each input by a weight, adds the results and a bias, and passes the sum through an activation function.",
+      "also": ["unit", "artificial neuron"]
+    },
+    {
+      "id": "activation-function",
+      "term": "Activation function",
+      "short": "The function that a neuron applies to its sum before passing it on, such as the sigmoid. The value that comes out is called the activation.",
+      "also": ["transfer function"]
+    },
+    {
+      "id": "layer",
+      "term": "Layer",
+      "short": "A row of neurons that all read the same inputs. Libraries also use the word for any building block that takes numbers in and passes numbers on.",
+      "also": []
+    },
+    {
+      "id": "logit",
+      "term": "Logit",
+      "short": "A raw score for one class, before it is turned into a probability. It can be any number, also a negative one.",
+      "also": ["raw score"]
+    },
+    {
+      "id": "sigmoid",
+      "term": "Sigmoid",
+      "short": "A function that squeezes any score into the range from 0 to 1. A score of 0 becomes 0.5. It suits questions with a yes or a no.",
+      "also": ["logistic function", "expit"]
+    },
+    {
+      "id": "softmax",
+      "term": "Softmax",
+      "short": "A function that turns a list of scores into probabilities that add up to 1. It takes exp of every score, then divides by the total.",
+      "also": ["normalised exponential"]
+    },
+    {
+      "id": "probability-distribution",
+      "term": "Probability distribution",
+      "short": "A list of everything that can happen, with a probability for each. None is below 0, and together they add up to 1.",
+      "also": ["distribution"]
+    },
+    {
+      "id": "cross-entropy",
+      "term": "Cross-entropy",
+      "short": "The usual loss for classification: minus the logarithm of the probability that the model gave to the true class. It punishes confident mistakes the most.",
+      "also": ["log loss", "negative log-likelihood", "NLL"]
+    },
+    {
+      "id": "one-hot-encoding",
+      "term": "One-hot encoding",
+      "short": "Writing a class as a list of zeros with a single 1 in its place. The second of three classes becomes (0, 1, 0).",
+      "also": ["one-hot vector", "dummy variables"]
+    },
+    {
+      "id": "decision-boundary",
+      "term": "Decision boundary",
+      "short": "The line or surface where a classifier changes its answer from one class to another. Exactly on it, the two classes tie.",
+      "also": []
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "shape-shifter",
+  "title": "Shape Shifter",
+  "lesson": "01-tensors",
+  "blurb": "A camera wrote each photo as one long strip of numbers and lost its shape. Read the strip, set the shape, and develop the photo.",
+  "skill": "Choosing between reshape and transpose before you run the code",
+  "howto": [
+    "Every photo has a red left edge. Above the strip you can read the places where that edge turned up.",
+    "Reshape folds the strip into rows and never changes the order of the numbers. Set the dials so that the red edge will land on the left.",
+    "From round 2 on, you can also swap the axes after the fold.",
+    "Press Develop. A wrong shape raises no error, it scrambles the photo. You have 3 sheets of paper in each of 4 rounds, and the first sheet earns the most."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Press the arrows of a dial, or drag its number up and down" },
+    { "input": "Up and down arrows", "action": "Turn the dial that is selected" },
+    { "input": "Enter on a dial", "action": "Develop the photo" }
+  ],
+  "minutes": 5
+}

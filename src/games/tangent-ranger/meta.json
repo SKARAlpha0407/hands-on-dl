@@ -1,0 +1,21 @@
+{
+  "slug": "tangent-ranger",
+  "title": "Tangent Ranger",
+  "lesson": "02-maths-you-need",
+  "blurb": "Lay a plank flat on the ground at twelve spots on four hills. Its tilt is the slope there. Later the fog comes in, and two height readings have to do.",
+  "skill": "Finding the slope of a curve at one point, by eye and by nudging",
+  "howto": [
+    "Tilt the plank until it lies along the ground under the ranger's boots, then lock it.",
+    "The tilt is a slope: 0.5 climbs half a metre for each metre to the east, −0.5 falls as much.",
+    "Within 0.06 of the true slope is a flush fit, for 25 points. Further off earns less.",
+    "Each of the 4 hills has 3 spots and adds one new tool."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag an end of the plank, or the tilt slider" },
+    { "input": "Left and right arrows", "action": "Tilt by 0.01, with the tilt slider selected" },
+    { "input": "Up and down arrows", "action": "Tilt by 0.1" },
+    { "input": "Plus and minus", "action": "Zoom in and out on the second hill" },
+    { "input": "Enter", "action": "Lock the plank, then walk on" }
+  ],
+  "minutes": 6
+}

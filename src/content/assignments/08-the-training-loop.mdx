@@ -1,0 +1,108 @@
+---
+id: 08-the-training-loop
+title: A trainer you can trust
+summary: "Write a model class, one pass of training that can pile up small batches into one step, and an evaluation that counts every row once and touches nothing."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. Each one takes a few minutes.
+
+### 1. Two steps with an old gradient
+
+The loss is $(w - 4)^2$, so the slope is $2(w - 4)$. Start at $w = 0$ with a learning rate of 0.25. Take three steps with clearing, and three without. Where do the two walks end?
+
+<Details summary="Show answer">
+With clearing, each step halves the distance to 4:
+
+| Step | Slope | New w |
+|---|---|---|
+| 1 | −8 | 2 |
+| 2 | −4 | 3 |
+| 3 | −2 | 3.5 |
+
+Without clearing, the optimiser reads the sum of all slopes so far:
+
+| Step | Slope | Pile | New w |
+|---|---|---|---|
+| 1 | −8 | −8 | 2 |
+| 2 | −4 | −12 | 5 |
+| 3 | +2 | −10 | 7.5 |
+
+In the third step the slope already says "go back", and the pile still pushes ahead. The walk ends 3.5 past the goal and is moving away from it.
+</Details>
+
+### 2. Five lines in another order
+
+Two colleagues write PyTorch loops. The first uses the order step, clear, predict, measure, go backward. The second uses predict, measure, step, clear, go backward. One of them trains as it should, apart from one batch. The other stops with an error in the second trip through the loop. Which is which, and why?
+
+<Details summary="Show answer">
+The first one works. The loop is a circle, and it starts at another stop. When the step comes, the gradients belong to the weights as they are now, because nothing has moved since they were worked out. In the first trip there are no gradients yet, so nothing happens, and the gradients of the last batch are never used. We compared it with the loop of the lesson without its last batch, and the weights were exactly the same.
+
+The second one moves the weights between the way forward and the way back. The record was made with the old weights. PyTorch notices that they have changed and refuses, with a message about a variable that "has been modified by an inplace operation". The first trip still passes, because its step has no gradients to use.
+</Details>
+
+### 3. The honest average
+
+A held-out set of 100 rows is cut into batches of 32. The four average losses are 0.20, 0.20, 0.20 and 1.00. What is the average loss of a row? What does a loop report that averages the four numbers?
+
+<Details summary="Show answer">
+The batches have 32, 32, 32 and 4 rows. The sum of the losses is 96 × 0.20 + 4 × 1.00 = 23.2, so the average row has a loss of 0.232.
+
+The average of the four numbers is 1.6 ÷ 4 = 0.40. Four unlucky rows, which are 4% of the data, got a quarter of the say.
+</Details>
+
+### 4. One tape for everything
+
+Somebody opens one tape in TensorFlow around the whole loop, instead of a new one in each step. The second step fails with an error. They add `persistent=True`, and now it runs. What do they pay for it?
+
+<Details summary="Show answer">
+The error came because a tape is used up by the first call of `tape.gradient`. With `persistent=True` it survives, but then it throws nothing away. It cannot know which values you will ask about later, so it keeps those of every step. The memory grows for as long as the loop runs, although nobody needs the old steps any more.
+
+A new tape for each step costs nothing and forgets at the right moment.
+</Details>
+
+### 5. A file for a friend
+
+You send a friend the file with your state dict. Your friend has the right class, all the names match, and the weights load without a complaint. But not one digit is read correctly. What would you look at first? Name something else that the file does not say.
+
+<Details summary="Show answer">
+Look at the input. In our pictures 0 is white paper and 1 is black ink. Most image files do it the other way round: 0 is black. We tried it with three trained networks. With the ink turned round, they got none of the 540 held-out digits right. With rows and columns swapped, they got about one in eight. For a table such as the clinic's, the averages and spreads from lesson 4 belong here as well.
+
+The file does not say what the ten outputs mean either. For digits you can guess it. For ten kinds of flowers you cannot.
+</Details>
+
+## Your task
+
+Write a model and two functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+
+- `DigitNet` is the network of the lesson: 64 inputs, 32 hidden units with ReLU, 10 raw scores.
+- `train_epoch(model, batches, optimiser, accumulate)` trains on every batch once and returns the average loss of a row. It takes one step for every `accumulate` batches.
+- `evaluate(model, batches)` returns the loss and the accuracy, and changes nothing.
+
+The hard part is `accumulate`. Dividing each loss by the number of batches is right only if all batches have the same size. Yours has to be right for a short batch too, and for a last group with fewer batches than the others.
+
+### It is finished when
+
+- one step matches a sum that was done by hand
+- four batches of 16 with `accumulate=4` move the weights like one batch of 64
+- batches of 16, 16 and 4 rows move the weights like one batch of 36
+- a short last group still gets its step, with the average over its own rows
+- gradients from an earlier step, or from before the call, play no part
+- a short batch counts for as many rows as it has, in the training loss, in the loss of the evaluation and in the accuracy
+- evaluation changes no weight, and each function calls the model in the right mode
+- one epoch changes every table of weights
+- after 15 epochs, more than 90% of the held-out digits are read correctly
+
+Our own answer reads between 93.9% and 96.3% of them. We tried six seeds in each framework.
+
+### If you get stuck
+
+Get `accumulate=1` right first, and run the tests. Then think about sums instead of averages. If each batch adds the sum of its losses, the pile holds the sum over all rows of the group, and one division at the end makes it an average. The test called `test_one_step_matches_the_sum_by_hand` has a single row, and shows its sum in a comment.
+
+## Go further
+
+1. **Ask for more epochs.** Train for 60 epochs, and call `evaluate` on the training digits and on the held-out digits after each one. Draw both losses in one chart. Do they stay together? Lesson 11 is about what you will see.
+2. **Read the digits from files.** Save all 1,257 training digits as PNG files, as the lab does with 20. Loop over all batches once without training, and measure the time, first from memory and then from the files. Then keep every picture after its first reading: in TensorFlow with `cache()` before the shuffle, in PyTorch with a dictionary inside your data set class. Measure three epochs in a row. What changes after the first one?

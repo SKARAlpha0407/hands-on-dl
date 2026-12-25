@@ -1,0 +1,397 @@
+{
+  "lesson": "00-start-here",
+  "checks": [
+    {
+      "id": "q-rule",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "A hand-written rule tells a 3 from an 8 by the ink in two squares. A new writer slants every digit to the right. What does it take to make the rule work for this writer?",
+      "options": [
+        {
+          "text": "A person who looks at the new pictures and rewrites the rule",
+          "correct": true,
+          "why": "Right. The rule holds what a person put into it, and nothing else."
+        },
+        {
+          "text": "More pictures, because the rule improves as it sees them",
+          "correct": false,
+          "why": "That is how a trained model gets better. A fixed rule does the same thing for ever."
+        },
+        {
+          "text": "Another run of the program with a new random seed",
+          "correct": false,
+          "why": "There is nothing random in this rule. It gives the same answer each time."
+        },
+        {
+          "text": "Nothing, because slanted digits have the same shape",
+          "correct": false,
+          "why": "You see the same shape, but the ink lands in other squares, and the rule looks at two fixed squares."
+        }
+      ],
+      "explanation": "A hand-written rule changes only when a person changes it. A model that learns from examples can be trained again on pictures with slanted digits, and its numbers change without anybody writing a new rule."
+    },
+    {
+      "id": "q-setup",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "You installed the packages yesterday, and the check said ok. Today you open a new terminal, and Python prints `No module named 'torch'`. What do you try first?",
+      "options": [
+        {
+          "text": "Activate the virtual environment in this terminal",
+          "correct": true,
+          "why": "Right. The packages are still there, but this terminal does not know where to look."
+        },
+        {
+          "text": "Install all the packages again",
+          "correct": false,
+          "why": "They are still in the `.venv` folder. Without the environment, you would put a second copy somewhere else."
+        },
+        {
+          "text": "Replace Python 3.11 with the newest Python",
+          "correct": false,
+          "why": "The version worked yesterday. A new Python would not have the packages either."
+        },
+        {
+          "text": "Write `import pytorch` instead of `import torch`",
+          "correct": false,
+          "why": "The package really is called `torch` in code, although the framework is called PyTorch."
+        }
+      ],
+      "explanation": "A virtual environment is active only in the terminal where you activated it. A new terminal starts with the Python of your system, which does not have the packages. Activating takes one line, and nothing has to be installed again."
+    },
+    {
+      "id": "q-held",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A program scores 1.00 on its training pictures and 0.11 on held-out pictures, with ten digits to choose from. What is the best explanation?",
+      "options": [
+        {
+          "text": "It remembered the training pictures and learned nothing general",
+          "correct": true,
+          "why": "Right. On new pictures it does about as well as guessing one of ten."
+        },
+        {
+          "text": "It learned the digits, and the held-out labels must be wrong",
+          "correct": false,
+          "why": "Check labels by all means, but almost nine out of ten would have to be wrong here."
+        },
+        {
+          "text": "It needs more epochs on the same training pictures",
+          "correct": false,
+          "why": "It already gets every training picture right, so there is nothing left to correct there."
+        },
+        {
+          "text": "The held-out set is too small to say anything",
+          "correct": false,
+          "why": "A small set makes a score shaky by a few points. It does not turn 1.00 into 0.11."
+        }
+      ],
+      "explanation": "A perfect score on the training pictures and a score near chance on new ones is what a stored list of answers would give. Only the held-out score tells you what to expect on pictures that nobody has labelled yet."
+    },
+    {
+      "id": "q-baseline",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Of 200 held-out emails, 190 are normal and 10 are spam. Most of the training emails are normal too. A filter has an accuracy of 0.94. How good is it?",
+      "verify": "190 / 200 > 0.94",
+      "options": [
+        {
+          "text": "Below the baseline, which always says \"normal\"",
+          "correct": true,
+          "why": "Right. That method has 190 ÷ 200 = 0.95."
+        },
+        {
+          "text": "Very good, because it is wrong only 6 times in 100",
+          "correct": false,
+          "why": "That sounds good until you see that a method without any skill is wrong only 5 times in 100."
+        },
+        {
+          "text": "Far better than the baseline, which has 0.50",
+          "correct": false,
+          "why": "Tossing a coin gives 0.50. The most common label does much better when one label is rare."
+        },
+        {
+          "text": "Good, because it is close to the baseline",
+          "correct": false,
+          "why": "Being close to a method without skill is not a success. The aim is to beat it."
+        }
+      ],
+      "explanation": "Always answering \"normal\" is right for 190 of 200 emails, which is 0.95. The filter has 0.94, so by accuracy it does not even reach the method without any skill. Whether it catches some spam is a separate question, and accuracy hides the answer."
+    },
+    {
+      "id": "q-parts",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "During training, which part changes the 2,410 numbers inside the network?",
+      "options": [
+        {
+          "text": "The optimiser",
+          "correct": true,
+          "why": "Right. It moves each number a little, in the direction that makes the loss smaller."
+        },
+        {
+          "text": "The loss",
+          "correct": false,
+          "why": "The loss says how wrong the scores are. It does not change anything itself."
+        },
+        {
+          "text": "The data",
+          "correct": false,
+          "why": "The data is what the model learns from, but it does not touch the numbers."
+        },
+        {
+          "text": "The model",
+          "correct": false,
+          "why": "The model uses the numbers to give scores. Left alone, it would never improve."
+        }
+      ],
+      "explanation": "The loss measures, and the optimiser acts. The model only uses its numbers to give scores, and the data stays the same from the first epoch to the last."
+    }
+  ],
+  "questions": [
+    {
+      "id": "loop-order",
+      "type": "order",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "Put one round of the training loop in order.",
+      "items": [
+        "Take the next group of pictures and labels",
+        "Let the model give its scores",
+        "Compare the scores with the labels to get the loss",
+        "Find out which way each number should move",
+        "Move every number a little"
+      ],
+      "explanation": "First the model has to answer. Only then can the loss compare its scores with the labels. The loss says which way to go, and the optimiser moves the numbers last. After that, the next group of pictures starts the loop again."
+    },
+    {
+      "id": "which-is-learning",
+      "type": "multi",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "Which of these programs learned from examples?",
+      "options": [
+        {
+          "text": "One that sets its numbers from 5,000 emails marked as spam or not spam",
+          "correct": true,
+          "why": "Right. The marks are labels, and the numbers come from the examples."
+        },
+        {
+          "text": "One that blocks every email with the word \"lottery\"",
+          "correct": false,
+          "why": "A person chose this word. The program would never find another one."
+        },
+        {
+          "text": "One that adjusts its idea of a house price after each of 900 sales",
+          "correct": true,
+          "why": "Right. Each sale is an example, and its price is the label."
+        },
+        {
+          "text": "One that turns Celsius into Fahrenheit with a formula",
+          "correct": false,
+          "why": "The formula is known and exact, so nothing has to be learned here."
+        }
+      ],
+      "explanation": "Ask who found the rule. If a person wrote it down, the program follows a rule. If numbers inside the program were set so that they fit labelled examples, it learned."
+    },
+    {
+      "id": "rule-count",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "Rule 1 gets $227$ of $265$ pictures right, and rule 2 gets $235$. How many of the $265$ pictures does rule 2 still get wrong?",
+      "answer": 30,
+      "tolerance": 0.01,
+      "verify": "265 - 235",
+      "explanation": "It gets $265 - 235 = 30$ pictures wrong. The repair fixed more pictures than it broke, and it still left 30 mistakes, in a task with only two digits."
+    },
+    {
+      "id": "accuracy-by-hand",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "warmup",
+      "prompt": "A model answers `3 8 1 7 0`, and the labels are `3 3 1 7 6`. What is its accuracy, as a number between 0 and 1?",
+      "answer": 0.6,
+      "tolerance": 0.005,
+      "verify": "sum(a == b for a, b in zip([3, 8, 1, 7, 0], [3, 3, 1, 7, 6])) / 5",
+      "explanation": "The first, third and fourth answers match their labels, and the other two do not. So $3 / 5 = 0.6$."
+    },
+    {
+      "id": "baseline-by-hand",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "The training labels are `cat cat cat dog dog bird`. The held-out labels are `dog cat dog bird`. What is the accuracy of the most-common-label baseline on the held-out examples?",
+      "answer": 0.25,
+      "tolerance": 0.005,
+      "verify": "[1, 0, 1, 2].count(0) / 4",
+      "explanation": "The most common training label is `cat`, so the baseline always answers `cat`. Only one of the four held-out labels is a `cat`, and $1 / 4 = 0.25$. If you got $0.5$, you took the most common held-out label. The baseline may not look at those."
+    },
+    {
+      "id": "count-numbers",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "A network takes $64$ squares, has $8$ units in its first layer and $10$ units in its second. Each unit has one multiplier for every input and one extra number. How many numbers does the network hold? Write it without a comma.",
+      "answer": 610,
+      "tolerance": 0.5,
+      "verify": "8 * (64 + 1) + 10 * (8 + 1)",
+      "explanation": "Each of the 8 units has $64 + 1 = 65$ numbers, and $8 \\times 65 = 520$. Each of the 10 units has $8 + 1 = 9$, and $10 \\times 9 = 90$. Together that is $610$. If you got $592$, you forgot the extra number of each unit."
+    },
+    {
+      "id": "read-the-run",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "After 100 epochs a network scores $0.99$ on its training pictures and $0.80$ on held-out pictures. After 20 epochs both scores were $0.80$. What happened in between?",
+      "options": [
+        {
+          "text": "It got better at its own examples, and no better at new ones",
+          "correct": true,
+          "why": "Right. The gap between the two scores shows it."
+        },
+        {
+          "text": "It got better at both, because the average of the scores went up",
+          "correct": false,
+          "why": "An average hides which of the two moved. The held-out score did not move at all."
+        },
+        {
+          "text": "It got worse at new pictures, because it saw the old ones too often",
+          "correct": false,
+          "why": "The held-out score is the same as before. It did not fall."
+        },
+        {
+          "text": "It learned from the held-out pictures as well",
+          "correct": false,
+          "why": "Then the held-out score would have gone up too."
+        }
+      ],
+      "explanation": "The training score rose and the held-out score did not. What the network picked up in those 80 epochs fits the training pictures and nothing else. That is remembering, not learning something general."
+    },
+    {
+      "id": "same-seed",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "You run the same script twice on the same computer, with the same seed. Then you change the rate from $0.1$ to $0.2$, and the score rises by 2 points. What does the fixed seed do for you?",
+      "options": [
+        {
+          "text": "It rules out that the two runs only differ by their random start",
+          "correct": true,
+          "why": "Right. Both runs began with the same numbers and the same order."
+        },
+        {
+          "text": "It proves that $0.2$ is better for every seed",
+          "correct": false,
+          "why": "You have tried one seed. With another one, the difference may be smaller or even turn round."
+        },
+        {
+          "text": "It makes the network learn faster",
+          "correct": false,
+          "why": "A seed only fixes which random numbers you get. It does not make them better."
+        },
+        {
+          "text": "It makes the score the same on every computer",
+          "correct": false,
+          "why": "Other computers and other versions can round a little differently, so scores can differ slightly."
+        }
+      ],
+      "explanation": "With a fixed seed, both runs start from the same random numbers and see the pictures in the same order. So the difference comes from your change. It may still depend on this one seed, which is why a careful experiment repeats the comparison with a few others."
+    },
+    {
+      "id": "tools",
+      "type": "multi",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "You have only a browser, and nothing installed. What can you do in this course?",
+      "options": [
+        {
+          "text": "Change and run the NumPy exercises on the lesson pages",
+          "correct": true,
+          "why": "Right. They run inside your browser."
+        },
+        {
+          "text": "Read what the labs printed when we ran them",
+          "correct": true,
+          "why": "Right. Their real output is on the page."
+        },
+        {
+          "text": "Train the PyTorch network inside the lesson page",
+          "correct": false,
+          "why": "PyTorch does not run in the page. You need your own computer or a service such as Colab."
+        },
+        {
+          "text": "Run the TensorFlow tab by pressing Run on the page",
+          "correct": false,
+          "why": "The tabs show code to read. TensorFlow does not run in the page either."
+        }
+      ],
+      "explanation": "NumPy runs inside the page, so all the exercises on the pages work. PyTorch and TensorFlow do not run there. For them you need your own computer, or a notebook on somebody else's, such as Google Colab."
+    },
+    {
+      "id": "why-environment",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "Another project on your computer needs an older NumPy than this course. What does a virtual environment do about it?",
+      "options": [
+        {
+          "text": "It keeps a separate set of packages for each project",
+          "correct": true,
+          "why": "Right. Each project finds the version that it needs."
+        },
+        {
+          "text": "It finds one NumPy version that suits both projects",
+          "correct": false,
+          "why": "There may be no such version. An environment avoids the question."
+        },
+        {
+          "text": "It updates the older project, so that it works with the new NumPy",
+          "correct": false,
+          "why": "It never touches the code or the packages of another project."
+        },
+        {
+          "text": "It runs Python on another computer",
+          "correct": false,
+          "why": "That is what a service such as Colab does. An environment is a folder on your own computer."
+        }
+      ],
+      "explanation": "Every virtual environment is a folder with its own packages. The course can have its NumPy, the other project keeps the older one, and neither notices the other."
+    },
+    {
+      "id": "blame-the-part",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "stretch",
+      "prompt": "A training script runs without an error. The loss is $2.30$ after the first epoch and exactly $2.30$ after the twentieth, and the held-out accuracy stays near $0.10$. A friend forgot one line. Which one would explain this?",
+      "options": [
+        {
+          "text": "The line in which the optimiser moves the numbers",
+          "correct": true,
+          "why": "Right. Everything is measured, and nothing is ever changed."
+        },
+        {
+          "text": "The line that prints the accuracy",
+          "correct": false,
+          "why": "Printing does not affect training, and your friend can see the accuracy."
+        },
+        {
+          "text": "The line that holds back some pictures",
+          "correct": false,
+          "why": "Without it, the network would train on all the pictures, and the loss would still fall."
+        },
+        {
+          "text": "The line that sets the random seed",
+          "correct": false,
+          "why": "Then every run would differ a little, but each of them would still learn."
+        }
+      ],
+      "explanation": "The loss is measured, so data, model and loss all do their part. But the numbers in the model never change, so every epoch gives the same result. Without the step of the optimiser, the network stays as random as it was at the start."
+    }
+  ]
+}

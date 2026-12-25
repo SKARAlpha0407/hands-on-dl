@@ -1,0 +1,259 @@
+---
+id: 00-start-here
+order: 0
+part: base-camp
+title: "Start here: train your first network today"
+summary: "Set up your tools, train a network that reads handwritten digits, and meet the four parts that every later lesson opens up."
+minutes: 60
+objectives:
+  - Set up Python with PyTorch and TensorFlow and confirm that both work
+  - Run a complete training script and say what the data, model, loss and optimiser each do
+  - Explain the difference between writing rules and learning from examples
+  - Compare a model with a guessing baseline on examples it has not seen
+prerequisites: []
+game: learn-by-example
+hasLab: true
+sources:
+  - title: "UCI Machine Learning Repository: Optical Recognition of Handwritten Digits"
+    url: https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits
+  - title: "scikit-learn documentation: load_digits"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html
+  - title: "Python documentation: virtual environments"
+    url: https://docs.python.org/3.11/library/venv.html
+  - title: "TensorFlow guide: install with pip"
+    url: https://www.tensorflow.org/install/pip
+---
+
+## Write a rule that tells a 3 from an 8
+
+You can tell a handwritten 3 from an 8 at a glance. Could you write down how, as a rule that a computer can follow?
+
+Here is our own attempt. Each picture is a grid of 8 by 8 squares, and each square holds one number: the amount of ink, from 0 to 16. The lower half of an 8 is a closed loop, so there should be ink on its left side, where a 3 is open. That gives rule 1. If one square on the lower left holds more than 4, say 8. If not, say 3.
+
+The rule is right for eight pictures in a row. Picture 9 is a 3 with a long tail that curls round into our square. So we repair the rule. In rule 2, a second square must hold ink as well, near the middle, where the two loops of an 8 meet. Now picture 9 is right, and picture 6, which was right before, is wrong.
+
+<Figure
+  name="rules-break"
+  alt="Three digits drawn in grey squares, with the squares outlined that the rules look at. Picture 3 is an 8 with ink in the first square, so rule 1 is right. Picture 9 is a 3 whose tail reaches the same square, so rule 1 wrongly says 8. Picture 6 is a thin, slanted 8 with little ink in the second square, so rule 2 wrongly says 3."
+  caption="Real pictures from the data of this lesson. The rules look only at the outlined squares."
+/>
+
+Now it is your turn. The code below holds 16 pictures and stops at the first one that the rule gets wrong. Give it five minutes, no more.
+
+<PyRunner exercise="three-or-eight" />
+
+We counted how our rules do on all 265 pictures of a 3 or an 8 that we allowed ourselves to look at. Rule 1 gets 227 right, and rule 2 gets 235. The repair helped, 30 pictures are still wrong, and every new repair can break something that worked. All this is for two digits out of ten.
+
+## Show examples instead
+
+Nobody taught you to read with a rule about squares. People showed you many letters and digits and told you what each one was. You can do the same with a computer.
+
+You collect examples. Each one has a <Term id="label">label</Term> with the right answer. Then you take a <Term id="model">model</Term> and let it try. A picture goes in, and its answer, the <Term id="prediction">prediction</Term> of the model, comes out. What it says depends on a list of numbers inside it. At first those numbers are random, and so are the answers. <Term id="training">Training</Term> means changing the numbers a little at a time, so that the predictions on your examples get better.
+
+<Figure
+  name="rules-vs-learning"
+  alt="Two rows of three boxes. Writing rules: a person looks at some pictures, writes a rule such as 'if the ink in one square is above 4, answer 8', and the rule answers for a new picture. Learning from examples: pictures with labels go in, training sets 2,410 numbers inside a model, and the model answers for a new picture."
+  caption="Both ways end with a program that answers for new pictures. They differ in who finds the rule."
+/>
+
+<KeyIdea>
+You do not write the rule. You give examples with the right answers, and training finds numbers that fit them.
+</KeyIdea>
+
+This has a price. Our rule fits in one sentence, and you can see why it fails. The model you are about to train is 2,410 numbers, and no single one of them says "closed loop". It also depends on its examples: what they do not show, it cannot learn.
+
+<QuickCheck id="q-rule" />
+
+<Fact id="samuel-checkers" />
+
+## Learn from examples yourself
+
+Before you watch a computer do it, try it from the inside. In this game you buy labelled examples, look for a pattern, and then label new ones. Several patterns fit at first. Which one still works on symbols that you have never seen?
+
+<Game slug="learn-by-example" />
+
+A pattern can fit every example you have and still be an accident. Computers fall for this as well, and much of this course is about noticing it.
+
+## What the computer gets to see
+
+Run the code below. It prints the same picture twice: first as the numbers that the computer gets, then as a drawing for you. Change one square and run it again.
+
+<PyRunner exercise="first-run" />
+
+You have run Python without installing anything. The exercises on these pages use NumPy, a library for tables of numbers, and it runs inside your browser. PyTorch and TensorFlow do not run there. They are the two *frameworks* of this course: large collections of ready-made parts for building and training networks. For those you need your own computer, or a borrowed one.
+
+## Set up your computer
+
+You can read on first, because every lesson shows what its code printed when we ran it. But you learn far more by running it and changing it, so do this today if you can.
+
+<Steps>
+1. **Install Python 3.11.** This is the version that we tested everything with.
+2. **Get the course files** and open a terminal in their folder.
+3. **Make a <Term id="virtual-environment">virtual environment</Term> there.** It keeps the packages of this course away from your other projects.
+4. **Install the packages.** With both frameworks they take up a little less than 3 GB.
+5. **Run the check.** It lets both frameworks do a small sum whose answer is known.
+</Steps>
+
+On a Mac with an Apple chip, steps 3 to 5 look like this:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python labs/cheatsheet/check_setup.py
+```
+
+[Set up your computer](/setup/) has the exact commands for macOS, Windows and Linux, and the usual error messages with their cures. It also shows how to use Google Colab, a computer at Google that you work on through your browser. That is the way to go if your Mac has an Intel chip.
+
+Every lab in this course starts with its imports. In this one they come with a sign of life:
+
+<LabCode region="setup" />
+
+<LabOutput region="setup" />
+
+Every block of code like this has two tabs, and both do the same job. Pick the framework you like, and the page remembers it. You do not have to choose for good: the ideas are the same, and seeing both shows you which parts are ideas and which are habits of one framework.
+
+<Callout type="debug" title="No module named 'torch'">
+Nearly always, this means that your terminal uses another Python than the one you installed the packages for. Activate the environment again with the second line above. You have to do that in every new terminal. When it works, `(.venv)` stands in front of your prompt.
+</Callout>
+
+<QuickCheck id="q-setup" />
+
+## Four parts, in every script
+
+Now the network. Do not try to understand every line on this page. Take it as a guided tour, on which you learn to recognise four parts. You will meet them in every training script, whether it reads digits or writes poems.
+
+<Figure
+  name="four-parts"
+  alt="A loop of four boxes. Data sends pictures to the model and labels to the loss. The model, 2,410 numbers, sends scores to the loss. The loss says how wrong they are and which way to go. The optimiser moves the numbers and sends a small change to every number back to the model."
+  caption="Training goes round this loop again and again. Only the numbers in the model change."
+/>
+
+- **Data**: the examples, each with its label.
+- **Model**: turns a picture into an answer, using the numbers inside it.
+- **Loss**: compares the answers with the labels and says how wrong they are, as one number.
+- **Optimiser**: changes the numbers in the model a little, so that the loss gets smaller.
+
+### Data, and why you hide some of it
+
+<LabCode region="data" />
+
+<LabOutput region="data" />
+
+The set holds 1,797 pictures. We mix them, train on 1,257, and hold back 540.
+
+Why give up almost a third of your examples? Imagine a program that stores all the training pictures with their labels, and looks up each answer. On those pictures it is perfect. But no picture occurs twice in this set, as the last line shows, so on the other 540 it finds nothing and knows nothing. A score on the training pictures cannot tell learning from remembering. A score on <Term id="held-out-data">held-out data</Term> can.
+
+There is a limit to what our 540 can tell. All the pictures come from the same few writers, so the network has probably seen every handwriting before. A stranger's 8 may be harder for it. [Lesson 10](/lessons/10-honest-evaluation/) shows how to test for that.
+
+<Fact id="digit-writers" />
+
+<QuickCheck id="q-held" />
+
+### A score to beat
+
+The usual score for a task like this is <Term id="accuracy">accuracy</Term> or the share of answers that are right. Suppose that somebody shows you an accuracy of 0.90. Is that good? You cannot know until you see a <Term id="baseline">baseline</Term> next to it: the score of a method with no skill at all. Ours always gives the same answer, the digit that is most common among the training labels.
+
+<LabCode region="baseline" />
+
+<LabOutput region="baseline" />
+
+Always answering 3 is right for 46 of the 540 held-out pictures, and 46 ÷ 540 = 0.085. Any network has to do far better than that.
+
+The lines below it test our two rules on held-out pictures of a 3 or an 8. Rule 1 gets 78 of 92 right, and rule 2 gets 84. Remember these two numbers.
+
+Baselines can be much higher than 0.085, and then they hurt. Write one for a storm alarm:
+
+<PyRunner exercise="baseline-accuracy" />
+
+The alarm has an accuracy of 0.85, which sounds fine. But storms are rare, so a silent alarm that always says "no storm" has 0.90. It also misses every storm, while ours catches one of the two. So accuracy does not tell you everything, and lesson 10 comes back to this too.
+
+<KeyIdea>
+A score means little until you know what a method without any skill scores on the same held-out data.
+</KeyIdea>
+
+<QuickCheck id="q-baseline" />
+
+### Model: layers of small sums
+
+Our model is a <Term id="neural-network">neural network</Term> with two layers. In the first one, 32 units look at the picture. Each unit multiplies all 64 squares by numbers of its own, adds them up, and adds one more number. If the result is negative, it becomes 0. In the second layer, ten units do the same kind of sum with those 32 results. Each of the ten gives a score for one digit, and the highest score is the answer.
+
+<LabCode region="model" />
+
+<LabOutput region="model" />
+
+You can check the count by hand. A unit in the first layer has 64 multipliers and one extra number, which makes 65, and 32 × 65 = 2,080. A unit in the second has 32 and one, and 10 × 33 = 330. Together that is 2,410.
+
+They all start as random numbers, so the untrained network is no better than guessing. Random does not mean that you get something new each time, though. A <Term id="random-seed">random seed</Term> fixes the whole series of "random" numbers. With the same seed, on the same computer, you can repeat a run and know that a change in the score comes from your own change.
+
+<Fact id="random-digits-book" />
+
+### Loss and optimiser: getting better
+
+The <Term id="loss">loss</Term> is a number that says how wrong the model is, and the <Term id="optimiser">optimiser</Term> is the part that acts on it. Here they do their work:
+
+<LabCode region="train" />
+
+<LabOutput region="train" />
+
+In the PyTorch tab you see the loop written out. In the TensorFlow tab, `fit` runs the same loop for you, with the loss and the optimiser that `compile` was given above. In both, this happens for 32 pictures at a time: predict, compare with the labels, find out which way each number should move, and move every number a little. When all 1,257 pictures have had their turn, that is one <Term id="epoch">epoch</Term> and the next one begins.
+
+Read the output from the top. The loss starts above 2 and ends near 0.15. What a loss of 2 means has to wait until [lesson 5](/lessons/05-neurons-and-classification/). For now, all that counts is that it falls: fast at first, then slowly.
+
+Then look at the last two lines. More than 95% of the held-out pictures are right, against 8.5% for the baseline. The score on the training pictures is only a little higher, so the network did not merely remember them. It found something that works on pictures it had never seen.
+
+<QuickCheck id="q-parts" />
+
+## Look at the mistakes
+
+An accuracy does not tell you what goes wrong. So look, every time:
+
+<LabCode region="predict" />
+
+<LabOutput region="predict" />
+
+Some of these would make you hesitate too, and others would not. When you find a mistake that no person would make, you have found something to work on.
+
+Now back to the start of this lesson. On the 92 held-out pictures of a 3 or an 8, rule 1 got 78 right and rule 2 got 84. The network gets 87 right in PyTorch and 85 in TensorFlow. Do not make much of a lead of one to three pictures: another seed can turn it round. The surprise is a different one. Nobody told the network about loops, and it was never asked to tell a 3 from an 8 in particular. It learned all ten digits at once, from examples and nothing else.
+
+## Change one number
+
+The fastest way to understand a training script is to change one thing and see what happens. Make a guess before you look. What does each of these do to the score on held-out pictures?
+
+1. Train for 1 epoch, or for 100, instead of 20.
+2. Use 4 units in the first layer instead of 32.
+3. Let the optimiser take steps 30 times larger, with a rate of 3.0 instead of 0.1.
+
+<LabOutput region="checks" />
+
+After one epoch, a bit more than half the answers are right. Four units are too few to tell ten digits apart well. With giant steps the network is back at the level of guessing: the changes are so large that they wreck the model instead of improving it. [Lesson 4](/lessons/04-gradient-descent/) shows how large a step can be.
+
+A hundred epochs give the best score here. But compare the two columns. On the training pictures the network is now almost perfect, and the distance to the held-out score has grown to about two points. It has begun to remember. [Lesson 11](/lessons/11-overfitting-and-regularisation/) is about that distance.
+
+<Details summary="Show the code of these runs">
+<LabCode region="checks" />
+</Details>
+
+Now make a change of your own. Open the lab from the course files, or one of the notebooks at the top of this page. Find `hidden=32`, change it to 8, and run it all again. The assignment turns this into a proper experiment.
+
+## The trail ahead
+
+<Figure
+  name="course-trail"
+  alt="A contour map with a dashed trail that leads down from high ground to a lake. Six numbered stops: base camp, lessons 0 to 2; first descent, lessons 3 to 6; the engine room, lessons 7 to 9; training that holds up, lessons 10 to 14; images and language, lessons 15 to 18; generate and ship, lessons 19 to 21."
+  caption="The six parts of the course. You are at the first stop."
+/>
+
+Today you saw all four parts from the outside. From here on you open them one at a time. The first three stops build a network from nothing, until you could write today's script without help. The fourth is about results that you can trust. The last two are about pictures, text, making new data, and handing your model to other people.
+
+The map is more than a decoration. Training is a walk downhill, where the height is the loss, and you will see this picture again.
+
+<Fact id="summer-of-1956" />
+
+## What you can do now, and what is still open
+
+You started with a rule that failed at picture 9, and a repair that failed at picture 6. Then you gave up writing rules, and trained a network that reads all ten digits. You know the four parts that did it, and you compared the result with a baseline, on pictures that the network had never seen.
+
+Whenever somebody shows you a trained model, ask three questions. What were the examples, and who chose them? Was the score measured on held-out data? What does a method without any skill score there?
+
+Much is still open. How does the network find out which way to move each of its 2,410 numbers? Lessons 2 to 7 answer that step by step. And before that: what do the numbers inside the network look like, and how do 64 squares become 32 sums in a single line of code? For that you need to be at home with tables of numbers, and [the next lesson](/lessons/01-tensors/) starts there.

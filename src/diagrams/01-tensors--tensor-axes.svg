@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 508">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .n { font-family: var(--font-code); font-size: 17px; text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .cell { stroke: var(--ink-2); stroke-width: 1.25; }
+  .ghost { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .axis { fill: none; stroke: var(--water); stroke-width: 2.5; }
+  .trace { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs>
+  <marker id="tensorw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="tensorr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+  <marker id="tensork" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker>
+</defs>
+<text x="8" y="24" class="strong">a number</text>
+<rect x="18" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="41" y="91" class="n ">7</text>
+<text x="8" y="172" class="code">()</text>
+<text x="8" y="196" class="soft">no axes</text>
+<text x="150" y="24" class="strong">a row</text>
+<rect x="150" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="173" y="91" class="n ">1</text>
+<rect x="196" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="219" y="91" class="n ">2</text>
+<rect x="242" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="265" y="91" class="n ">3</text>
+<path class="axis" d="M150 126H284" marker-end="url(#tensorw)"/>
+<text x="217" y="149" text-anchor="middle">axis 0</text>
+<text x="150" y="172" class="code">(3,)</text>
+<text x="150" y="196" class="soft">one axis</text>
+<text x="400" y="24" class="strong">a table</text>
+<rect x="480" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="503" y="91" class="n ">1</text>
+<rect x="526" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="549" y="91" class="n ">2</text>
+<rect x="572" y="62" width="46" height="46" class="cell" fill="var(--bg)"/><text x="595" y="91" class="n ">3</text>
+<rect x="480" y="108" width="46" height="46" class="cell" fill="var(--bg)"/><text x="503" y="137" class="n ">4</text>
+<rect x="526" y="108" width="46" height="46" class="cell" fill="var(--bg)"/><text x="549" y="137" class="n ">5</text>
+<rect x="572" y="108" width="46" height="46" class="cell" fill="var(--bg)"/><text x="595" y="137" class="n ">6</text>
+<path class="axis" d="M480 50H614" marker-end="url(#tensorw)"/>
+<text x="547" y="40" text-anchor="middle">axis 1: columns</text>
+<path class="axis" d="M466 62V150" marker-end="url(#tensorw)"/>
+<text x="456" y="112" text-anchor="end">axis 0: rows</text>
+<text x="480" y="180" class="code">(2, 3)</text>
+<text x="550" y="180" class="soft">two axes</text>
+<text x="8" y="250" class="strong">a batch of images</text>
+<rect class="cell" fill="var(--surface-2)" x="256" y="246" width="160" height="160"/>
+<rect class="cell" fill="var(--surface)" x="234" y="264" width="160" height="160"/>
+<rect class="cell" fill="var(--surface-2)" x="212" y="282" width="160" height="160"/>
+<rect fill="var(--bg)" x="190" y="300" width="160" height="160"/>
+<rect x="190" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.28" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.73" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.51" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.06" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="300" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.73" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.84" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.56" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.84" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.28" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="320" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.17" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.84" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.11" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.62" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.45" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="340" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.23" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.68" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.45" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.45" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="360" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.28" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.45" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.51" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.45" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="380" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.23" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.62" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.06" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.68" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.39" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="400" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.11" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.79" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.28" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.56" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.68" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="420" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="190" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="210" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="230" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.34" stroke="var(--rule)" stroke-width="1"/>
+<rect x="250" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.73" stroke="var(--rule)" stroke-width="1"/>
+<rect x="270" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.56" stroke="var(--rule)" stroke-width="1"/>
+<rect x="290" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="310" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect x="330" y="440" width="20" height="20" fill="var(--ink)" fill-opacity="0.00" stroke="var(--rule)" stroke-width="1"/>
+<rect class="cell" fill="none" x="190" y="300" width="160" height="160"/>
+<path class="axis" d="M176 300V458" marker-end="url(#tensorw)"/>
+<text x="166" y="386" text-anchor="end">axis 1: rows</text>
+<path class="axis" d="M190 474H348" marker-end="url(#tensorw)"/>
+<text x="270" y="498" text-anchor="middle">axis 2: columns</text>
+<path class="axis" d="M364 460L426 409.3" marker-end="url(#tensorw)"/>
+<text x="440" y="440">axis 0: which image</text>
+<text x="456" y="316" class="code">(1797, 8, 8)</text>
+<text x="456" y="342" class="soft">three axes</text>
+</svg>

@@ -1,0 +1,72 @@
+{
+  "id": "00-start-here",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/00-start-here.py",
+  "source_sha256": "b70f15b332d08bf4c8eb4591f31eadc6d771d41602ca01a4e47ce0af982b63be",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 12.8,
+  "regions": {
+    "setup": {
+      "stdout": "TensorFlow 2.22.1 with Keras 3.16.0 is ready\nits first sum: 1 + 2 = 3\n",
+      "figures": [],
+      "seconds": 4.64
+    },
+    "data": {
+      "stdout": "1257 pictures to train on, 540 held out\none picture is 64 numbers, and its label is one more: 6\npictures that occur twice: 0\n",
+      "figures": [
+        {
+          "file": "data-1.png",
+          "alt": "Ten small grey pictures of handwritten digits, each with the right answer. Ten examples: a picture and its label. 10 panels. label 6. label 2. label 5. label 1.",
+          "sha256": "7ca3fc4aa7d8d5ea3d332baf2142e206f41bfc03f197bbba306a3c1757a5f98b"
+        }
+      ],
+      "seconds": 0.12
+    },
+    "baseline": {
+      "stdout": "always answer 3: accuracy 0.085 on held-out pictures\nfirst_rule: first mistake at picture 9\n  227 of 265 right, held-out 78 of 92\nsecond_rule: first mistake at picture 6\n  235 of 265 right, held-out 84 of 92\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "model": {
+      "stdout": "the model holds 2410 numbers, all random for now\naccuracy on held-out pictures before training: 0.070\n",
+      "figures": [],
+      "seconds": 0.14
+    },
+    "train": {
+      "stdout": "epoch  1: loss 2.08\nepoch  2: loss 1.47\nepoch  5: loss 0.48\nepoch 10: loss 0.23\nepoch 20: loss 0.13\naccuracy: training 0.973, held-out 0.967\nbaseline: 0.085\n",
+      "figures": [
+        {
+          "file": "train-1.png",
+          "alt": "The loss drops steeply for five epochs and then levels off. The loss falls fast at first, then slowly. Horizontal axis: epoch, vertical axis: average loss.",
+          "sha256": "4902196bd1dee4f633abf91490f922c6d636f3b1e871bae3cb30029e4b5953ce"
+        }
+      ],
+      "seconds": 1.7
+    },
+    "predict": {
+      "stdout": "first ten answers: 4 7 6 6 2 3 8 8 6 8\nfirst ten labels:  4 7 6 6 2 3 3 8 6 1\nmistakes: 18 in 540 held-out pictures\nheld-out 3s and 8s, right out of 92:\n  first rule 78, second rule 84\n  network 85, although it has all ten digits to choose from\n",
+      "figures": [
+        {
+          "file": "predict-1.png",
+          "alt": "Ten held-out digits that the network got wrong. Several are hard to read. Ten mistakes: the label, and what the network said. 10 panels. 3, said 8. 1, said 8. 0, said 4. 4, said 7. 8, said 9. 3, said 5. 8, said 1. 9, said 5. 1, said 9.",
+          "sha256": "7710e0751dacf46025ba67a002846d57050738bc29a87bdc8d950207e1db7703"
+        }
+      ],
+      "seconds": 0.13
+    },
+    "checks": {
+      "stdout": "Same seed, same losses. The network beats the baseline.\nchange one number   training  held-out\nnothing                0.973     0.967\nepochs=1               0.612     0.565\nepochs=100             0.998     0.980\nhidden=4               0.866     0.822\nrate=3.0               0.106     0.085\nAll checks passed.\n",
+      "figures": [],
+      "seconds": 6.06
+    }
+  },
+  "output_sha256": "9f07ecfd36ce294a1a24f4f9f6f620d21c8464d5367fdb405b5b43d6c51908aa"
+}

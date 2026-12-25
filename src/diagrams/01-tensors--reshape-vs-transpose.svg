@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 476">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .n { font-family: var(--font-code); font-size: 17px; text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .cell { stroke: var(--ink-2); stroke-width: 1.25; }
+  .ghost { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .axis { fill: none; stroke: var(--water); stroke-width: 2.5; }
+  .trace { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs>
+  <marker id="reshapew" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="reshaper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+  <marker id="reshapek" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker>
+</defs>
+<text x="8" y="24" class="strong">x</text>
+<text x="28" y="24" class="code">(2, 6)</text>
+<rect x="8" y="38" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="28" y="64" class="n ">0</text>
+<rect x="48" y="38" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="68" y="64" class="n ">1</text>
+<rect x="88" y="38" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="108" y="64" class="n ">2</text>
+<rect x="128" y="38" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="148" y="64" class="n ">3</text>
+<rect x="168" y="38" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="188" y="64" class="n ">4</text>
+<rect x="208" y="38" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="228" y="64" class="n ">5</text>
+<rect x="8" y="78" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="28" y="104" class="n ">6</text>
+<rect x="48" y="78" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="68" y="104" class="n ">7</text>
+<rect x="88" y="78" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="108" y="104" class="n ">8</text>
+<rect x="128" y="78" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="148" y="104" class="n ">9</text>
+<rect x="168" y="78" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="188" y="104" class="n ">10</text>
+<rect x="208" y="78" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="228" y="104" class="n ">11</text>
+<path class="lead" d="M48 126V158" marker-end="url(#reshapek)"/>
+<path class="lead" d="M228 126V158" marker-end="url(#reshapek)"/>
+<text x="8" y="184" class="strong">reshape</text>
+<text x="8" y="208" class="code">(6, 2)</text>
+<rect x="8" y="222" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="28" y="248" class="n ">0</text>
+<rect x="48" y="222" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="68" y="248" class="n ">1</text>
+<rect x="8" y="262" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="28" y="288" class="n ">2</text>
+<rect x="48" y="262" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="68" y="288" class="n ">3</text>
+<rect x="8" y="302" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="28" y="328" class="n ">4</text>
+<rect x="48" y="302" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="68" y="328" class="n ">5</text>
+<rect x="8" y="342" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="28" y="368" class="n ">6</text>
+<rect x="48" y="342" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="68" y="368" class="n ">7</text>
+<rect x="8" y="382" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="28" y="408" class="n ">8</text>
+<rect x="48" y="382" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="68" y="408" class="n ">9</text>
+<rect x="8" y="422" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="28" y="448" class="n ">10</text>
+<rect x="48" y="422" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="68" y="448" class="n ">11</text>
+<text x="188" y="184" class="strong">transpose</text>
+<text x="188" y="208" class="code">(6, 2)</text>
+<rect x="188" y="222" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="208" y="248" class="n ">0</text>
+<rect x="228" y="222" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="248" y="248" class="n ">6</text>
+<rect x="188" y="262" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="208" y="288" class="n ">1</text>
+<rect x="228" y="262" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="248" y="288" class="n ">7</text>
+<rect x="188" y="302" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="208" y="328" class="n ">2</text>
+<rect x="228" y="302" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="248" y="328" class="n ">8</text>
+<rect x="188" y="342" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="208" y="368" class="n ">3</text>
+<rect x="228" y="342" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="248" y="368" class="n ">9</text>
+<rect x="188" y="382" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="208" y="408" class="n ">4</text>
+<rect x="228" y="382" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="248" y="408" class="n ">10</text>
+<rect x="188" y="422" width="40" height="40" class="cell" fill="var(--water-soft)"/><text x="208" y="448" class="n ">5</text>
+<rect x="228" y="422" width="40" height="40" class="cell" fill="var(--land-deep)"/><text x="248" y="448" class="n ">11</text>
+<text x="330" y="60">Blue numbers were in row 0,</text>
+<text x="330" y="84">green ones in row 1.</text>
+<text x="330" y="244" class="strong">reshape</text>
+<text x="330" y="268">Read the numbers of x in order,</text>
+<text x="330" y="292">and fill the new rows one by one:</text>
+<text x="330" y="316">0 1, then 2 3, then 4 5.</text>
+<text x="330" y="370" class="strong">transpose</text>
+<text x="330" y="394">Row 0 of x becomes column 0,</text>
+<text x="330" y="418">and row 1 becomes column 1.</text>
+</svg>

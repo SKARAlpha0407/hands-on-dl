@@ -1,0 +1,70 @@
+{
+  "id": "01-tensors",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/01-tensors.py",
+  "source_sha256": "ed5b3a1dcfffc10afc32fefa91413632dcb69eef10b5b72bd5db2fddcb51dc02",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 9.3,
+  "regions": {
+    "data": {
+      "stdout": "images: (1797, 8, 8) <dtype: 'float32'>\nlabels: (1797,) <dtype: 'int64'>\npixel values from 0 to 16\n",
+      "figures": [],
+      "seconds": 3.62
+    },
+    "create": {
+      "stdout": "number axes: 0, shape: ()\nrow    axes: 1, shape: (3,)\ntable  axes: 2, shape: (2, 3)\none image:          (8, 8)\none row of it:      (8,)\none pixel of it:    3.0\nthat pixel, always: (1797,)\nsum over axis 0: [5.0, 7.0, 9.0]\nsum over axis 1: [6.0, 15.0]\na TensorFlow tensor cannot be changed in place\nchanged row: [9.0, 2.0, 3.0]\n",
+      "figures": [
+        {
+          "file": "create-1.png",
+          "alt": "A handwritten 0. Dark pixels hold numbers up to 15, empty ones 0. This 0 is a table of 8 x 8 numbers. Horizontal axis: axis 1: column, vertical axis: axis 0: row.",
+          "sha256": "f171dde5463122583911d6e0bc96b2f10edd8aea0e170c2aceb29e51498784cb"
+        }
+      ],
+      "seconds": 0.11
+    },
+    "reshape": {
+      "stdout": "x, shape (2, 6): [[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]]\nx reshaped to (6, 2): [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]]\nx transposed, (6, 2): [[0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]]\nrows: (1797, 64)\nstack: (8, 8, 1797)\nreshaped: (1797, 8, 8), 0 of 1797 images intact\nswapped: (1797, 8, 8), 1797 of 1797 images intact\n",
+      "figures": [
+        {
+          "file": "reshape-1.png",
+          "alt": "Swapping the axes gives five clear digits. Reshaping gives five patches of random grey. transpose: axes swapped. reshape: scrambled.",
+          "sha256": "289c126d1dd6f4f490fa40e09884b4924ffc6514f2f79ec1b5e4235c0dcc8828"
+        }
+      ],
+      "seconds": 0.07
+    },
+    "broadcast": {
+      "stdout": "(3, 1) + (4,) gives (3, 4)\n[[11, 12, 13, 14], [21, 22, 23, 24], [31, 32, 33, 34]]\nrows - pixel_mean: (1797, 64) (64,) gives (1797, 64)\nrows / darkest: Incompatible shapes: [1797,64] vs. [1797] [Op:RealDiv] name:\nwith keepdims: (1797, 64) (1797, 1) gives (1797, 64)\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "matmul": {
+      "stdout": "one dot product: -1.0 or -1.0\nX @ W: (4, 3) @ (3, 2) gives (4, 2)\n[[5.0, -1.0], [6.0, 0.0], [5.0, 5.0], [4.0, -2.0]]\nscores: (1797, 2) same as the loops: True\nloops 372.36 ms, matrix product 0.04 ms\ndigit 6: average  -98.9, above 0 in 0%\ndigit 9: average   64.0, above 0 in 97%\ndigit 0: average    1.0, above 0 in 51%\n",
+      "figures": [],
+      "seconds": 2.91
+    },
+    "dtypes": {
+      "stdout": "NumPy: float64 | from NumPy: float64\nfrom a Python list: float32\nall images: 920064 bytes as float64, 460032 as float32\na third: 0.333333343267 and 0.333333333333\nfloat64 @ float32: cannot compute MatMul as input #1(zero-based) was expected to be a double tensor but is a float tensor [Op:MatMul] name:\nafter converting: float32\n250 + 10 as uint8: 4\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "silent_bug": {
+      "stdout": "error_with_a_loop: 0.0 in 302.88 ms\nerror_in_one_line: 2374.0 in 7.01 ms\nshapes: (1797, 1) - (1797,) gives (1797, 1797)\nscore the average every time: 1187.0\nguarded: pred and target have different shapes: (1797, 1) and (1797,)\nrepaired: 0.0 in 0.17 ms\nthe average every time, repaired: 1187.0\n",
+      "figures": [],
+      "seconds": 2.22
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.32
+    }
+  },
+  "output_sha256": "33ed82109b9904075d17618a72e71c2e9b8d6bc1f6fc256f038bdf1ced3059fb"
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 332">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .thin { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .cut { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .crease { fill: none; stroke: var(--contour); stroke-width: 2.5; }
+  .sheet { fill: var(--land); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .deep { fill: var(--land-deep); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .square { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .bend { fill: var(--land); stroke: var(--contour); stroke-width: 2; }
+  .blue { fill: var(--water); stroke: var(--bg); stroke-width: 1.5; }
+  .red { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .wrong { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .level { fill: var(--water-soft); fill-opacity: 0.8; stroke: var(--water); stroke-width: 2; }
+  .curve { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .slope { fill: none; stroke: var(--water); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker></defs>
+<path class="sheet" d="M160 292.4L160 135.6L3.2 214z"/>
+<path class="sheet" d="M160 292.4L160 135.6L316.8 214z"/>
+<path class="square" d="M160 270L272 214L160 158L48 214z"/>
+<path class="crease" d="M160 292.4L160 135.6" stroke-dasharray="7 5"/>
+<circle class="blue" cx="160" cy="270" r="9"/>
+<circle class="blue" cx="160" cy="158" r="9"/>
+<path class="red" d="M272 203L283 222.2H261z"/>
+<path class="red" d="M48 203L59 222.2H37z"/>
+<rect x="118" y="200" width="84" height="26" rx="4" fill="var(--land)"/>
+<text x="160" y="219" class="mid">fold here</text>
+<text x="160" y="320.4" class="mid">(0, 0)</text>
+<text x="160" y="125.6" class="mid">(1, 1)</text>
+<text x="282" y="254" class="mid">(1, 0)</text>
+<text x="38" y="254" class="mid">(0, 1)</text>
+<path class="sheet" d="M536 292.4L536 135.6L379.2 60z"/>
+<path class="deep" d="M536 292.4L536 135.6L692.8 60z"/>
+<path class="square" d="M536 270L648 104L536 158L424 104z"/>
+<path class="crease" d="M536 292.4L536 135.6"/>
+<circle class="blue" cx="536" cy="270" r="9"/>
+<circle class="blue" cx="536" cy="158" r="9"/>
+<path class="level" d="M592 209.4L592 108.6L480 108.6L480 209.4z"/>
+<circle cx="536" cy="158" r="9" fill="var(--water)" fill-opacity="0.6"/>
+<path class="red" d="M648 93L659 112.2H637z"/>
+<path class="red" d="M424 93L435 112.2H413z"/>
+<text x="536" y="192.6" class="strong mid">cut at 0.5</text>
+<text x="654" y="160">height 1</text>
+<text x="418" y="160" text-anchor="end">height 1</text>
+<text x="536" y="320.4" class="mid">height 0 along the fold</text>
+<text x="160" y="24" class="strong mid">A flat sheet</text>
+<text x="536" y="24" class="strong mid">Folded up on both sides</text>
+<path class="axis" d="M328 214L374 214" marker-end="url(#k)"/>
+</svg>

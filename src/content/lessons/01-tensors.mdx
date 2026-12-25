@@ -1,0 +1,258 @@
+---
+id: 01-tensors
+order: 1
+part: base-camp
+title: "Tensors: numbers with a shape"
+summary: "Read, reshape and combine the grids of numbers that networks run on, learn to predict a shape before you run the code, and catch a shape bug that raises no error."
+minutes: 80
+objectives:
+  - Read a tensor's shape and data type and say what each axis means
+  - Choose correctly between reshape and transpose, and spot scrambled data
+  - Predict the shape of a broadcast before running it
+  - Compute a dot product and a matrix product by hand and in code
+  - Guard against the silent (n, 1) against (n,) mistake
+prerequisites: [00-start-here]
+game: shape-shifter
+hasLab: true
+sources:
+  - title: "PyTorch documentation: broadcasting semantics"
+    url: https://docs.pytorch.org/docs/2.16/notes/broadcasting.html
+  - title: "TensorFlow guide: Introduction to Tensors"
+    url: https://www.tensorflow.org/guide/tensor
+  - title: "NumPy user guide: broadcasting"
+    url: https://numpy.org/doc/stable/user/basics.broadcasting.html
+  - title: "scikit-learn documentation: load_digits"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html
+  - title: "MacTutor History of Mathematics: Matrices and determinants"
+    url: https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/
+---
+
+## A race with the wrong winner
+
+Two programs get the same job. Each one receives the 1,797 handwritten digits from [lesson 0](/lessons/00-start-here/). For every image it adds up the 64 numbers, which gives the amount of ink. Then it compares its results with the right answers and reports the average squared difference. A 0 means that every answer is right.
+
+The first program takes the images one at a time, in a Python loop. The second does everything in a single line.
+
+| Program | Time | Error it reports |
+|---|---|---|
+| Loop | 7.12 ms | 0.0 |
+| One line | 0.67 ms | 2,374.0 |
+
+These are the times of PyTorch on our computer. TensorFlow needs longer for both programs, but the order and the two errors are the same. The single line is about ten times faster here, and you will want that speed. There are fewer than two thousand of these small images, and real data sets can have millions.
+
+But look at the last column. Both programs add up the same numbers, and both get every sum right. The loop says so. The fast program reports a huge error for perfect answers. Python raised no exception and printed no warning.
+
+The mistake sits in the shape of the numbers, not in the numbers. By the end of this lesson you will find it, repair it, and make sure that it can never pass in silence again. The repaired line will also be faster than both programs in the table.
+
+## Grids of numbers
+
+Inside a network there are only numbers, kept in grids. Such a grid is called a <Term id="tensor">tensor</Term> and it can have any number of directions. A direction is an <Term id="axis">axis</Term> of the tensor. A single number has none. A list, also called a vector, has one. A table, also called a matrix, has two. The digits need three: which image, which row, which column.
+
+<Figure
+  name="tensor-axes"
+  alt="Four tensors. The number 7 has no axes and the shape (). A row of three numbers has one axis and the shape (3,). A table has axis 0 down its rows, axis 1 across its columns, and the shape (2, 3). A pile of digit images has axis 0 for the image, axis 1 for the row, axis 2 for the column, and the shape (1797, 8, 8)."
+  caption="Axes are counted from 0. In a batch of examples, axis 0 says which example."
+/>
+
+The sizes along all the axes are the <Term id="shape">shape</Term> of the tensor. Load the digits and ask for it:
+
+<LabCode region="data" />
+
+<LabOutput region="data" />
+
+Read a shape from the left, and say what each number counts: 1,797 images, each with 8 rows, each with 8 columns. The labels have the shape `(1797,)`, one whole number for each image. The comma is Python's way to write a list of sizes that holds a single size.
+
+A group of examples that travels through a model together is a <Term id="batch">batch</Term> of examples. By convention its first axis counts the examples. Keep to that and most code that you meet will fit.
+
+Next, make some small tensors, and take one image apart:
+
+<LabCode region="create" />
+
+<LabOutput region="create" />
+
+Two habits will help you to read such code. First, every index uses up one axis, from the left. `images[0]` picks an image and leaves `(8, 8)`. `images[0, 2]` also picks a row and leaves `(8,)`. A colon keeps the whole axis, so `images[:, 2, 1]` is the same pixel in all 1,797 images.
+
+Second, when you add up along an axis, that axis disappears. The table has the shape `(2, 3)`. A sum over axis 0 leaves `(3,)`, one total for each column. A sum over axis 1 leaves `(2,)`, one total for each row.
+
+The frameworks differ in one thing here. A PyTorch tensor can be changed in place. A TensorFlow tensor cannot, so whatever has to change, such as the weights of a model, goes into a `tf.Variable`.
+
+<QuickCheck id="q-axis" />
+
+<Fact id="sylvester-matrix" />
+
+## The same numbers in a new shape
+
+The network in lesson 0 does not take squares. It takes a list of 64 numbers for each image. So `(1797, 8, 8)` has to become `(1797, 64)`.
+
+There are two operations that change a shape, and beginners mix them up. A <Term id="reshape">reshape</Term> reads the numbers in their order, row after row, and writes them into a new grid in that same order. A <Term id="transpose">transpose</Term> swaps two axes, so rows become columns. Follow the numbers:
+
+<Figure
+  name="reshape-vs-transpose"
+  alt="A table x of shape (2, 6) holds 0 to 5 in its first row and 6 to 11 in its second. Reshaped to (6, 2), its rows are 0 1, 2 3, 4 5 and so on. Transposed, also (6, 2), its rows are 0 6, 1 7, 2 8 and so on, so the old first row is now the first column."
+  caption="The same twelve numbers and the same new shape, but in different places."
+/>
+
+Both results have the shape `(6, 2)`. If you check nothing but the shape, you cannot tell them apart. With images you can see the difference. Some programs count the images on the last axis, `(8, 8, 1797)`. The lab brings that axis to the front in both ways:
+
+<LabCode region="reshape" />
+
+<LabOutput region="reshape" />
+
+Swapping the axes kept all 1,797 images. Reshaping kept none, because it filled each "image" with neighbours in reading order, and in that stack the neighbours are the same pixel of different images. Neither line raised an error. A network would accept the scrambled version as well, although its pixels no longer belong to its labels.
+
+<KeyIdea>
+Reshape keeps the reading order, and transpose swaps the axes. The wrong choice can give you the right shape with scrambled data inside.
+</KeyIdea>
+
+So flatten a batch with a reshape only when the images are on the first axis. If they are somewhere else, move that axis first. Then look at a few rows as pictures. It takes a minute, and it shows you what the shape cannot.
+
+<PyRunner exercise="flatten-batch" />
+
+In the game, a camera has written photos as one long strip of numbers. You choose the shape and the order of the axes. Work it out before you develop, because paper is short.
+
+<Game slug="shape-shifter" />
+
+<QuickCheck id="q-scrambled" />
+
+## When two shapes differ
+
+You often combine tensors of different shapes: a whole table divided by 16, or the average image subtracted from every image. You could copy the smaller one until it fits. The libraries act as if you had, without making the copies, and call it <Term id="broadcasting">broadcasting</Term> in their manuals. The rule has three parts:
+
+<Steps>
+1. Write the two shapes under each other, lined up at the right.
+2. If one is shorter, fill the gap on its left with 1.
+3. Compare the sizes in each place. They have to be equal, or one of them has to be 1. An axis of size 1 is stretched to the other size.
+</Steps>
+
+Anything else is an error. Here is `(3, 1)` plus `(4,)`:
+
+<Figure
+  name="broadcast-stretch"
+  alt="The shapes (3, 1) and (4,) lined up from the right. The size 1 is stretched to 4, and the missing axis to 3, so the result is (3, 4). Below, the column 10, 20, 30 is repeated four times, the row 1, 2, 3, 4 is repeated three times, and their sum runs from 11 to 34."
+  caption="A column plus a row fills a whole table."
+/>
+
+<LabCode region="broadcast" />
+
+<LabOutput region="broadcast" />
+
+The average image has the shape `(64,)`. That lines up with the 64 pixels on the right, so it is subtracted from every row. The list with the darkest value of each image has the shape `(1797,)`. Lined up from the right, 1,797 meets 64, and the line fails. The numbers belong to axis 0, so they need the shape `(1797, 1)`. The option `keepdim` in PyTorch, or `keepdims` in TensorFlow and NumPy, keeps the used-up axis with size 1.
+
+An error like this one is good news, because you find out at once. Remember the second part of the rule, though: a shape such as `(4,)` is treated as a *row*. That will matter soon.
+
+<PyRunner exercise="broadcast-centre" />
+
+<QuickCheck id="q-broadcast" />
+
+<Fact id="black-hole" />
+
+## Multiply pairs, then add up
+
+Most of the work in a network is one small sum, repeated millions of times. Take two lists of the same length, multiply them pair by pair, and add up the results. This is their <Term id="dot-product">dot product</Term> or weighted sum:
+
+$$
+x \cdot w = x_1 w_1 + x_2 w_2 + \dots + x_d w_d
+$$
+
+Here $x$ holds the inputs, $w$ holds one multiplier for each input, and $d$ is how many there are. Say a tiny picture has the three pixels 2, 0 and 3, and the multipliers are 1, 0 and −1. The score is 2 × 1 + 0 × 0 + 3 × (−1) = −1. The first pixel counts for the score, the second is ignored, and the third counts against it.
+
+With many pictures and several sets of multipliers, you want every combination. That is a <Term id="matrix-product">matrix product</Term> of two tables, written `X @ W`. Pictures are the rows of `X`, and sets of multipliers are the columns of `W`. Each cell of the result is one dot product:
+
+<Figure
+  name="matmul-grid"
+  alt="X has shape (4, 3) and W has shape (3, 2). The first row of X, 2 0 3, and the second column of W, 1 0 −1, meet in one cell of the result: 2 × 1 + 0 × 0 + 3 × (−1) = −1. The result has shape (4, 2), two scores for each picture."
+  caption="Row from the left table, column from the upper one. They meet in the cell that they produce."
+/>
+
+The shapes tell you whether it works: `(4, 3) @ (3, 2)` gives `(4, 2)`. The two inner sizes have to be equal, because the pairs must match up. The outer sizes remain.
+
+<LabCode region="matmul" />
+
+<LabOutput region="matmul" />
+
+The matrix product gives exactly the scores of the two loops, in a tiny part of the time. Replacing a loop by one operation on whole tensors is called <Term id="vectorisation">vectorisation</Term> by programmers. The looping still happens, but in compiled code that handles many numbers at once.
+
+Look at what the second score does. It adds the ink in the upper half of an image and subtracts the ink in the lower half. A 6 carries its weight at the bottom, so not one of them scores above 0. Of the nines, 97% do. One dot product nearly separates two digits. For a 0, which has about the same ink above and below, it is no better than a coin.
+
+This also answers the question from lesson 0, how 64 numbers become 32 sums in one line. The 1,257 training images have the shape `(1257, 64)`, the multipliers `(64, 32)`, and the result is `(1257, 32)`.
+
+<PyRunner exercise="matmul-from-dots" />
+
+<QuickCheck id="q-product" />
+
+<Fact id="fewer-multiplications" />
+
+## How each number is stored
+
+A tensor has one more property, its <Term id="data-type">data type</Term> or dtype. It says how many bytes each number takes, and which numbers fit.
+
+<LabCode region="dtypes" />
+
+<LabOutput region="dtypes" />
+
+NumPy uses `float64` unless you say otherwise: 8 bytes for each number. Networks usually run on `float32`, with 4 bytes and about 7 correct digits. You can see where a third goes wrong. For training that is precise enough, and it needs half the memory.
+
+A matrix product refuses to mix the two. In the message, "double" is an old name for `float64` and "float" for `float32`. The cure is to convert your data once, right after loading.
+
+The last line is a quieter trap. A `uint8` holds whole numbers from 0 to 255 and then starts again at 0, so 250 + 10 gives 4. Photos are often stored that way. Convert them before you calculate.
+
+<Fact id="ariane-5" />
+
+The ideas are the same in both frameworks, but some names differ:
+
+| What you want | PyTorch | TensorFlow |
+|---|---|---|
+| New shape | `reshape` | `reshape` |
+| Swap axes | `permute` | `transpose` |
+| Add up | `sum` | `reduce_sum` |
+| Name an axis | `dim` | `axis` |
+| Change the type | `to` | `cast` |
+| Matrix product | `@` | `@` |
+
+In PyTorch most of these belong to the tensor, as in `x.reshape`. In TensorFlow they are functions that take the tensor, as in `tf.reshape`.
+
+## Back to the race
+
+Now you have all you need to find the mistake. Here are both programs from the start. Before you read on, work out the shape of `rows @ multipliers.reshape(64, 1)`, and then the shape after `- target`.
+
+<LabCode region="silent_bug" />
+
+<LabOutput region="silent_bug" />
+
+The prediction has the shape `(1797, 1)`, a column. The target has the shape `(1797,)`, which broadcasting treats as a row. A column minus a row fills a table, as in the picture with the tens and the ones. So every prediction is compared with the target of *every* image, and not only with its own. Here is the same thing with three predictions, 1, 2 and 3, all of them right:
+
+<Figure
+  name="silent-bug"
+  alt="A column of predictions 1, 2, 3 minus a row of targets 1, 2, 3 fills a square of nine differences. The three on the diagonal are 0. The other six compare a prediction with the target of another row and are 1, 2, −1 or −2. Squared and averaged, they give 1.33 and not 0."
+  caption="Only the diagonal compares each prediction with its own target."
+/>
+
+It gets worse. Suppose a lazy program gives the average amount of ink for every image, whatever is on it. The faulty line scores it 1,187.0, which is half the error of the perfect answers. If you trained a model on this number, it would learn to look away from the images and always give the average.
+
+<Details summary="Why the lazy answer wins">
+Average the squared difference over all pairs of a prediction and a target. The result is always the sum of three parts: how much the predictions vary (the average squared distance from their own mean), how much the targets vary, and the squared gap between the two means.
+
+With 1, 2 and 3 on both sides, each varies by (1 + 0 + 1) ÷ 3 = 0.667, and the means are equal. That makes 0.667 + 0.667 + 0 = 1.33, as in the picture. The targets are fixed, so the lowest total comes from predictions that do not vary at all and sit at the mean of the targets.
+</Details>
+
+There are two repairs, and you want both. Multiply by the plain list of 64 multipliers, and the prediction has the shape `(1797,)` like the target. Then the error is 0.0, and the line is hundreds of times faster than the loop. And let your error function compare the two shapes before it subtracts. The next time somebody hands it a column, it says so.
+
+<KeyIdea>
+Before you compare numbers, compare shapes. Predictions and targets need exactly the same one.
+</KeyIdea>
+
+<PyRunner exercise="quiet-bug" />
+
+<Callout type="pitfall" title="Ready-made functions do not agree on this">
+Hand the same two shapes to the squared error of PyTorch, `mse_loss`, and it returns the wrong number and prints a warning, which can get lost among other messages. `MeanSquaredError` in Keras lines the two shapes up for you and returns 0. Do not rely on either. In this course, targets always have the shape `(n,)`, and predictions are brought to that shape before anything is compared.
+</Callout>
+
+<QuickCheck id="q-quiet" />
+
+## What you can do now, and what is still open
+
+You can explain the race. The fast program was fast because one matrix product replaced a loop. It was wrong because a column met a row, and broadcasting turned 1,797 comparisons into more than three million. The repaired line is both fast and right.
+
+When code with tensors misbehaves, ask three questions. What does each axis of this tensor count? Which shape do I expect after this line, and is that what I get? Did a reshape or a transpose move numbers to a place where they do not belong?
+
+One thing is wide open. You can turn an image into a score with any set of multipliers. We chose "upper half minus lower half" by thinking about sixes and nines. Nobody can think up good multipliers for ten digits and 32 sums. How good is a given set, and how do you find a better one? [Lesson 3](/lessons/03-linear-regression/) answers the first question and [lesson 4](/lessons/04-gradient-descent/) the second. For both you need to know what a small change does to a result, and [the next lesson](/lessons/02-maths-you-need/) is about that.

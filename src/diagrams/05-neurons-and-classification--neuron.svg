@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 298">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .big { font-size: 24px; font-weight: 700; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .old { fill: none; stroke: var(--water); stroke-width: 3; stroke-linecap: round; }
+  .new { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linecap: round; }
+  .curve { fill: none; stroke: var(--contour); stroke-width: 3; stroke-linecap: round; }
+  .plate { fill: var(--bg); }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<rect class="box" x="8" y="10" width="138" height="60" rx="6"/>
+<text x="77.0" y="35.0" text-anchor="middle">petal length</text>
+<text x="77.0" y="58.0" class="strong" text-anchor="middle">5.0 cm</text>
+<path class="axis" d="M150 40L344.7 128.5" marker-end="url(#k)"/>
+<rect class="plate" x="204.6" y="72.2" width="94" height="28" rx="3"/>
+<text x="251.6" y="92.2" class="strong" text-anchor="middle">× 1 = 5.0</text>
+<rect class="box" x="8" y="120" width="138" height="60" rx="6"/>
+<text x="77.0" y="145.0" text-anchor="middle">petal width</text>
+<text x="77.0" y="168.0" class="strong" text-anchor="middle">2.0 cm</text>
+<path class="axis" d="M150 150L340.0 150.0" marker-end="url(#k)"/>
+<rect class="plate" x="204.6" y="136.0" width="94" height="28" rx="3"/>
+<text x="251.6" y="156.0" class="strong" text-anchor="middle">× 2 = 4.0</text>
+<rect class="box" x="8" y="230" width="138" height="60" rx="6"/>
+<text x="77.0" y="266.0" text-anchor="middle">bias</text>
+<path class="axis" d="M150 260L344.7 171.5" marker-end="url(#k)"/>
+<rect class="plate" x="204.6" y="199.8" width="94" height="28" rx="3"/>
+<text x="251.6" y="219.8" class="strong" text-anchor="middle">−8.0</text>
+<circle cx="392" cy="150" r="46" fill="var(--land)" stroke="var(--ink-2)" stroke-width="1.5"/>
+<text x="392.0" y="158.0" class="big" text-anchor="middle">1.0</text>
+<text x="392.0" y="90.0" text-anchor="middle">add up</text>
+<text x="392.0" y="226.0" class="soft" text-anchor="middle">the score</text>
+<path class="axis" d="M440 150H484" marker-end="url(#k)"/>
+<rect x="490" y="104" width="108" height="92" rx="6" fill="var(--water-soft)" stroke="var(--ink-2)" stroke-width="1.5"/>
+<polyline fill="none" stroke="var(--water)" stroke-width="3" points="500.0,183.8 502.3,183.8 504.5,183.7 506.8,183.6 509.0,183.4 511.3,183.2 513.5,182.9 515.8,182.6 518.1,182.1 520.3,181.4 522.6,180.5 524.8,179.4 527.1,177.8 529.3,175.9 531.6,173.4 533.8,170.4 536.1,166.7 538.4,162.5 540.6,157.7 542.9,152.6 545.1,147.4 547.4,142.3 549.6,137.5 551.9,133.3 554.2,129.6 556.4,126.6 558.7,124.1 560.9,122.2 563.2,120.6 565.4,119.5 567.7,118.6 569.9,117.9 572.2,117.4 574.5,117.1 576.7,116.8 579.0,116.6 581.2,116.4 583.5,116.3 585.7,116.2 588.0,116.2"/>
+<circle cx="551.3" cy="134.3" r="5" fill="var(--blaze)" stroke="var(--bg)" stroke-width="1.5"/>
+<text x="544.0" y="90.0" text-anchor="middle">sigmoid</text>
+<text x="544.0" y="226.0" class="soft" text-anchor="middle">the activation function</text>
+<path class="axis" d="M600 150H630" marker-end="url(#k)"/>
+<text x="676.0" y="158.0" class="big" text-anchor="middle">0.731</text>
+<text x="676.0" y="130.0" class="soft" text-anchor="middle">answer</text>
+</svg>

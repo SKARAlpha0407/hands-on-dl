@@ -1,0 +1,267 @@
+---
+id: 05-neurons-and-classification
+order: 5
+part: first-descent
+title: "Neurons that choose: scores to probabilities"
+summary: "A fitted line makes a poor classifier. Build a single neuron, turn its scores into probabilities, and train it with a loss that punishes confident mistakes."
+minutes: 80
+objectives:
+  - Describe a neuron as a weighted sum, a bias and an activation
+  - Turn scores into probabilities with sigmoid and softmax
+  - Compute cross-entropy by hand and explain why confident mistakes cost the most
+  - Show that the slope at the score is prediction minus target
+  - Pair the output layer, loss and label format correctly in both frameworks
+prerequisites: [02-maths-you-need, 03-linear-regression, 04-gradient-descent]
+game: confidence-bets
+hasLab: true
+sources:
+  - title: "John Bridle: Training Stochastic Model Recognition Algorithms as Networks (NIPS 1989)"
+    url: https://proceedings.neurips.cc/paper_files/paper/1989/file/0336dcbab05b9d5ad24f4333c7658a0e-Paper.pdf
+  - title: "Goodfellow, Bengio and Courville: Deep Learning, chapter 6, on output units and their losses"
+    url: https://www.deeplearningbook.org/contents/mlp.html
+  - title: "PyTorch documentation: CrossEntropyLoss"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html
+  - title: "Keras documentation: probabilistic losses"
+    url: https://keras.io/api/losses/probabilistic_losses/
+  - title: "scikit-learn user guide: the iris data set"
+    url: https://scikit-learn.org/stable/datasets/toy_dataset.html
+---
+
+## Good news that does harm
+
+You want to tell two kinds of flower apart by the length of their petals. You already own a tool that might do it, the line from [lesson 3](/lessons/03-linear-regression/). Write 0 for the short kind and 1 for the long kind, fit the line, and answer "long" wherever it is above 0.5. The line crosses 0.5 at 4.92 cm, and all 80 flowers end up on the right side.
+
+Then 20 more flowers of the long kind arrive. They are giants, with petals of about 14 cm, and nobody could mistake them. Your line gets all 20 right as well. You fit it again with the new flowers included, and now it gets 8 of the first 80 wrong.
+
+Nothing about the giants was false or hard. They agreed with the line, and that made the line worse.
+
+<Figure
+  name="dragged-line"
+  alt="Petal length against label, 0 or 1. The line through the first 80 flowers is steep and cuts at 4.92 cm. Above the 20 giants at 14 cm it is 3.1 too high. The line through all 100 flowers is flatter and cuts at 5.49 cm, so 8 flowers of the long kind fall on the wrong side."
+  caption="The giants pull the line down towards 1, and the cut moves into the long kind."
+/>
+
+Look at the first line above the giants. It answers 4.1, and the label says 1. Squared error does not ask on which side of 0.5 an answer lies. It asks how far the answer is from the label, so being 3.1 too high costs a lot, although the decision is right. The cheapest repair is a flatter line, and the flowers near the cut pay for it.
+
+<Details summary="Show how the data is made">
+<LabCode region="data" />
+</Details>
+
+<LabCode region="line_fails" />
+
+<LabOutput region="line_fails" />
+
+We made up those 100 flowers. The last two lines of the output use real ones: 150 irises of three kinds, called setosa, versicolor and virginica. The question is whether an iris is a virginica. Setosas have tiny petals and are quickly ruled out. Yet with them in the data, the line gets 12 of the other 100 wrong instead of 8.
+
+Lesson 4 asked "how much?". This lesson asks "which one?", and that is called <Term id="classification">classification</Term> in the books. It needs two new things: answers that stay between 0 and 1, and a loss that does not punish a model for being clearly right.
+
+## A score, then an answer
+
+Start with a yes or no question: is this iris a virginica, or a versicolor? A <Term id="neuron">neuron</Term> answers it in two moves.
+
+First it adds up the evidence. It multiplies each input by a weight, adds the results, and adds a bias. You know this sum: it is the line from lesson 3, with more inputs. We call it the score, $z$. Above 0 it speaks for yes, below 0 for no.
+
+Then it passes the score through an <Term id="activation-function">activation function</Term> to get its answer. Here that is the <Term id="sigmoid">sigmoid</Term> curve, which squeezes any number into the range from 0 to 1. So you can read the answer as a probability, $p$. With two inputs, $x_1$ and $x_2$, and $e$ for the number 2.718…, the two moves are:
+
+$$
+z = w_1 x_1 + w_2 x_2 + b
+$$
+
+$$
+p = \text{sigmoid}(z) = \frac{1}{1 + e^{-z}}
+$$
+
+Take an iris with a petal of 5.0 × 2.0 cm, and let the weights be 1 and 2 and the bias −8. The score is 5 + 4 − 8 = 1. The answer is 1 ÷ (1 + 0.368) = 0.731, so the neuron is 73% sure that this is a virginica.
+
+<Figure
+  name="neuron"
+  alt="A petal length of 5.0 times weight 1 gives 5.0. A petal width of 2.0 times weight 2 gives 4.0. The bias adds minus 8. The sum is a score of 1.0, and the sigmoid turns it into 0.731."
+  caption="One neuron at work on a real iris. We chose its weights by hand."
+/>
+
+A score of 0 becomes 0.5, which means "cannot tell". A score of 2 becomes 0.881, 5 becomes 0.993, and −5 becomes 0.007. However large the score of a giant flower gets, the answer never passes 1. So it can no longer be "too right".
+
+<LabCode region="neuron" />
+
+<LabOutput region="neuron" />
+
+These weights already get 95 of 100 flowers right. The neuron changes its mind where the score is 0, which is where length plus twice the width equals 8. On a map of petal sizes, that is a straight line. It is called the <Term id="decision-boundary">decision boundary</Term> of the neuron.
+
+<QuickCheck id="q-neuron" />
+
+<Fact id="pitts-runaway" />
+
+## One neuron for each kind
+
+There are three kinds of iris, so take three neurons, one for each. They all read the same inputs, and each has weights of its own. A row of neurons like this is a <Term id="layer">layer</Term> of a network. In code, the weights form a table `W` with one column for each neuron, and `X @ W + b` gives three scores for every flower. With two inputs, `W` has the shape (2, 3). PyTorch's own layer, `nn.Linear`, stores the same table the other way round.
+
+The usual name for raw scores is <Term id="logit">logits</Term> and you will meet it in every library. We made up a layer that gives our iris the scores 1, 3 and 2, for setosa, versicolor and virginica. How do you turn those into a <Term id="probability-distribution">probability distribution</Term> with no number below 0 and a total of 1?
+
+Dividing by the total gives 1/6, 3/6 and 2/6, which looks fine. But scores can be negative. Try −1, 0 and 1: the total is 0. The <Term id="softmax">softmax</Term> function therefore takes $e$ to the power of every score first. That is always above 0. Then it divides by the total:
+
+$$
+p_k = \frac{e^{z_k}}{e^{z_1} + e^{z_2} + \dots + e^{z_K}}
+$$
+
+Here $z_k$ is the score of class $k$, and $K$ is the number of classes. For the scores 1, 3 and 2 you get 2.72, 20.09 and 7.39. They add up to 30.19, and dividing by that gives 0.090, 0.665 and 0.245.
+
+<Figure
+  name="scores-to-probabilities"
+  alt="Three groups of bars for setosa, versicolor and virginica. The raw scores are 1, 3 and 2. After exp they are 2.7, 20.1 and 7.4. After division by the total they are 0.090, 0.665 and 0.245."
+  caption="Softmax keeps the order of the scores. A lead of 1 point always means 2.72 times the probability."
+/>
+
+Only the gaps between the scores count. Add 1,000 to each of them, and the probabilities stay the same. On paper, that is. In a computer, $e^{1000}$ is too large to store, it turns into infinity, and infinity divided by infinity is `nan`. The cure is to take the highest score of each row away first. The lab shows both:
+
+<LabCode region="softmax" />
+
+<LabOutput region="softmax" />
+
+<PyRunner exercise="stable-softmax" />
+
+<QuickCheck id="q-softmax" />
+
+<Fact id="why-softmax" />
+
+## What a wrong answer should cost
+
+Our iris is a virginica, and the made-up layer gave that kind only 0.245. How bad is that? The loss called <Term id="cross-entropy">cross-entropy</Term> looks at one number in each row, the probability that the model gave to the true class. It takes the natural logarithm of it, changes the sign, and averages over the rows:
+
+$$
+L = -\frac{1}{n} \sum_{i=1}^{n} \ln p_{i,\,y_i}
+$$
+
+The little $y_i$ is the number of the true class in row $i$. For our iris the loss is −ln(0.2447) = 1.408.
+
+<Figure
+  name="log-penalty"
+  alt="A curve of the loss against the probability given to the true class. A probability of 0.9 costs 0.11, 0.5 costs 0.69, one third costs 1.10, 0.1 costs 2.30 and 0.01 costs 4.61. Towards 0 the curve shoots up."
+  caption="Sure and right costs almost nothing. Sure and wrong has no upper limit."
+/>
+
+Read the curve from right to left. Between 0.9 and 0.5 little happens. Further left it climbs faster and faster: whenever the truth gets ten times less probability, the loss grows by another 2.30. A model that is sure and wrong pays far more than one that admits it does not know.
+
+What does "I do not know" cost? With $K$ classes, a model without a clue gives each of them $1/K$, and its loss is $-\ln(1/K) = \ln(K)$. That is 1.099 for three classes and 2.303 for ten. Remember this number. The first loss of a new classifier should be close to it, and you will use that check for the rest of the course.
+
+<KeyIdea>
+Cross-entropy is minus the logarithm of the probability that the model gave to the truth. Being sure and wrong costs the most.
+</KeyIdea>
+
+<PyRunner exercise="cross-entropy" />
+
+<QuickCheck id="q-cost" />
+
+Now feel the penalty yourself. In this game you are the model. You divide 100 chips over three answers, and you pay cross-entropy for what you put on the truth.
+
+<Game slug="confidence-bets" />
+
+## Sure, wrong and stuck
+
+The sigmoid keeps answers between 0 and 1. So could you go back to squared error after all? Give a neuron a flower that is **not** a virginica, with label 0, and let its score be 6. It says yes with $p$ = 0.9975, and it could hardly be more wrong. What matters now is the slope at the score, because the slope decides how hard training pulls the neuron back.
+
+By the chain rule from [lesson 2](/lessons/02-maths-you-need/), that slope is a product: the slope of the loss, times the slope of the sigmoid. And far from 0 the sigmoid is almost flat. At a score of 6 its slope is $p(1 - p)$ = 0.00247. With squared error, the pull is 2 × 0.9975 × 0.00247 = 0.0049. The worst mistake gets almost no correction.
+
+Now take cross-entropy. The truth is "no", and the neuron gave it only 1 − 0.9975. Before rounding that is 0.00247, so this flower costs −ln(0.00247) = 6.00. The slope of this loss is steep where the sigmoid is flat, the two cancel, and very little is left:
+
+$$
+\frac{\partial L}{\partial z} = p - y
+$$
+
+It is the prediction minus the target, the miss from lesson 4. For our neuron it is 0.9975 − 0, about 200 times the pull of squared error.
+
+<Details summary="Show why the flat part cancels">
+One neuron gives $p$ to yes and $1 - p$ to no. The slope of the sigmoid is $p(1 - p)$.
+
+If the label is 0, the loss is $-\ln(1 - p)$. Its slope with respect to $p$ is $1 / (1 - p)$. Multiply by $p(1 - p)$, and $p$ is left, which is $p - 0$.
+
+If the label is 1, the loss is $-\ln(p)$. Its slope is $-1 / p$. Multiply by $p(1 - p)$, and $-(1 - p)$ is left, which is $p - 1$.
+
+For softmax, start from the loss of one row. The logarithm of a fraction is a difference, so the loss is the logarithm of the total, $\ln(e^{z_1} + \dots + e^{z_K})$, minus the score of the true class. By the chain rule, the slope of the first part at $z_k$ is $e^{z_k}$ divided by the total, and that is $p_k$. The second part has a slope of −1 at the true class and 0 at the others. Together this is $p_k - y_k$, where $y_k$ is 1 for the true class and 0 for the rest.
+
+You do not have to take that on trust. Further down, the lab compares it with the slope that the framework finds.
+</Details>
+
+The lab takes 50 steps with each loss, at the same rate:
+
+<LabCode region="loss" />
+
+<LabOutput region="loss" />
+
+Squared error moves the score from 6 to 5.72, and the neuron is still 99.7% sure of its mistake. Cross-entropy takes it to −3.74, and the neuron has changed its mind.
+
+With several classes, write the label as a list as well: virginica becomes (0, 0, 1). This is called <Term id="one-hot-encoding">one-hot encoding</Term> and it lets you subtract the target from the probabilities. For our iris the misses are 0.090, 0.665 and −0.755. The neuron for versicolor was too sure and gets pushed down. The one for virginica gets pulled up, hardest of all.
+
+From the score to the weights little is new. The slope of a weight is the average of miss times input, as in lesson 4. Only the factor 2 is gone, because it came from the square.
+
+<PyRunner exercise="one-neuron" />
+
+<KeyIdea>
+With cross-entropy, the slope at each score is prediction minus target. The larger the mistake, the harder the pull.
+</KeyIdea>
+
+<QuickCheck id="q-slope" />
+
+## Train the whole layer
+
+Everything is in place: scores, softmax, cross-entropy, and a slope that you know by heart. This time all four measurements go in, scaled as in lesson 4, and 45 flowers stay out of training.
+
+<LabCode region="train" />
+
+<LabOutput region="train" />
+
+Read the output from the top. Our slopes and the framework's differ by less than a millionth. The loss starts at 1.0986, which is ln(3), because weights of zero know nothing. After 300 steps it is 0.086. Of the 45 held-out flowers, 42 are right, which is 0.93. Always answering setosa, the most common kind among the training flowers, gets 0.22.
+
+The last line goes back to the giants. A layer with two neurons, trained on all 100 made-up flowers, cuts at 4.92 cm again and gets none of them wrong. It can give a giant a probability of nearly 1, and from then on the giant hardly pulls.
+
+What did the layer learn? With petal length and width alone, you can draw it:
+
+<LabCode region="boundary" />
+
+<LabOutput region="boundary" />
+
+Each area belongs to the neuron with the highest score, and the border between two areas is where two neurons tie. Two weighted sums are equal along a straight line, so every border here is straight. The setosas are fenced off cleanly. Between the other two kinds, a few flowers lie across the border.
+
+<Fact id="two-irises" />
+
+## Hand the raw scores to the loss
+
+You will rarely write softmax and cross-entropy yourself again. Both frameworks have a loss that does both at once and avoids the overflow. So the last layer of your model should give raw scores, with no softmax behind it. The catch is that the two frameworks assume different things:
+
+- PyTorch's `CrossEntropyLoss` always expects raw scores. If your model already applies softmax, it is applied twice.
+- Keras losses expect probabilities, unless you say `from_logits=True`. If you forget it, raw scores are read as if they were probabilities.
+
+Neither mistake raises an error. The lab makes each one on purpose, in the framework where it happens:
+
+<LabCode region="loss_pairing" />
+
+<LabOutput region="loss_pairing" />
+
+Open both tabs and compare. In PyTorch, softmax twice ends at 0.130 when the right loss judges it, instead of 0.085. The held-out score barely changes, so accuracy would not warn you. The reported loss of 0.631 does. Probabilities are never more than 1 apart, so after a second softmax even a perfect answer gets no more than 0.576, and costs 0.55.
+
+In Keras it is worse. The loss cuts off every score below 0 or above 1, and a score that is cut off has no slope. This run ends at 0.874, with 0.60 of the held-out flowers right instead of 0.93.
+
+<Callout type="debug" title="Look at the very first loss">
+Print the loss before the first step. With $K$ classes it should be near ln($K$). If it is far above, the model starts out sure and wrong, and the inputs or the first weights are too large, or the loss is reading the wrong kind of numbers.
+</Callout>
+
+The end of the output shows two more choices. A label can be a class number, such as 2, or a one-hot row, and the loss is the same. And sometimes several labels are true at once. A photo can show snow **and** a lake. Softmax would make the two compete for one total of 1. Give each label a sigmoid of its own instead, and every answer is a separate yes or no.
+
+<Figure
+  name="output-pairings"
+  alt="Three pairings, each with raw scores. One true class with class numbers: CrossEntropyLoss in PyTorch, SparseCategoricalCrossentropy with from_logits=True in Keras. One-hot rows: CrossEntropyLoss and CategoricalCrossentropy. Yes or no, or several true labels: BCEWithLogitsLoss and BinaryCrossentropy."
+  caption="Which loss goes with which labels. In every row, the model gives raw scores."
+/>
+
+<QuickCheck id="q-pairing" />
+
+<Fact id="logistic-belgium" />
+
+## What you can do now, and what is still open
+
+You can build a model that chooses. A layer adds up evidence into scores, softmax turns them into probabilities, and cross-entropy charges for what the truth did not get. The 20 giants do no harm any more, because a flower that is clearly right has almost no slope left.
+
+Before you train a classifier, ask yourself three things. Can only one label be true, or several? Does the loss know that it gets raw scores? And is the first loss close to ln($K$)?
+
+One thing is worth noticing for later. To find the slopes, you needed the inputs and the probabilities again. A model that wants to learn has to keep the values it worked out on the way forward. [Lesson 7](/lessons/07-backpropagation/) turns that into the method that trains every deep network.
+
+And one limit is left. However long you train it, a single layer draws only straight borders. For irises that is nearly enough. The [next lesson](/lessons/06-hidden-layers/) starts with four points for which it can never work.

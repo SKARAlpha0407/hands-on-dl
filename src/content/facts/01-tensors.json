@@ -1,0 +1,41 @@
+{
+  "lesson": "01-tensors",
+  "facts": [
+    {
+      "id": "black-hole",
+      "title": "Grids of numbers and the first picture of a black hole",
+      "body": "NumPy, which runs the exercises on this page, is the main library for grids of numbers in Python. A paper by its developers names two results from astronomy: the discovery of gravitational waves, and the first imaging of a black hole. NumPy was an important part of the software used for both.",
+      "source": {
+        "title": "Harris and others, Array Programming with NumPy (2020)",
+        "url": "https://arxiv.org/abs/2006.10256"
+      }
+    },
+    {
+      "id": "sylvester-matrix",
+      "title": "An oblong arrangement of terms",
+      "body": "The first person to call such a table a matrix was the mathematician Sylvester, in 1850. He defined it as an oblong arrangement of terms. Soon after, back in England, he worked as a lawyer and met Cayley, a fellow lawyer who shared his interest in mathematics. In 1858 Cayley published the first abstract definition of a matrix.",
+      "source": {
+        "title": "MacTutor History of Mathematics, Matrices and determinants",
+        "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/"
+      }
+    },
+    {
+      "id": "fewer-multiplications",
+      "title": "The school method was not the best one",
+      "body": "Multiplying two 2 × 2 tables takes 8 multiplications the way you learn it. In 1969 Volker Strassen found a way with 7, which surprised mathematicians. In 2022 a program called AlphaTensor went on searching. For a 4 × 5 table times a 5 × 5 table, the school method needs 100 multiplications. People had found a way with 80, and the program found one with 76.",
+      "source": {
+        "title": "Google DeepMind, Discovering novel algorithms with AlphaTensor",
+        "url": "https://deepmind.google/discover/blog/discovering-novel-algorithms-with-alphatensor/"
+      }
+    },
+    {
+      "id": "ariane-5",
+      "title": "A rocket lost to a data type",
+      "body": "On 4 June 1996 the first Ariane 5 rocket veered off its path after about 37 seconds, broke up and exploded. Its guidance software had tried to turn a 64-bit floating point number into a 16-bit whole number, and the value was too large to fit. The inquiry board noted that this part of the software served no purpose once the rocket had lifted off.",
+      "source": {
+        "title": "Ariane 5, Flight 501 Failure, Report by the Inquiry Board (1996)",
+        "url": "https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html"
+      }
+    }
+  ]
+}

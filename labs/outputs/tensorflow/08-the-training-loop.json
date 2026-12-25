@@ -1,0 +1,75 @@
+{
+  "id": "08-the-training-loop",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/08-the-training-loop.py",
+  "source_sha256": "75f313861f097fad5142a8e07d97a6b10db1e115e874084e548e5866cf91cd30",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 11.0,
+  "regions": {
+    "data": {
+      "stdout": "1257 pictures to train on, 540 held out\n",
+      "figures": [],
+      "seconds": 9.23
+    },
+    "batches": {
+      "stdout": "40 batches: 39 of 32 rows, the last one of 9\n20 files, first batch (8, 64), labels [8, 2, 0, 7, 6, 9, 7, 4]\nlargest difference from the original pixels: 0.0020\n",
+      "figures": [],
+      "seconds": 0.2
+    },
+    "module": {
+      "stdout": "hidden/kernel  (64, 32)\nhidden/bias    (32,)\nout/kernel     (32, 10)\nout/bias       (10,)\nparameters: 2410\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "train_step": {
+      "stdout": "a clueless model scores about ln(10) = 2.303\nstep 1: loss 2.398\nstep 2: loss 2.289\nstep 3: loss 2.207\nstep 1 was -0.1 x gradient, within 3e-08\nit moved 1,476 of the 2,048 weights of the first layer\npixels that are blank in all 32 pictures: 12\ngradient again: A non-persistent GradientTape can only be used to compute one set of gradients\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "train": {
+      "stdout": "five passes over the data   steps   loss at first 2.40\none batch with every row        5   loss at the end 2.18\nbatches of 32                 200   loss at the end 0.37\ntimes that the Python code of the step was traced: 1 2\nthe weights are on device:CPU:0\n",
+      "figures": [],
+      "seconds": 0.23
+    },
+    "matches_numpy": {
+      "stdout": "step    NumPy  TensorFlow\n   1  2.43474  2.43474\n   2  2.44624  2.44624\n  10  2.04167  2.04167\n 100  0.67036  0.67036\nlargest gap in 100 steps: 2e-07\n",
+      "figures": [],
+      "seconds": 0.24
+    },
+    "stale_gradients": {
+      "stdout": "the slope is 6, and the pile says 6.0 12.0 18.0 | after clearing: 6.0\ncleared        lowest loss 0.16, last ten steps 0.36\nnever cleared  lowest loss 0.26, last ten steps 1.40\n",
+      "figures": [
+        {
+          "file": "stale_gradients-1.png",
+          "alt": "One line sinks steadily. The other falls faster at first, then jumps up again and again. The chart ends at a loss of 6. Without clearing, the loss soon jumps up. Horizontal axis: step, vertical axis: loss of the batch.",
+          "sha256": "ee932284e47f8bb84c71f45c116bc3a06288f7299000cce94e8248e82ec50bd1"
+        }
+      ],
+      "seconds": 0.45
+    },
+    "evaluate": {
+      "stdout": "held-out loss 0.3766 in batches, 0.3766 with all rows at once\nheld-out accuracy 0.92, never cleared 0.49\nweights that moved during evaluation: 0\none more layer, 20 epochs: held-out accuracy 0.96\n",
+      "figures": [],
+      "seconds": 0.57
+    },
+    "save_load": {
+      "stdout": "same scores before loading: False\nsame scores after loading:  True\nin the file: hidden/kernel hidden/bias out/kernel out/bias\n",
+      "figures": [],
+      "seconds": 0.05
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "2bedc027d2c2e46b44c54313e75c7f71b321c7391120ffa74dd46cc3283cfd69"
+}

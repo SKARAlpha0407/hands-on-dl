@@ -1,0 +1,275 @@
+---
+id: 02-maths-you-need
+order: 2
+part: base-camp
+title: "The maths you need: slopes and small nudges"
+summary: "Build the one piece of calculus this course depends on: how much an output moves when you nudge an input, and how nudges combine."
+minutes: 75
+objectives:
+  - Estimate the slope of a curve by nudging its input
+  - Use the slope rules for sums, products and powers on short functions
+  - Find each partial slope of a function with two inputs and collect them into a gradient
+  - Follow a nudge through two chained functions by multiplying slopes
+  - Read exp, log, mean and sum notation in a formula
+prerequisites: [01-tensors]
+game: tangent-ranger
+hasLab: true
+sources:
+  - title: "Baydin and others: Automatic differentiation in machine learning, a survey (2015)"
+    url: https://arxiv.org/abs/1502.05767
+  - title: "Stanford CS231n course notes: gradient checks"
+    url: https://cs231n.github.io/neural-networks-3/
+  - title: "PyTorch documentation: autograd mechanics"
+    url: https://docs.pytorch.org/docs/2.16/notes/autograd.html
+  - title: "TensorFlow guide: automatic differentiation"
+    url: https://www.tensorflow.org/guide/autodiff
+---
+
+## A blindfold and ten knobs
+
+Here is a game. You are blindfolded in front of a box with one knob, which turns from 0 to 10. A friend watches a meter and reads out a number, the loss. It is 0 when the knob is in the right place, and it grows the further off you are.
+
+You turn the knob to 1,000 random places and keep the best one. That works very well. Now your friend brings a box with two knobs, and then one with ten. You still hear only one number for all of them together.
+
+<LabCode region="blind_search" />
+
+<LabOutput region="blind_search" />
+
+With one knob, 94 of the 1,000 guesses land within half a unit of the right place. With two knobs, 8 do. With ten knobs, none do, and in the best guess one knob is still 2.39 off.
+
+More patience will not save you. About one guess in ten is close for one knob. For two knobs, both have to be close at once, which is one in a hundred. For ten knobs it is one in ten billion. The model in [lesson 0](/lessons/00-start-here/) had 2,410 knobs.
+
+So stop guessing, and use your ears. Turn one knob by a hair and listen: does the number go up or down, and by how much? That small question is all the calculus you need for this course.
+
+## Nudge the input, watch the output
+
+A <Term id="function">function</Term> is a machine: a number goes in, and a number comes out. Take an ice cube. The side of the cube goes in, and its volume comes out. A side of 2 cm gives 2 × 2 × 2 = 8 cm³. A model is a machine too, and so is the loss.
+
+How strongly does the output react to the input? Nudge the input a little, and divide the change in the output by the change in the input. The result is the <Term id="slope">slope</Term> of the machine at that place.
+
+<Figure
+  name="nudge"
+  alt="The curve of the volume of an ice cube against its side. From the point at 2 cm, one reading is taken 1 cm to the left, where the volume is 1, and one 1 cm to the right, where it is 27. The input moved by 2 cm and the output by 26, so the slope is about 13."
+  caption="Two readings around the place where you stand give an estimate of the slope there."
+/>
+
+A positive slope means that the output rises with the input. A negative slope means that it falls. A slope of 0 means that the output stays where it is, at least for a small nudge.
+
+As a formula, with $f$ for the machine, $x$ for the input and the Greek letter $\varepsilon$ (epsilon) for the size of the nudge:
+
+$$
+\text{slope at } x \approx \frac{f(x + \varepsilon) - f(x - \varepsilon)}{2\varepsilon}
+$$
+
+The two readings are $2\varepsilon$ apart, which is where the 2 comes from. For the ice cube with a nudge of 1, that is (27 − 1) ÷ 2 = 13. A slope that you measure like this is called a <Term id="numerical-gradient">numerical gradient</Term> in the books.
+
+<LabCode region="nudge" />
+
+<LabOutput region="nudge" />
+
+The estimates settle on 12. So a small change of the side, say 0.001 cm, changes the volume by about 12 times as much, 0.012 cm³. A whole extra centimetre is not small: it adds 19. The column "up only" compares the place itself with one reading above it, and it gets there far more slowly. The curve bends upwards, so a reading above is always a bit too high. A reading below errs the other way, and most of the two errors cancels out. That is worth one extra reading.
+
+<PyRunner exercise="numerical-slope" />
+
+<QuickCheck id="q-two-readings" />
+
+<Fact id="babbage-engine" />
+
+## Every smooth curve is straight up close
+
+Why does one number describe a curve at all? A curve is steeper in some places than in others. But look at a small piece of it, and then at a smaller one:
+
+<Figure
+  name="zoom-to-line"
+  alt="Three pictures of the same curve around a side of 2 cm, with a straight line of slope 12 through the point. Over 1 cm each way, curve and line part clearly. Over 0.1 cm they almost touch. Over 0.01 cm you cannot tell them apart."
+  caption="The dashed line has a slope of 12. The closer you look, the less the curve bends away from it."
+/>
+
+Up close, the curve and the line are the same for all practical purposes. The slope of that line is the exact slope of the curve at this point. Other books call it the <Term id="derivative">derivative</Term> and write it as $f'(x)$ or $\frac{df}{dx}$. We will go on saying slope.
+
+This is also what makes a slope useful: it predicts. If the side grows from 2 to 2.01 cm, the volume should grow by about 12 × 0.01 = 0.12. The true change is 0.1206.
+
+Train your eye in this game. On the third hill, fog hides the ground, and you get two heights: one at your boots, and one a nudge further east. The fourth hill asks a question that the next section answers.
+
+<Game slug="tangent-ranger" />
+
+## How small should a nudge be?
+
+If a smaller nudge gives a better line, then the smallest nudge should be best. Try it. Computers often store a number as `float32`, which keeps about seven digits. `float64` keeps about sixteen. In the output, `1e-05` is how code writes 0.00001, with the 1 in the fifth place after the point.
+
+<LabCode region="nudge_size" />
+
+<LabOutput region="nudge_size" />
+
+In `float32` the estimate gets better, then worse, and at a nudge of 0.00000001 it is 0. The computer cannot store 2.00000001 with seven digits. It stores 2, so both readings are the same, and their difference is nothing.
+
+The trouble begins long before that. At a nudge of 0.000001, the two volumes are 8.000012 and 7.999988. They are so close that their difference, 0.000024, sits in the last two of the seven digits, and those are the least certain.
+
+The chart squeezes both axes, so that each mark stands for a number 100 times smaller or larger than the next. $10^{-4}$ is 0.0001. Each curve is a tug of war. A large nudge suffers from the bend of the curve, and a tiny one from rounding. For this machine the best compromise is about 0.01 in `float32` and about 0.00001 in `float64`.
+
+So here is a rule for the rest of the course: measure slopes in `float64`, with a nudge of about 0.00001. Networks usually train in `float32`, but a measurement needs more digits than a training step.
+
+<Callout type="history" title="When rounding cost lives">
+On 25 February 1991 a Patriot missile battery in Dhahran failed to track an incoming missile, and 28 American soldiers died. Its clock counted tenths of a second, and its computer had only 24 bits to convert that count. The inaccuracy grew with every hour, and the battery had been running for over 100 hours. Corrected software arrived the next day. The [US General Accounting Office](https://www.gao.gov/assets/imtec-92-26.pdf) told the story in its report of 1992.
+</Callout>
+
+## Rules instead of measurements
+
+For many machines you can write the exact slope down, because somebody worked out a rule long ago. You need surprisingly few:
+
+| Machine | Its slope | In words |
+|---|---|---|
+| $5$ | $0$ | A constant does not react |
+| $5x$ | $5$ | Each unit adds 5 |
+| $x^3$ | $3x^2$ | Power: bring it down in front, then lower it by 1 |
+| $5 \times f(x)$ | $5 \times f'(x)$ | Factor: it stays in front |
+| $f(x) + g(x)$ | $f'(x) + g'(x)$ | Sum: add the slopes |
+| $f(x) \times g(x)$ | $f'(x)\,g(x) + f(x)\,g'(x)$ | Product: each part takes a turn |
+
+The power rule gives the ice cube a slope of 3 × 2² = 12, which is the number that the nudges settled on. Add $5x$ to it, and the slope at 2 becomes 12 + 5 = 17.
+
+The product rule looks odd at first, so test it on something you know. The volume $x^3$ is also $x^2 \times x$. The slope of $x^2$ is $2x$, and the slope of $x$ is 1. The rule gives $2x \times x + x^2 \times 1$, which at 2 is 8 + 4 = 12 again. Multiplying the two slopes would give 2 × 2 × 1 = 4, and that is a common mistake.
+
+<QuickCheck id="q-rules" />
+
+### Two more machines: exp and log
+
+You will meet two special machines again and again. The first is $\exp(x)$, also written $e^x$. The number $e$ is about 2.718, and $\exp(2) = e \times e \approx 7.389$. It has a remarkable property: its slope is equal to its own value. The higher it is, the faster it climbs.
+
+The second is the <Term id="logarithm">logarithm</Term> $\ln(x)$, which undoes exp: $\ln(7.389) \approx 2$. Code calls it `log`. Its slope is $1/x$.
+
+<LabCode region="exact_rules" />
+
+<LabOutput region="exact_rules" />
+
+Five machines, and rule and nudge agree on all of them. The last two lines show why people who train models are so fond of logarithms. Multiply 200 chances of one half, and the true answer has 60 zeros after the point. That is too small for `float32`, so it stores 0, and everything you knew is lost. Logarithms turn a product into a sum:
+
+$$
+\ln(a \times b) = \ln(a) + \ln(b)
+$$
+
+With 2 and 3: ln(2) + ln(3) = 0.693 + 1.099 = 1.792, and that is ln(6). The sum of the 200 logarithms is −138.6, which is no trouble to store.
+
+<Fact id="napier-laplace" />
+
+### Reading a formula with a big sigma
+
+One more sign, and you can read most formulas in this course. $\sum$ is a Greek capital "sigma" and stands for "add these up". The small text says what to count: $\sum_{i=1}^{n} x_i$ is $x_1 + x_2$ and so on, up to $x_n$. Divide by $n$, and you have the mean. For 3, 5 and 10 the sum is 18 and the mean is 6.
+
+Now read this one from the inside out:
+
+$$
+-\frac{1}{n} \sum_{i=1}^{n} \ln(p_i)
+$$
+
+Take the logarithm of every $p$, add them up, divide by how many there are, and flip the sign. With 0.5 and 0.25, the logarithms are −0.693 and −1.386. Their sum is −2.079, half of that is −1.040, and the result is 1.040. In [lesson 5](/lessons/05-neurons-and-classification/) this formula will score a model that gives chances.
+
+<QuickCheck id="q-read-formula" />
+
+## Several inputs: one slope for each
+
+Back to the box with the knobs. A machine with several inputs has no single slope, because it can react strongly to one input and weakly to another. So ask about one input at a time. Nudge it, and hold all the others still. The answer is called a <Term id="partial-derivative">partial slope</Term> or partial derivative, and it is written with a curly d.
+
+Take $f(a, b) = a^2 + ab + 2b^2$ at the point $a = 2$, $b = 1$. Its value there is 4 + 2 + 2 = 8. For the slope of $a$, treat $b$ as a constant. Then $a^2$ has the slope $2a$, $ab$ has the slope $b$, as $5x$ has the slope 5, and $2b^2$ does not react at all. For the slope of $b$, hold $a$ still in the same way:
+
+$$
+\frac{\partial f}{\partial a} = 2a + b = 5 \qquad \frac{\partial f}{\partial b} = a + 4b = 6
+$$
+
+Put both slopes in a list, (5, 6), and you have the <Term id="gradient">gradient</Term> of the function at this point. The word sounds grand, but it means no more than that: the list of all the slopes, one for each input.
+
+<PyRunner exercise="gradient-two-inputs" />
+
+<Fact id="curly-d" />
+
+### Let the framework do it
+
+PyTorch and TensorFlow can work out a gradient without nudging anything. For now, treat this as a calculator: you put in a machine and a place, and you get exact slopes back. The next code asks for the slopes of all ten knobs in the game, while each of them stands at 5, and compares them with nudges.
+
+<LabCode region="framework_slope" />
+
+<LabOutput region="framework_slope" />
+
+Look at the last column. At the start of this lesson, 1,000 guesses told you almost nothing about ten knobs. Now every knob comes with an instruction. A positive slope says that the loss would rise if you turned this knob up, so turn it down. A negative slope says the opposite. The price was 20 readings with nudges, two for each knob, or a single call to the framework.
+
+<KeyIdea>
+The gradient tells you, for every input at once, which way to turn it and how much it matters.
+</KeyIdea>
+
+### The gradient as an arrow
+
+With two inputs you can draw all this on a map. The place is a point, and the output is the height of the ground. A contour line joins places of equal height. The gradient (5, 6) is an arrow: 5 to the right for each 6 up. Our two pictures draw it shorter than that, so that it fits, but in the right direction.
+
+<Figure
+  name="gradient-on-contours"
+  alt="A map with oval contour lines around a lowest point. From the point a = 2, b = 1 an arrow leaves the contour line at a right angle. It is made of a slope of 5 for a and a slope of 6 for b."
+  caption="Follow a contour line and the height stays the same. The arrow crosses it at a right angle."
+/>
+
+The lab puts this to the test. It takes a short step in each of 360 directions, always of the same length, and notes how far it climbs:
+
+<LabCode region="contours" />
+
+<LabOutput region="contours" />
+
+The steepest climb is at 50 degrees, which is where the arrow points. The steepest fall is on the opposite side, at 230 degrees. At a right angle to the arrow the height hardly changes, because there you walk along the contour line.
+
+Training wants the loss to go down. So it will walk against this arrow, and that is what [lesson 4](/lessons/04-gradient-descent/) is about.
+
+<QuickCheck id="q-gradient" />
+
+## Machines in a chain
+
+Most machines you care about are several small ones in a row. Water freezes onto our ice cube, and its side grows by half a centimetre each hour. (We made that up.) After 4 hours the side is 2 cm, and the volume follows from the side. How fast does the volume grow for each hour?
+
+Follow a nudge through the chain:
+
+<Figure
+  name="chain-of-machines"
+  alt="Two boxes in a row. Time, 4 hours, goes into the first box and a side of 2 cm comes out. The side goes into the second box and a volume of 8 comes out. A nudge of 0.01 hours becomes 0.005 cm, then about 0.06 cubic centimetres. The slopes 0.5 and 12 multiply to 6."
+  caption="A nudge travels from left to right, and each machine stretches or shrinks it by its own slope."
+/>
+
+The first machine halves the nudge, and the second makes it 12 times larger. Together they make it 0.5 × 12 = 6 times larger. So the slope of a chain is the product of the slopes of its links. This is the <Term id="chain-rule">chain rule</Term> of calculus, and it may be the most useful line in this lesson:
+
+$$
+\text{whole slope} = \text{slope 1} \times \text{slope 2}
+$$
+
+Watch where you measure. The second slope is 12 because the second machine receives 2 cm. It never sees the 4 hours. The slope of $x^3$ at 4 would be 48, and the wrong answer would be 24.
+
+The lab adds a third link, from volume to weight. One cubic centimetre of ice weighs about 0.9 grams.
+
+<LabCode region="chain" />
+
+<LabOutput region="chain" />
+
+0.5 × 12 × 0.9 = 5.4 grams for each hour. A nudge through the whole chain says the same, and so does the framework.
+
+<PyRunner exercise="two-link-chain" />
+
+<KeyIdea>
+In a chain, slopes multiply. A network is a long chain, so this rule is what makes training possible.
+</KeyIdea>
+
+<QuickCheck id="q-chain" />
+
+### What the calculator does inside
+
+Now you can guess how a framework finds exact slopes. It writes down every small operation that your code carries out: a square, a sum, a multiplication. It has a rule for the slope of each one, and it multiplies them along the chain. This is <Term id="automatic-differentiation">automatic differentiation</Term> and it uses no nudges at all.
+
+[Lesson 7](/lessons/07-backpropagation/) opens the box and builds one by hand. Until then it stays a calculator, but one that you can test. Compare its slopes, or your own, with slopes from nudges, and you have made a <Term id="gradient-check">gradient check</Term> of the kind that you will write in the assignment. Keep it: lesson 7 uses it again.
+
+<Callout type="pitfall" title="A nudge cannot see a corner">
+All of this assumes a smooth curve. At a sharp corner, one reading lands on each side, and the estimate mixes two slopes. When a gradient check complains about a single place, look for a corner there before you look for a mistake.
+</Callout>
+
+## What you can do now, and what is still open
+
+Go back to the box with ten knobs. Every knob stands at 5, and the first slope is 2. For this loss, the slope is twice the distance to the right place. So the knob is 2 ÷ 2 = 1 too high, and it belongs at 4. Do the same for the other nine, and you win the game with 20 readings, where 1,000 guesses failed.
+
+That last trick worked because we knew the exact shape of the loss. Usually you do not. Then the slope still tells you the direction, but not how far to turn.
+
+Before you use a slope, ask yourself three things. Which input did I nudge, and did the others stay still? At which place did I measure it? Is the nudge small enough for the curve, and large enough for the digits?
+
+How far to turn is the question of [lesson 4](/lessons/04-gradient-descent/). Before that you need something worth improving. In [lesson 3](/lessons/03-linear-regression/) you build your first model, and find out where its loss comes from.

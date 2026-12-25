@@ -1,0 +1,41 @@
+{
+  "lesson": "07-backpropagation",
+  "terms": [
+    {
+      "id": "backpropagation",
+      "term": "Backpropagation",
+      "short": "Finding the slope of the loss for every weight in one sweep from the loss back to the input. It multiplies local slopes along each path and adds where paths meet.",
+      "also": ["backprop"]
+    },
+    {
+      "id": "computational-graph",
+      "term": "Computational graph",
+      "short": "A calculation drawn as a map of small operations, with arrows that show which result goes into which operation.",
+      "also": ["computation graph", "compute graph"]
+    },
+    {
+      "id": "local-slope",
+      "term": "Local slope",
+      "short": "The slope of one small operation on its own: how far its output moves when one of its inputs moves.",
+      "also": ["local gradient", "local derivative"]
+    },
+    {
+      "id": "backward-pass",
+      "term": "Backward pass",
+      "short": "The walk through a network from the loss back to the input. It reuses the values that the forward pass stored, and it leaves a gradient for every weight.",
+      "also": ["reverse pass"]
+    },
+    {
+      "id": "topological-order",
+      "term": "Topological order",
+      "short": "An order in which every operation comes after the ones it depends on. The backward pass follows it in reverse, so that every gradient is complete before it is used.",
+      "also": ["topological sort"]
+    },
+    {
+      "id": "reverse-mode",
+      "term": "Reverse mode",
+      "short": "Automatic differentiation that starts at the output and works back. One pass gives the slopes for all inputs, which suits a loss: a single output and many weights.",
+      "also": ["reverse-mode autodiff"]
+    }
+  ]
+}

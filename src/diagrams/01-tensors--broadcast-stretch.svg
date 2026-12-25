@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 416">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .n { font-family: var(--font-code); font-size: 17px; text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .cell { stroke: var(--ink-2); stroke-width: 1.25; }
+  .ghost { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .axis { fill: none; stroke: var(--water); stroke-width: 2.5; }
+  .trace { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs>
+  <marker id="broadcastw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="broadcastr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+  <marker id="broadcastk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker>
+</defs>
+<text x="8" y="26" class="strong">Line the shapes up from the right</text>
+<text x="8" y="71" class="code">tens</text>
+<rect x="110" y="44" width="40" height="40" class="cell" fill="var(--bg)"/><text x="130" y="70" class="n ">3</text>
+<rect x="154" y="44" width="40" height="40" class="cell" fill="var(--land)"/><text x="174" y="70" class="n ">1</text>
+<text x="8" y="117" class="code">ones</text>
+<rect x="110" y="90" width="40" height="40" class="ghost"/>
+<rect x="154" y="90" width="40" height="40" class="cell" fill="var(--bg)"/><text x="174" y="116" class="n ">4</text>
+<text x="8" y="175" class="code">result</text>
+<rect x="110" y="148" width="40" height="40" class="cell" fill="var(--bg)"/><text x="130" y="174" class="n ">3</text>
+<rect x="154" y="148" width="40" height="40" class="cell" fill="var(--bg)"/><text x="174" y="174" class="n ">4</text>
+<path class="lead" d="M8 139H194"/>
+<text x="214" y="71">size 1 can stretch</text>
+<text x="214" y="117">a missing axis counts as size 1</text>
+<text x="214" y="175">3 rows, 4 columns</text>
+<text x="8" y="238" class="code">tens (3, 1)</text>
+<rect x="8" y="252" width="42" height="42" class="cell" fill="var(--land)"/><text x="29" y="279" class="n ">10</text>
+<rect x="50" y="252" width="42" height="42" class="ghost"/><text x="71" y="279" class="n soft">10</text>
+<rect x="92" y="252" width="42" height="42" class="ghost"/><text x="113" y="279" class="n soft">10</text>
+<rect x="134" y="252" width="42" height="42" class="ghost"/><text x="155" y="279" class="n soft">10</text>
+<rect x="8" y="294" width="42" height="42" class="cell" fill="var(--land)"/><text x="29" y="321" class="n ">20</text>
+<rect x="50" y="294" width="42" height="42" class="ghost"/><text x="71" y="321" class="n soft">20</text>
+<rect x="92" y="294" width="42" height="42" class="ghost"/><text x="113" y="321" class="n soft">20</text>
+<rect x="134" y="294" width="42" height="42" class="ghost"/><text x="155" y="321" class="n soft">20</text>
+<rect x="8" y="336" width="42" height="42" class="cell" fill="var(--land)"/><text x="29" y="363" class="n ">30</text>
+<rect x="50" y="336" width="42" height="42" class="ghost"/><text x="71" y="363" class="n soft">30</text>
+<rect x="92" y="336" width="42" height="42" class="ghost"/><text x="113" y="363" class="n soft">30</text>
+<rect x="134" y="336" width="42" height="42" class="ghost"/><text x="155" y="363" class="n soft">30</text>
+<text x="207" y="322" class="strong" text-anchor="middle">+</text>
+<text x="238" y="238" class="code">ones (4,)</text>
+<rect x="238" y="252" width="42" height="42" class="cell" fill="var(--water-soft)"/><text x="259" y="279" class="n ">1</text>
+<rect x="280" y="252" width="42" height="42" class="cell" fill="var(--water-soft)"/><text x="301" y="279" class="n ">2</text>
+<rect x="322" y="252" width="42" height="42" class="cell" fill="var(--water-soft)"/><text x="343" y="279" class="n ">3</text>
+<rect x="364" y="252" width="42" height="42" class="cell" fill="var(--water-soft)"/><text x="385" y="279" class="n ">4</text>
+<rect x="238" y="294" width="42" height="42" class="ghost"/><text x="259" y="321" class="n soft">1</text>
+<rect x="280" y="294" width="42" height="42" class="ghost"/><text x="301" y="321" class="n soft">2</text>
+<rect x="322" y="294" width="42" height="42" class="ghost"/><text x="343" y="321" class="n soft">3</text>
+<rect x="364" y="294" width="42" height="42" class="ghost"/><text x="385" y="321" class="n soft">4</text>
+<rect x="238" y="336" width="42" height="42" class="ghost"/><text x="259" y="363" class="n soft">1</text>
+<rect x="280" y="336" width="42" height="42" class="ghost"/><text x="301" y="363" class="n soft">2</text>
+<rect x="322" y="336" width="42" height="42" class="ghost"/><text x="343" y="363" class="n soft">3</text>
+<rect x="364" y="336" width="42" height="42" class="ghost"/><text x="385" y="363" class="n soft">4</text>
+<text x="437" y="322" class="strong" text-anchor="middle">=</text>
+<text x="468" y="238" class="code">result (3, 4)</text>
+<rect x="468" y="252" width="42" height="42" class="cell" fill="var(--bg)"/><text x="489" y="279" class="n ">11</text>
+<rect x="510" y="252" width="42" height="42" class="cell" fill="var(--bg)"/><text x="531" y="279" class="n ">12</text>
+<rect x="552" y="252" width="42" height="42" class="cell" fill="var(--bg)"/><text x="573" y="279" class="n ">13</text>
+<rect x="594" y="252" width="42" height="42" class="cell" fill="var(--bg)"/><text x="615" y="279" class="n ">14</text>
+<rect x="468" y="294" width="42" height="42" class="cell" fill="var(--bg)"/><text x="489" y="321" class="n ">21</text>
+<rect x="510" y="294" width="42" height="42" class="cell" fill="var(--bg)"/><text x="531" y="321" class="n ">22</text>
+<rect x="552" y="294" width="42" height="42" class="cell" fill="var(--bg)"/><text x="573" y="321" class="n ">23</text>
+<rect x="594" y="294" width="42" height="42" class="cell" fill="var(--bg)"/><text x="615" y="321" class="n ">24</text>
+<rect x="468" y="336" width="42" height="42" class="cell" fill="var(--bg)"/><text x="489" y="363" class="n ">31</text>
+<rect x="510" y="336" width="42" height="42" class="cell" fill="var(--bg)"/><text x="531" y="363" class="n ">32</text>
+<rect x="552" y="336" width="42" height="42" class="cell" fill="var(--bg)"/><text x="573" y="363" class="n ">33</text>
+<rect x="594" y="336" width="42" height="42" class="cell" fill="var(--bg)"/><text x="615" y="363" class="n ">34</text>
+<text x="8" y="404" class="soft">Solid cells exist. Dashed cells are the copies that broadcasting pretends to make.</text>
+</svg>

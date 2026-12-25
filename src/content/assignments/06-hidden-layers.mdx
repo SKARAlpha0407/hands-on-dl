@@ -1,0 +1,95 @@
+---
+id: 06-hidden-layers
+title: An MLP from raw matrices
+summary: "Build a multilayer perceptron with nothing but tables of numbers: its start, its forward pass and its training. Then prove that it beats every straight line."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. Each one takes a few minutes.
+
+### 1. Both, either, exactly one
+
+Two inputs are 0 or 1. Choose weights and a bias for one layer, so that its score is above 0 only when both inputs are 1. Then do the same for "at least one input is 1". Why does the same plan fail for "exactly one input is 1"?
+
+<Details summary="Show answer">
+For "both", $x_1 + x_2 - 1.5$ works. The corners (0, 0), (0, 1), (1, 0) and (1, 1) score −1.5, −0.5, −0.5 and 0.5. For "at least one", $x_1 + x_2 - 0.5$ works, with the scores −0.5, 0.5, 0.5 and 1.5. Many other weights are right as well.
+
+For "exactly one", the score would have to go up when the first input is switched on, and down again when the second one follows. A single layer cannot do that. Its weight for an input adds the same amount, whatever the other input is.
+</Details>
+
+### 2. A forward pass by hand
+
+A network has two hidden ReLU units and one score. Unit 1 works out $x_1 - x_2$. Unit 2 works out $2x_1 - 3$. The score is 2 × unit 1 − unit 2 + 1. Find the score of (3, 1) and of (1, 2). Then find a third point with the same score as (1, 2).
+
+<Details summary="Show answer">
+For (3, 1), the units get 2 and 3 before the ReLU, and keep both. The score is 2 × 2 − 3 + 1 = 2.
+
+For (1, 2), they get −1 and −1, and ReLU turns both into 0. All that is left is the bias, so the score is 1.
+
+Every point where both units are silent has the same score of 1, for example (−5, 0) or (0, 7). That part of the map is perfectly flat. Remember this when you wonder why some region of a map has a single colour.
+</Details>
+
+### 3. A bend that nobody meets
+
+Someone trains a network with one hidden ReLU layer. Afterwards, you find that every hidden unit is above 0 for every row of the data. Is the network better than a single layer on this data? What does that say about the place where a fold has to be?
+
+<Details summary="Show answer">
+It is no better. A ReLU that only ever sees positive numbers passes them all on unchanged, so it might as well not be there. The two layers then collapse into one, and you can work out its weights with $W_1 W_2$ and $b_1 W_2 + b_2$.
+
+A fold helps only if it runs through the data, with some points on its flat side and some on its rising side. The bias of a unit decides where its fold lies.
+</Details>
+
+### 4. Where do the parameters sit?
+
+Compare the networks `[2, 64, 2]` and `[2, 16, 16, 2]`. Then double every hidden width in both. Which one grows faster, and why?
+
+<Details summary="Show answer">
+`[2, 64, 2]` has 3 × 64 + 65 × 2 = 192 + 130 = 322 parameters. `[2, 16, 16, 2]` has 3 × 16 + 17 × 16 + 17 × 2 = 48 + 272 + 34 = 354.
+
+With double the width, the first becomes `[2, 128, 2]`, which has 384 + 258 = 642 parameters, about twice as many. The second becomes `[2, 32, 32, 2]`, with 96 + 1,056 + 66 = 1,218, more than three times as many. The table between two hidden layers grows on both sides at once, so it becomes four times as large. In big networks most parameters sit in tables like that one.
+</Details>
+
+### 5. Starting from nothing
+
+Lesson 5 started all weights of a single layer at 0, and it trained well. What happens to a network with a hidden ReLU layer if every weight and every bias starts at 0? Go through the forward pass first, then ask which weights can get a slope.
+
+<Details summary="Show answer">
+Every hidden value is 0, for every row. The last layer therefore multiplies its weights by 0, so nudging one of them changes nothing, and its slope is 0. The weights of the hidden layer reach the loss only through the last layer, whose weights are all 0. So their slopes are 0 as well.
+
+Only the biases of the last layer get a slope. The network learns how common each class is, and never looks at a single input. We ran it to be sure, and all the other slopes were 0.
+</Details>
+
+## Your task
+
+Write five functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+
+- `init_params(sizes, seed)` returns the weights and biases that training starts from.
+- `forward(params, X)` returns the scores, for any number of layers.
+- `collapse(W1, b1, W2, b2)` melts two layers without a bend into one.
+- `count_params(sizes)` counts weights and biases.
+- `train_moons(X, y, seed)` trains a network on two moons and returns it.
+
+You may use the framework's loss and its slopes. Its layers, models and optimisers stay in the box, so the step is yours.
+
+### It is finished when
+
+- every table of weights has the shape (in, out), with small random numbers around 0, and all biases start at 0
+- the same seed gives the same start, and no two layers draw the same numbers
+- the forward pass matches a sum that was done by hand, and a reference with one, two and four layers
+- the collapsed layer gives the same scores as the pair, for random weights and random inputs
+- your trained network gets at least 93% of 1,000 held-out points right, from three different seeds
+- there is no ready-made layer or optimiser in your file
+
+The best straight line gets 87% of these points right, so you cannot pass without a bend. Our own answer has 32 hidden units and reached between 96% and 97% on them, from ten seeds in each framework.
+
+### If you get stuck
+
+Start with `count_params` and `collapse`, because they need no other function. For `forward`, the test called `test_forward_matches_the_sum_by_hand` shows its sum in a comment. If `train_moons` stops near 87%, print the loss every hundred steps. A loss that is still falling needs more steps or a larger rate. A loss that has settled at a poor value needs more hidden units.
+
+## Go further
+
+1. **Buy yourself luck.** Train your network with 2, 4, 8, 16 and 32 hidden units, from ten seeds each, and count how many runs reach 93%. With our answer the counts were 0, 3, 7, 10 and 10. How wide would you make a network that you can train only once?
+2. **Draw the folds.** For every hidden unit, draw the line where it switches on, $w_1 x_1 + w_2 x_2 + b = 0$, on top of the two moons and the boundary. Does the boundary turn where it meets one of these lines? Some units may give 0 for every training point. Take them out, and check that the scores of the training points stay the same.

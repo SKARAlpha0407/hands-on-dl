@@ -1,0 +1,241 @@
+---
+id: 07-backpropagation
+order: 7
+part: engine-room
+title: "Backpropagation: passing the blame back"
+summary: "Work out every weight's share of the error by moving backwards through the network one local slope at a time, then prove that you got it right."
+minutes: 80
+objectives:
+  - Explain why nudging every weight is too slow, using forward-pass counts
+  - Draw a small network as a computational graph
+  - Multiply local slopes backwards, and add them where a value is used twice
+  - Write the backward pass of a two-layer network in matrix form
+  - Verify every gradient with a numerical check
+prerequisites: [02-maths-you-need, 04-gradient-descent, 05-neurons-and-classification, 06-hidden-layers]
+game: blame-relay
+hasLab: true
+sources:
+  - title: "Baydin and others: Automatic differentiation in machine learning, a survey (2015)"
+    url: https://arxiv.org/abs/1502.05767
+  - title: "Andreas Griewank: Who Invented the Reverse Mode of Differentiation? (2012)"
+    url: https://ems.press/content/book-chapter-files/27379?nt=1
+  - title: "PyTorch tutorial: A Gentle Introduction to torch.autograd"
+    url: https://docs.pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html
+  - title: "TensorFlow guide: Introduction to gradients and automatic differentiation"
+    url: https://www.tensorflow.org/guide/autodiff
+---
+
+## The bill for one step
+
+The network that reads handwritten digits in this course is small. It has 64 inputs, 32 hidden units and 10 outputs, which makes 2,410 parameters. To train it, you need the slope of the loss for every one of them.
+
+You know one honest way to get a slope. In [lesson 2](/lessons/02-maths-you-need/) you nudged an input up a little, nudged it down a little, and compared the two outputs. Here an output is the loss, so each of the two readings takes a full trip through the network. Do that for all the parameters, and this is the bill for a single step of training:
+
+<Figure
+  name="cost-comparison"
+  alt="A field of 4,820 dots, one for each forward pass that nudging needs. Below it are two dots, one for a forward pass and one for a backward pass."
+  caption="What one training step costs with each method, for the network with 2,410 parameters."
+/>
+
+One pass over the training digits takes 40 steps, so nudging needs 192,800 forward passes for it. Then you decide to make the network larger. Now there are more weights to nudge, and each trip takes longer as well.
+
+Most of that work is wasted. Nudge a weight in the last layer, and the whole first layer is worked out again, with the same result as before. In [lesson 6](/lessons/06-hidden-layers/) the framework had all the slopes at once, and we asked you to trust it. In this lesson you open that box. You will need two passes instead of 4,820, and you will prove that the answers are right.
+
+<QuickCheck id="q-bill" />
+
+## Follow the blame back
+
+Take the walk from earlier lessons: 2 km, and it took 24 minutes. This time the model has two layers with one weight each. The first weight is 5, the second is 2, and a ReLU sits between them.
+
+The upper half of this picture is the forward pass. It is a <Term id="computational-graph">computational graph</Term> of the model: small operations, joined by the values that pass between them.
+
+<Figure
+  name="graph-forward-backward"
+  alt="Four operations in a row: times 2 km, ReLU, times w2, and the squared miss. The values 5, 10, 10, 20 and 16 run from left to right. Below them the slopes run from right to left: 1, −8, −16, −16 and −32. The second weight, 2, gets a slope of −80."
+  caption="Values go forward, slopes come back."
+/>
+
+The prediction is 20 minutes, which is 4 too low, and the loss is 16. Who is to blame, and how much?
+
+Start at the loss, where the answer is closest. For a squared miss, the slope is 2 × the miss, so the slope at the prediction is 2 × (−4) = −8. It is negative, so a higher prediction would bring the loss down.
+
+Now go one operation back. The prediction is `w2` times `a1`. If `a1` moves by 1, the prediction moves by 2, because `w2` is 2. That number is the <Term id="local-slope">local slope</Term> of the operation, and you find it without looking at the rest of the network. You know from lesson 2 that slopes in a chain multiply. So the slope at `a1` is −8 × 2 = −16.
+
+Carry on in the same way. ReLU let the 10 through unchanged, so its local slope is 1. The first operation multiplies by 2 km, so its local slope is 2. In one line:
+
+$$
+\frac{\partial L}{\partial w_1} = -8 \times 2 \times 1 \times 2 = -32
+$$
+
+On the way you passed the second weight. It was multiplied by `a1`, so its slope is −8 × 10 = −80. No step had to be done twice, because both weights share the −8.
+
+<LabCode region="one_weight" />
+
+<LabOutput region="one_weight" />
+
+Three routes, one answer. Try it against your own sense too: raise `w1` from 5 to 5.01, and the loss should fall by about 0.01 × 32 = 0.32. It goes from 16 to 15.68.
+
+<KeyIdea>
+The slope at any value is the slope one step closer to the loss, times the local slope between them.
+</KeyIdea>
+
+This walk from the loss to the inputs is the <Term id="backward-pass">backward pass</Term> and the whole method is called <Term id="backpropagation">backpropagation</Term> or backprop for short. Look at what it needed: `z1`, `a1` and the miss, which were all worked out on the way forward. That is why a forward pass that will be followed by a backward pass keeps its values.
+
+<PyRunner exercise="single-chain" />
+
+### What ReLU does to the blame
+
+You have met both cases in the exercise. When `z1` is above 0, ReLU passes the slope on unchanged. When `z1` is negative, the unit gives out 0 whatever a small nudge does, so the slope behind it is 0. A unit that was off in the forward pass gets no blame. Exactly at 0 the hinge has a corner and no single slope. Both frameworks use 0 there, and so do we.
+
+<QuickCheck id="q-relu" />
+
+### Why start at the end?
+
+You could multiply the same numbers from left to right. For one weight it makes no difference. But a walk that starts at a weight gives you the slope of that weight only, so you would need 2,410 walks. A walk that starts at the loss passes every weight on its way. Books call it <Term id="reverse-mode">reverse mode</Term> and it suits training so well because there is one loss and there are many weights.
+
+<Fact id="copenhagen-park" />
+
+## When a value is used twice
+
+In a chain, every value has one reader. In a real network, a hidden unit feeds every unit of the next layer. So let `a1` feed two units, with weights 3 and −1, and add their results. The prediction is 30 − 10 = 20, as before.
+
+<Figure
+  name="branch-adds"
+  alt="The value a1 = 10 feeds two units, times 3 and times −1. Their results, 30 and −10, are added to the prediction 20. Going back, the first path brings −24 and the second +8. At a1 they are added to −16."
+  caption="Each path back gives its own answer. The slope at a1 is the sum."
+/>
+
+Two answers come back to `a1`. The first path says −8 × 3 = −24, and the second says −8 × (−1) = +8. Which one is right?
+
+Nudge `a1` up by 0.01 and watch. The first unit moves by +0.03 and the second by −0.01. Both changes reach the prediction at the same moment, so it moves by 0.02. Effects that arrive together add up, and so do their slopes: −24 + 8 = −16.
+
+<LabCode region="branches_add" />
+
+<LabOutput region="branches_add" />
+
+The usual mistake here is quiet. If your code writes `grad_a1 = ...` once for each path, the second line wipes out the first. Nothing crashes, and the slope is wrong. Find that mistake in this code:
+
+<PyRunner exercise="branching-value" />
+
+There is a second rule hidden in the picture. You cannot go back past `a1` until both answers have arrived. The forward pass worked in a <Term id="topological-order">topological order</Term> without a name for it: every operation came after the ones it depends on. Walk that list in reverse, and each value has heard from all its readers when its turn comes.
+
+<KeyIdea>
+Multiply along a path, add where paths meet, and go past a value only when all its readers have reported back.
+</KeyIdea>
+
+<QuickCheck id="q-fork" />
+
+Now carry the numbers yourself. In this game the graph gives you the values, and you bring the slopes home.
+
+<Game slug="blame-relay" />
+
+## From single numbers to tables
+
+Real networks work on whole tables, but no new idea is needed. Begin with one neuron and four walks, which we made up. The columns are distance in km and climb in hundreds of metres.
+
+<LabCode region="one_neuron" />
+
+<LabOutput region="one_neuron" />
+
+Read the small table first. Each walk is a path of its own from the weights to the loss, so each has its own opinion. The third walk took 42 minutes where the model said 36, and it asks for higher weights: −9 and −3. The first walk asks for lower ones. All the walks share the same weights, so their answers are added, column by column: −10 and −1.
+
+The product `X.T @ grad_pred` does both jobs at once. It multiplies every input by the slope of its own row, and adds over the rows. This is the slope formula from [lesson 4](/lessons/04-gradient-descent/), and now you know where it comes from. The bias is added once in each row, so its slope is the plain sum: −3.
+
+### Two layers
+
+For two layers with ReLU between them, you need four moves, and you have seen each of them on single numbers:
+
+- **Weights** get what came in, transposed, times the slope of what went out.
+- **A bias** gets the slope of what went out, added over the rows.
+- **To go back through a layer**, multiply by its weights, transposed: `grad_scores @ W2.T`. For every hidden unit, this adds the paths through all ten outputs.
+- **To go back through ReLU**, multiply by 1 where `z1` is above 0, and by 0 everywhere else.
+
+The start is a result from [lesson 5](/lessons/05-neurons-and-classification/). For cross-entropy, the slope at the raw scores is the probabilities minus the truth. We divide by the number of rows, because the loss is an average.
+
+<LabCode region="two_layers" />
+
+<LabOutput region="two_layers" />
+
+The last line of the output is the gate at work. For these 20 images, 49% of the slopes on their way to the first layer were stopped by a unit that was off.
+
+Look at the shapes as well. A gradient holds one slope for each weight, so it always has the shape of the table it belongs to. That gives you a way to repair a product that you half remember. There is usually one way to line up the tables that gives the right shape.
+
+<Figure
+  name="matrix-shapes"
+  alt="Tables drawn to scale. W1 is 64 by 32, and so is its gradient, made from X transposed, 64 by 20, times grad_z1, 20 by 32. W2 is 32 by 10, and so is its gradient, made from a1 transposed, 32 by 20, times grad_scores, 20 by 10."
+  caption="Every table of weights beside its gradient, for a batch of 20 images. The 20 disappears in the product: that is the sum over the rows."
+/>
+
+<QuickCheck id="q-shape" />
+
+<PyRunner exercise="two-layer-backward" />
+
+<Fact id="freud" />
+
+## Prove it
+
+In six lines of matrix products there are many ways to go slightly wrong: a missing transpose, an average for a sum. So compare them with two other routes, on real digits. First the framework:
+
+<LabCode region="framework_agrees" />
+
+<LabOutput region="framework_agrees" />
+
+The gaps have 16 zeros or more after the point. This is as close as `float64` numbers get.
+
+The framework will not always have your answer ready, for example when you write an operation of your own. The second route works for anything: nudge every weight, and compare. It is the gradient checker from lesson 2. It is slow, but you need it once, on a small batch, and not in every step.
+
+<LabCode region="nudge_check" />
+
+<LabOutput region="nudge_check" />
+
+The left column is our backward pass. Its largest relative error is 0.00002 or less (Python writes that as `2e-05`), which is the limit of the nudges and not a mistake in the slopes. The right column is the same code with one thing forgotten: the slope of ReLU. An error of 1 or 2 means that some slopes are completely wrong.
+
+The table even tells you where to look. `W2` and `b2` are right, and `W1` and `b1` are not. So the mistake happens after the last layer was finished and before the first one was reached.
+
+<Callout type="debug" title="When the checker disagrees with you">
+Use `float64`, because in `float32` the nudges are too rough. Then read the pattern. If every slope is off by the same factor, you forgot to divide by the number of rows. If only the biases are off by that factor, you averaged where you should add. If one single slope is off, its unit may sit right on the corner of ReLU, so try another batch.
+</Callout>
+
+## The new bill
+
+What does a backward pass cost? The lab counts the multiplications in the matrix products, for networks of three sizes.
+
+<LabCode region="cost" />
+
+<LabOutput region="cost" />
+
+The bill for nudging grows with the number of parameters. The bill for the backward pass stays at 1.14 forward passes, however wide the hidden layer is. This count leaves out the smaller work, such as ReLU and the sums. [A survey from 2015](https://arxiv.org/abs/1502.05767) puts the whole job, in both directions, at typically 2 to 3 times the work of the calculation itself, and always below 6 times.
+
+You pay in another way: with memory. `X`, `z1` and `a1` have to be kept for every row of the batch until the backward pass has used them.
+
+<Fact id="flight-paths" />
+
+## Train with it
+
+Now use your backward pass for what it was made for. The data is two moons again, 500 points to train on and 500 held out, and the network has 16 hidden units. We train twice from the same start with the same batches. One run uses the correct backward pass. The other uses the broken one from above, which forgets the slope of ReLU.
+
+<LabCode region="train_by_hand" />
+
+<LabOutput region="train_by_hand" />
+
+The correct version takes the loss from 1.125 to 0.052, and it gets 96% of the held-out points right. No framework worked out a slope for it.
+
+The broken version is the reason for this section. Its loss falls too, from 1.125 to 0.212, and it scores 91%. If you had only this run, you would see a normal loss curve and perhaps decide that the network is too small. **A falling loss does not prove that your gradients are right.** The gradient check would have told you in about a second, before you trained.
+
+<QuickCheck id="q-proof" />
+
+<Fact id="random-feedback" />
+
+Finish with the puzzle that no straight line can solve. The network, the slopes and the steps are all yours this time.
+
+<PyRunner exercise="train-xor-by-hand" />
+
+## What you can do now, and what is still open
+
+The bill at the start was 4,820 forward passes for one step. You now pay with one forward pass and one backward pass, and get the same 2,410 slopes. The trick was to start at the loss, keep the values from the way forward, and never work out a shared part twice.
+
+When you meet a backward pass, ask yourself three things. Does every gradient have the shape of its weights? Is there a value with two readers, and are both answers added? Has somebody checked it against nudges?
+
+One problem is left. You wrote six lines for this one design. Add a layer, change ReLU for another function, or let a value skip a layer, and you have to write them again, and check them again. But every line followed from a local rule and from the order of the forward pass. A program could note down that order while your model runs, and then walk it back for you.
+
+Such a program exists in both frameworks. In [lesson 8](/lessons/08-the-training-loop/) you hand it this work and build the loop around it. If you want to see that there is no magic in it, do the assignment first: you will write a small one yourself.

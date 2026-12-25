@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 412">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .box { fill: var(--surface); stroke: var(--contour); stroke-width: 1.5; }
+  .arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .paper { fill: var(--bg); stroke: var(--rule); stroke-width: 1; }
+  .mark { fill: none; stroke: var(--blaze); stroke-width: 4; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+</style>
+<defs>
+  <marker id="fourparts-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker>
+  <marker id="fourparts-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<rect class="box" x="16" y="120" width="160" height="96" rx="6"/>
+<text x="96.0" y="162" class="mid strong">Data</text>
+<text x="96.0" y="186" class="mid soft">pictures, labels</text>
+<rect class="box" x="280" y="120" width="160" height="96" rx="6"/>
+<text x="360.0" y="162" class="mid strong">Model</text>
+<text x="360.0" y="186" class="mid soft">2,410 numbers</text>
+<rect class="box" x="544" y="120" width="160" height="96" rx="6"/>
+<text x="624.0" y="162" class="mid strong">Loss</text>
+<text x="624.0" y="186" class="mid soft">how wrong?</text>
+<rect class="box" x="412" y="300" width="176" height="96" rx="6"/>
+<text x="500.0" y="342" class="mid strong">Optimiser</text>
+<text x="500.0" y="366" class="mid soft">moves the numbers</text>
+<path class="arrow" d="M178 168H274" marker-end="url(#fourparts-tip)"/>
+<text x="226" y="156" class="mid">pictures</text>
+<path class="arrow" d="M442 168H538" marker-end="url(#fourparts-tip)"/>
+<text x="490" y="156" class="mid">scores</text>
+<path class="arrow" d="M96 118V62Q96 46 112 46H608Q624 46 624 62V113" marker-end="url(#fourparts-tip)"/>
+<text x="360" y="34" class="mid">labels, the right answers</text>
+<path class="arrow" d="M624 218V332Q624 348 608 348H595" marker-end="url(#fourparts-tip)"/>
+<text x="640" y="272">which</text><text x="640" y="296">way?</text>
+<path class="back" d="M410 348H376Q360 348 360 332V223" marker-end="url(#fourparts-red)"/>
+<text x="344" y="284" text-anchor="end">a small change</text><text x="344" y="308" text-anchor="end">to every number</text>
+
+</svg>

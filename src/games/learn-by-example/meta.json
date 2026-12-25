@@ -1,0 +1,20 @@
+{
+  "slug": "learn-by-example",
+  "title": "Learn by Example",
+  "lesson": "00-start-here",
+  "blurb": "The key of an old map is torn off. Buy a few labelled springs, find the pattern that tells water from dry, then label springs you have never seen.",
+  "skill": "Finding a pattern in labelled examples that still works on new ones",
+  "howto": [
+    "Every symbol marks a spring that has water or is dry. A few springs are labelled for you. One coin buys the label of one more.",
+    "Try a pattern, such as “red means water”, and see how many of your labels it fits. Several patterns fit at first, and at least one of them fits by luck.",
+    "Buy the springs on which your patterns disagree. Stop when you trust one of them.",
+    "Then label 8 new springs. Guessing gets about 4 right, so points start above 4. The coins you kept count only if all 8 are right. The first 4 coins you spend on a map cost you no points."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Tap a spring to buy its label, and tap Water or Dry for a new spring" },
+    { "input": "Arrow keys and Enter", "action": "Move between the springs on the map, and buy a label" },
+    { "input": "Left and right arrows", "action": "Label a new spring: left for water, right for dry" },
+    { "input": "Tab", "action": "Move to the patterns and the buttons" }
+  ],
+  "minutes": 6
+}

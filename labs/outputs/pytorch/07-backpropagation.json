@@ -1,0 +1,69 @@
+{
+  "id": "07-backpropagation",
+  "framework": "pytorch",
+  "source": "labs/pytorch/07-backpropagation.py",
+  "source_sha256": "a13e3e330796ed4e0fb6f8c38195cc7a49de9d3897922755908a149e48464270",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 3.6,
+  "regions": {
+    "one_weight": {
+      "stdout": "forward:  z1 10, a1 10, pred 20, loss 16\nbackward: pred -8, a1 -16, z1 -16\n      by hand  by nudge   PyTorch\nw1   -32.0000  -32.0000  -32.0000\nw2   -80.0000  -80.0000  -80.0000\n",
+      "figures": [],
+      "seconds": 2.71
+    },
+    "branches_add": {
+      "stdout": "through the first unit -24, through the second +8\nadded -16.0000, by nudge -16.0000, PyTorch -16.0000\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "one_neuron": {
+      "stdout": "what each walk says about the two weights:\n[[ 1.  2.]\n [-2. -0.]\n [-9. -3.]\n [ 0.  0.]]\nby hand: [-10.  -1.] -3.0\nPyTorch: [-10.  -1.] -3.0\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "two_layers": {
+      "stdout": "W1: shape (64, 32), its gradient (64, 32)\nb1: shape (32,), its gradient (32,)\nW2: shape (32, 10), its gradient (32, 10)\nb2: shape (10,), its gradient (10,)\nparameters: 2410\nhidden units that block the blame: 49%\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "framework_agrees": {
+      "stdout": "loss 2.302, largest slope and largest gap\nW1: 0.1042  3e-17\nb1: 0.1059  1e-17\nW2: 0.2449  3e-17\nb2: 0.1340  3e-17\n",
+      "figures": [],
+      "seconds": 0.03
+    },
+    "nudge_check": {
+      "stdout": "4,820 forward passes. Largest relative error:\n      ours  without the ReLU slope\nW1  2e-06  2e+00\nb1  1e-08  1e+00\nW2  2e-07  2e-07\nb2  5e-08  5e-08\n",
+      "figures": [],
+      "seconds": 0.34
+    },
+    "cost": {
+      "stdout": "   network  parameters  passes to nudge  work of one backward pass\n  64-32-10       2,410            4,820  1.14 forward passes\n 64-256-10      19,210           38,420  1.14 forward passes\n64-2048-10     153,610          307,220  1.14 forward passes\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "train_by_hand": {
+      "stdout": "correct        loss 1.125 -> 0.052, held-out accuracy 0.96\nReLU forgotten loss 1.125 -> 0.212, held-out accuracy 0.91\n",
+      "figures": [
+        {
+          "file": "train_by_hand-1.png",
+          "alt": "Both curves drop fast at first. Then the correct one sinks close to 0, and the one with the mistake stays far above it. Both losses fall, and one backward pass is wrong. Horizontal axis: passes over the data, vertical axis: loss on the training points.",
+          "sha256": "ea7de87576abe042118a5dfe23a177594d69bdca1b326d2aeb0625a7f471238b"
+        }
+      ],
+      "seconds": 0.43
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "e6173cd38070c2ce7aac022f43ed9c41d0353b433788e19f7f47c648df6464c5"
+}

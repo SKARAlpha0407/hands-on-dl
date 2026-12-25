@@ -1,0 +1,85 @@
+---
+id: 05-neurons-and-classification
+title: A softmax classifier by hand
+summary: "Write log-softmax, cross-entropy, its slope and a training loop from raw tensor operations, and sort 178 real wines by the grape they were made from."
+minutes: 100
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. You need a calculator for the logarithms.
+
+### 1. Scores that work out
+
+Three classes get the scores ln(1), ln(2) and ln(5). Work out the three probabilities. Then work out the loss three times: once if the first class is the truth, once for the second, and once for the third.
+
+<Details summary="Show answer">
+Taking exp undoes the logarithm, so the three numbers are 1, 2 and 5. Their total is 8, and the probabilities are 1/8 = 0.125, 2/8 = 0.25 and 5/8 = 0.625.
+
+The losses are −ln(0.125) = 2.079, −ln(0.25) = 1.386 and −ln(0.625) = 0.470. A probability twice as large always saves the same amount: 2.079 − 1.386 = 0.693, which is ln(2).
+</Details>
+
+### 2. Twice as loud
+
+Take the scores of question 1. First add 10 to each of them. Then, from the scores you started with, double each one instead. What happens to the probabilities in both cases? What does the second case say about a model whose weights keep growing?
+
+<Details summary="Show answer">
+Adding 10 changes nothing, because only the gaps count.
+
+Doubling a score squares its exp. The numbers become 1, 4 and 25 with a total of 30, and the probabilities become 0.033, 0.133 and 0.833. The order is the same and so is the decision, but the model is much more sure.
+
+If you double all weights and biases, all scores double. So a model can become surer without getting a single extra flower right. That lowers the loss while its answers are correct. Where they are not, the loss sooner or later grows, and it has no upper limit.
+</Details>
+
+### 3. Two neurons or one?
+
+A yes or no question can be answered by one neuron with a sigmoid, or by two neurons with a softmax. Suppose the two neurons give "no" a score of 1 and "yes" a score of 3. Which single score would make one sigmoid neuron give the same answer?
+
+<Details summary="Show answer">
+The softmax gives "yes" $e^3 / (e^1 + e^3)$ = 20.09 ÷ 22.80 = 0.881. Divide the top and the bottom of that fraction by $e^3$ and you get $1 / (e^{-2} + 1)$, which is the sigmoid of 2.
+
+So one neuron needs the gap between the two scores, 3 − 1 = 2. Two scores hold one number too many, because adding the same amount to both changes nothing.
+</Details>
+
+### 4. A snowy lake
+
+A photo shows snow and a lake, and both labels are true. A model gives the scores 2 for "snow", 2 for "lake" and −2 for "hut". Compare the probabilities from one softmax with those from three sigmoids. Which one can be right about this photo?
+
+<Details summary="Show answer">
+Softmax gives 7.389, 7.389 and 0.135 with a total of 14.913. So "snow" and "lake" get 0.495 each and "hut" gets 0.009. Raise both scores as far as you like, and neither can pass 0.5 while they are equal.
+
+The sigmoids answer three separate questions: 0.881, 0.881 and 0.119. They do not have to add up to 1. With higher scores, both true labels can come close to 1 at the same time.
+</Details>
+
+## Your task
+
+Write four functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+
+- `log_softmax(z)` returns the logarithm of the softmax of every row.
+- `cross_entropy(z, y)` returns the average loss, for labels that are class numbers.
+- `grad_wrt_logits(z, y)` returns the slope of that loss for every score.
+- `train_classifier(X, y, classes, lr, epochs, seed)` trains one layer with mini-batches of 16 rows, starting from weights of zero.
+
+The data is new: 178 wines from one region of Italy, made from three kinds of grape. Each wine has 13 chemical measurements, and your model has to name the grape. The tests scale the columns for you. (The scikit-learn guide speaks of three growers. The [page of the original data](https://archive.ics.uci.edu/dataset/109/wine) says three cultivars, which means cultivated varieties.)
+
+### It is finished when
+
+- your loss and your slopes match those of the framework to within 0.00001
+- scores of plus and minus 1,000 give finite numbers, and the right ones
+- equal scores cost ln($K$), and so does your model before its first step
+- one step, and one short last batch, match sums that were done by hand
+- the same seed gives the same weights, and every epoch gets a new order
+- at least 90% of the 54 held-out wines are right
+- there is no built-in softmax, loss, slope or optimiser in your file
+
+Our own answer gets 53 of the 54 right, in both frameworks and with six different seeds. We also cut the data in three other ways, and there it got between 93% and 100%. Always naming the most common grape gets 41%.
+
+### If you get stuck
+
+Do the functions in the order of the list, because each one uses the one before. In `log_softmax`, do not work out the probabilities first. A probability of 0.000…1 is rounded to 0, and the logarithm of 0 is minus infinity. The logarithm of a fraction is a difference, so you can subtract instead: the score, minus the logarithm of the total. `test_log_softmax_of_the_flower_in_the_lesson` shows that sum in a comment.
+
+## Go further
+
+1. **Find the wine that fools your model.** Copy the lines that prepare the data from the `wine` fixture of the test file, train for 30 epochs, and print the probabilities for each held-out wine that is wrong. How sure was the model? Then train for 300 epochs and for 3,000, and work out the loss on the held-out wines both times. After 30 epochs ours got one wine wrong and was 83% sure of its answer. After 3,000 epochs it was 97% sure of the same mistake, and a second wine was wrong as well. The training loss had sunk to nearly 0, but the held-out loss was higher than after 300 epochs. Question 2 tells you how that can happen.
+2. **Leave out the scaling.** One column goes up to 1,680, and another never passes 0.66. Train on the raw columns for 30 epochs and look for the best learning rate you can find. Ours was around 0.00003, and even there the result depended heavily on the seed, with 69% of the held-out wines right at best. Which rule from lesson 4 explains it?

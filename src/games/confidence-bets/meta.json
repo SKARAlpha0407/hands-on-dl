@@ -1,0 +1,19 @@
+{
+  "slug": "confidence-bets",
+  "title": "Confidence Bets",
+  "lesson": "05-neurons-and-classification",
+  "blurb": "Where will each hut guest walk? Divide 100 chips over three places. Sure and right loses almost nothing. Sure and wrong has no limit.",
+  "skill": "Being exactly as sure as the evidence allows, no more and no less",
+  "howto": [
+    "Read the clue. Then divide 100 chips over the lake, the summit and the forest.",
+    "Every guest adds a loss of −ln(your share at the place they walk to). With 50 chips there it is 0.69, with 5 chips 3.00, and with no chips it has no limit.",
+    "After your bet the fog lifts from the loss map. The flag marks the lowest average loss that any bet could reach.",
+    "The flag is worth 100 points, an even split 0. You play 3 rounds of 3 cards."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag the marker on the map, or move the sliders" },
+    { "input": "Arrow keys", "action": "One chip more or less, with a slider selected. Hold Shift for ten" },
+    { "input": "Enter", "action": "Place the bet" }
+  ],
+  "minutes": 6
+}

@@ -1,0 +1,284 @@
+---
+id: 06-hidden-layers
+order: 6
+part: first-descent
+title: "Hidden layers: bending the boundary"
+summary: "Meet a pattern no straight line can split. Stacking more linear layers does not help. Put one bend between them and it does, and you can watch why."
+minutes: 80
+objectives:
+  - Show that one linear layer cannot separate XOR, and that stacked linear layers collapse into one
+  - Trace a forward pass through a two-layer network by hand, with every shape
+  - Explain a hidden layer as folding the input space so that a straight cut works
+  - Count the parameters of a multilayer network
+  - Compare sigmoid, tanh, ReLU and GELU by shape and slope
+prerequisites: [02-maths-you-need, 04-gradient-descent, 05-neurons-and-classification]
+game: fold-the-map
+hasLab: true
+sources:
+  - title: "Leshno and others: Multilayer Feedforward Networks With a Nonpolynomial Activation Function Can Approximate Any Function (1993)"
+    url: https://pinkus.net.technion.ac.il/files/2021/02/neural.pdf
+  - title: "Montúfar and others: On the Number of Linear Regions of Deep Neural Networks (2014)"
+    url: https://arxiv.org/abs/1402.1869
+  - title: "Glorot and others: Deep Sparse Rectifier Neural Networks (2011)"
+    url: https://proceedings.mlr.press/v15/glorot11a.html
+  - title: "Hendrycks and Gimpel: Gaussian Error Linear Units (2016)"
+    url: https://arxiv.org/abs/1606.08415
+  - title: "PyTorch documentation: torch.nn.Linear"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html
+  - title: "Keras documentation: Dense layer"
+    url: https://keras.io/api/layers/core_layers/dense/
+  - title: "scikit-learn documentation: make_moons"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_moons.html
+---
+
+## Four corners and one straight line
+
+Take a pencil and draw a square. Put a blue dot on the bottom left corner and another on the top right. Put red triangles on the other two corners. Now draw one straight line, with everything blue on one side and everything red on the other.
+
+Try it for a minute before you read on.
+
+<Figure
+  name="xor-problem"
+  alt="Three squares with blue dots at (0, 0) and (1, 1) and red triangles at (1, 0) and (0, 1). The first shows the puzzle. In the second, a level line gets two of the four corners right. In the third, a slanted line gets three right."
+  caption="The puzzle and two attempts. A dashed ring marks a corner on the wrong side."
+/>
+
+There is no such line. The best you can do is three corners out of four.
+
+The pattern is called XOR, short for "exclusive or": the answer is 1 when exactly one of the two inputs is 1. A stair light with two switches works like that. Flip either switch and the light changes.
+
+You can prove that no line works, and you need only sums. A layer from [lesson 5](/lessons/05-neurons-and-classification/) gives each point a score, $w_1 x_1 + w_2 x_2 + b$, and says "red" when it is above 0. Take any weights, such as 2 and 3 with a bias of −1. The two blue corners score −1 and 4, which adds up to 3. The two red corners score 1 and 2, which adds up to 3 as well. That is no accident. Both sums are $w_1 + w_2 + 2b$, whatever the weights are.
+
+But blue corners need scores below 0, so their sum has to be below 0. Red corners need scores above 0, so their sum has to be above 0. One number cannot be both.
+
+<QuickCheck id="q-fourth-corner" />
+
+Training cannot rescue it either. In the lab, each corner grows into a tile with about 200 made-up points, so there is something to learn from:
+
+<Details summary="Show how the data is made">
+<LabCode region="data" />
+
+<LabOutput region="data" />
+</Details>
+
+<LabCode region="one_layer_fails" />
+
+<LabOutput region="one_layer_fails" />
+
+About half of the points are red, so guessing gets 0.50. From six random starts, one layer ends between 0.53 and 0.66. Then the lab tries 36,000 straight lines, and the best of them gets 0.70. So the training is not to blame. The model is too stiff.
+
+<Fact id="perceptron-1958" />
+
+## Four layers that are worth one
+
+If one layer is too weak, use more of them. That sounds right, so let us try four in a row. Each is a <Term id="dense-layer">dense layer</Term> in which every unit reads every input.
+
+<LabCode region="stacked_linear_fails" />
+
+<LabOutput region="stacked_linear_fails" />
+
+The stack has 626 parameters, and it is no better than before. The last two lines say why: a single layer with 6 parameters gives the same scores, for every point.
+
+Work it out with one number. The first layer doubles its input and adds 3. The second multiplies by 5 and subtracts 4. Together that is $(2x + 3) \times 5 - 4 = 10x + 11$. You multiplied and added twice, and what came out is one multiplication and one addition. With tables of weights it is the same:
+
+$$
+(X W_1 + b_1)\, W_2 + b_2 = X\, (W_1 W_2) + (b_1 W_2 + b_2)
+$$
+
+<Figure
+  name="linear-collapse"
+  alt="On top, two boxes in a row: times W1 plus b1 turns 2 values into 16, and times W2 plus b2 turns 16 into 2. Arrows lead down to a single box with W equal to W1 times W2 and b equal to b1 times W2 plus b2. It takes the same input and gives the same scores."
+  caption="Two layers melt into one, however wide the middle is."
+/>
+
+<PyRunner exercise="collapse-linear" />
+
+<KeyIdea>
+Dense layers with nothing between them can do no more than a single one.
+</KeyIdea>
+
+<QuickCheck id="q-collapse" />
+
+## One bend changes everything
+
+Straight followed by straight stays straight. So put something between the layers that is not straight: a <Term id="non-linearity">non-linearity</Term>, which is the job of the activation function you met in lesson 5.
+
+The plainest one does the job. <Term id="relu">ReLU</Term> keeps a positive number and turns a negative one into 0:
+
+$$
+\text{ReLU}(z) = \max(0, z)
+$$
+
+So ReLU(3) = 3 and ReLU(−3) = 0. Its graph is a hinge: flat on one side, rising on the other.
+
+Now build a network for the puzzle, with two units in the middle. Unit 1 works out $x_1 - x_2$, and unit 2 works out $x_2 - x_1$. Each passes its number through a ReLU. The last layer adds the two results, and calls a point red when the sum is above 0.5.
+
+| Corner | Before ReLU | After ReLU | Sum | Answer |
+|---|---|---|---|---|
+| (0, 0) | 0, 0 | 0, 0 | 0 | blue |
+| (1, 1) | 0, 0 | 0, 0 | 0 | blue |
+| (1, 0) | 1, −1 | 1, 0 | 1 | red |
+| (0, 1) | −1, 1 | 0, 1 | 1 | red |
+
+All four are right. To see what happened, think of the square as a sheet of paper. Each unit takes hold of one side of the diagonal and lifts it. Along the diagonal the sheet stays on the table. Both units use the same line here, so you see one fold. In general, every unit has a line of its own.
+
+<Figure
+  name="fold-and-cut"
+  alt="On the left, a flat sheet with four corners and a dashed diagonal marked fold here, which runs through the two blue corners. On the right, the sheet is folded up on both sides of the diagonal like an open book. The blue corners lie at height 0, the red ones at height 1, and a level cut at height 0.5 passes between them."
+  caption="Two ReLU units fold the sheet. One level cut then separates the colours."
+/>
+
+The blue corners lie on the fold, at height 0. The red ones have gone up to height 1. A level cut at 0.5 now separates them. The cut is as straight as ever. It is the paper that bent.
+
+The middle layer is called a <Term id="hidden-layer">hidden layer</Term> because nobody tells it what its values should be. The data has targets for the last layer only. The units in the middle are new columns, made from the old ones, and the last layer works with those instead of with the raw inputs.
+
+<KeyIdea>
+A hidden layer folds the space of the inputs, so that one straight cut is enough. Each ReLU unit bends it along one line.
+</KeyIdea>
+
+<QuickCheck id="q-landing" />
+
+There is more than one way to solve the puzzle. In this exercise the first unit counts instead of comparing, and you choose the second one.
+
+<PyRunner exercise="xor-by-hand" />
+
+<Fact id="one-cell" />
+
+### Whole tiles need a second fold
+
+A corner is one point. Does the fold work for the whole tile around it? The lab takes your two units, and adds two more that fold along the other diagonal.
+
+<LabCode region="see_the_fold" />
+
+<LabOutput region="see_the_fold" />
+
+The chart on the right shows what the last layer sees: the two hidden values of each point, and not its place on the sheet. The blue tiles have landed on top of each other around the origin. The red ones lie far out on two arms.
+
+Near the corners, one fold gets every point right. Over the full tiles it drops to 0.83. The point (0.4, 0.6) shows why. It belongs to a red tile, but it lies close to the fold, so it rises only to 0.2 and stays under the cut. The second fold repairs this. Its height at that point is |0.4 + 0.6 − 1| = 0. Now compare the two heights: the first is larger than the second, so the point is red. With that rule, four units get all 800 points right.
+
+Place some folds yourself. The game works out the last layer for you, so the folds are your only problem.
+
+<Game slug="fold-the-map" />
+
+## Follow the shapes
+
+Working out the scores from the inputs, layer by layer, is called the <Term id="forward-pass">forward pass</Term> and in code it takes three lines. In our notation, $z_1$ is the hidden layer before its ReLU and $a_1$ is the same layer after it:
+
+$$
+\begin{aligned}
+z_1 &= X W_1 + b_1 \\
+a_1 &= \text{ReLU}(z_1) \\
+\text{scores} &= a_1 W_2 + b_2
+\end{aligned}
+$$
+
+A network like this is a <Term id="multilayer-perceptron">multilayer perceptron</Term> or MLP. Follow the shapes from left to right, for a table of $n$ points and 16 hidden units:
+
+<Figure
+  name="mlp-shapes"
+  alt="A network with 2 inputs, 16 hidden units and 2 scores. Below it, the same steps with shapes: X is (n, 2). Times W1 of shape (2, 16) plus b1 gives z1 of shape (n, 16). ReLU gives a1 of the same shape. Times W2 of shape (16, 2) plus b2 gives scores of shape (n, 2)."
+  caption="The number of rows, n, never changes. Each table of weights has the shape (in, out)."
+/>
+
+ReLU looks at each number on its own, so it changes no shape. And the scores get no ReLU. They have to be free to go below 0, because the loss from lesson 5 expects raw scores.
+
+<PyRunner exercise="forward-pass" />
+
+Your function returns `z1` and `a1` as well. Throwing them away would be a waste, because the next lesson needs both of them to find the slopes.
+
+### Count what you have to train
+
+Each unit has one weight for every input, and one bias. So a layer has (inputs + 1) × units parameters. For 2 inputs, 16 hidden units and 2 scores that is 3 × 16 = 48 and 17 × 2 = 34, which makes 82.
+
+Two words describe the size of a network. <Term id="width">Width</Term> is the number of units in a layer, here 16. <Term id="depth">Depth</Term> is the number of layers with weights, here 2.
+
+<PyRunner exercise="count-parameters" />
+
+<QuickCheck id="q-count" />
+
+<Fact id="folding-paper" />
+
+## Let training find the folds
+
+You chose the weights by hand, because you knew the answer. Can gradient descent find them? The code uses the same `train` as before: the framework works out the slopes, and we take the step.
+
+<LabCode region="hidden_layer" />
+
+<LabOutput region="hidden_layer" />
+
+With 16 hidden units, every start ends at 0.98 or 0.99. The boundary turns sharp corners and follows the edges of the tiles. The stack without a bend had 626 parameters and failed. This network has 82.
+
+Now look at the first line of the output. With 4 hidden units, some starts reach 0.96 or more, and others stop far below. Over both frameworks, our twelve starts end anywhere from 0.70 to 0.99. Yet you know that 4 units are enough, because the folds you set by hand got every point right.
+
+So the good weights exist, and the walk does not always arrive there. [Lesson 4](/lessons/04-gradient-descent/) warned you: with hidden layers, the loss can have many valleys, and a walk can end in a worse one.
+
+There is a famous theorem about the first half of that sentence. [Four researchers proved in 1993](https://pinkus.net.technion.ac.il/files/2021/02/neural.pdf) that a network with one hidden layer can come as close as you like to any continuous function, if it has enough units and its activation function is not a polynomial. ReLU is not. But their paper says plainly that it is not about learning. It promises that good weights exist, and nothing about finding them.
+
+<Callout type="debug" title="Stuck far below what you expected">
+Train again from another random start before you change anything else. If the score jumps, the first start was unlucky. If many starts get stuck, make the hidden layer wider.
+</Callout>
+
+### Why the start has to be random
+
+In lessons 4 and 5 you started every weight at 0. Here is what happens when all the weights of 16 hidden units start at the same number:
+
+<LabCode region="equal_start" />
+
+<LabOutput region="equal_start" />
+
+After 120 passes over the data, unit 1 and unit 16 are still the same. They read the same inputs with the same weights, so they give the same value. The last layer treats them alike, so they get the same slope and take the same step, every time. You pay for 16 units and get 16 copies of one. Together they draw one straight line, and you know that the best line gets only 0.70.
+
+Choosing the weights that training starts from is called <Term id="initialisation">initialisation</Term> and the main point is that the units must differ. Both frameworks draw small random numbers for you. How small they should be becomes a serious question in deep networks, and [lesson 13](/lessons/13-keeping-deep-networks-trainable/) answers it.
+
+<QuickCheck id="q-equal-start" />
+
+## Which bend?
+
+ReLU is one bend out of many. Here are four that you will meet, with the slope of each one beneath it. The slope matters as much as the shape, because training can only move a weight if some slope reaches it.
+
+<Figure
+  name="activation-shapes"
+  alt="Four graphs with their slopes beneath. Sigmoid is an S from 0 to 1, with a slope of at most 0.25. Tanh is an S from −1 to 1, with a slope of at most 1. ReLU is flat, then rises, with a slope of 0 or 1. GELU looks like a ReLU with a rounded corner that dips a little below 0, and its slope runs from −0.13 to 1.13."
+  caption="Top row: what comes out for inputs from −4 to 4. Bottom row: the slope at the same place."
+/>
+
+<LabCode region="activations" />
+
+<LabOutput region="activations" />
+
+- **Sigmoid** squeezes everything into the range from 0 to 1. Its slope is 0.25 at best, and 0.02 at an input of 4. Use it for a yes or no at the very end, not between layers.
+- <Term id="tanh">**Tanh**</Term> has the same shape, but it is centred on 0, and its slope reaches 1. It goes flat at both ends as well.
+- **ReLU** has a slope of exactly 1 for every positive number, however large. Below 0 the slope is 0. It costs almost nothing to work out, and it is a good first choice.
+- <Term id="gelu">**GELU**</Term> is a ReLU with a rounded corner. A unit slightly below 0 still gets some slope, so it can find its way back.
+
+That flat side of ReLU has a price. A unit that gives 0 for every row of the training data has a slope of 0 for every row, so its weights never move again. People call it a dead unit. You are about to see one.
+
+<Fact id="hinge-and-nerves" />
+
+## How wide should it be?
+
+Real data does not come in square tiles. The last experiment uses two moons: two curved shapes that reach into each other, with some noise. The data is made up as well. We train on 500 points, hold out another 500, and try six widths.
+
+<LabCode region="width" />
+
+<LabOutput region="width" />
+
+The table shows all six starts, and the pictures show only the one that did best in training. A width of 0 stands for no hidden layer, and that straight line gets 0.85. Read down from there:
+
+- **One unit** is no better. It hands a single number to the last layer, and a cut through one number is a straight line on the map again. A score of 0.50 is worse still: that unit gave 0 for all 500 training points. It is a dead unit, and the network gives the same answer nearly everywhere.
+- **Two and four units** can bend, and sometimes four are enough. Most of the time they get stuck.
+- **16 units** usually do well, and **64 units** reach 0.97 or 0.98 from every start.
+
+Nobody needs 64 folds to follow two moons. But every extra unit is one more chance that some fold starts near a useful place. So the network that trains well is often wider than the smallest one that could do the job. It does not reach 1.00, because the noise pushes some points into the other moon.
+
+<Callout type="pitfall" title="Wider is not free">
+In a network with two hidden layers of the same width, doubling that width gives about four times as many weights between them. And a very flexible network can learn the noise as well as the pattern. [Lesson 11](/lessons/11-overfitting-and-regularisation/) is about that.
+</Callout>
+
+## What you can do now, and what is still open
+
+You can solve the puzzle from the start of this lesson. No straight line separates the four corners, and no stack of straight layers does either. Fold the sheet with two ReLU units, and one straight cut is enough. You can also say what such a network costs: count (inputs + 1) × units for every layer.
+
+When you build a network, ask yourself three things. Is there a bend between every two layers, and none after the last? Does every table of weights fit the shapes on both sides of it? And how much does the score change when I start from other random weights?
+
+One question is open, and it is a big one. You can picture the slope of a weight in the last layer, because it touches the scores directly. But a weight in the hidden layer reaches the loss only through a ReLU and a second layer. In this lesson the framework handed you its slope, and you had to trust it. The [next lesson](/lessons/07-backpropagation/) shows how that slope is found, for a weight buried as deep as you like, in one walk backwards through the network.

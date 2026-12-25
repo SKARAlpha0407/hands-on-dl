@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 412">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .thin { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .cut { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .crease { fill: none; stroke: var(--contour); stroke-width: 2.5; }
+  .sheet { fill: var(--land); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .deep { fill: var(--land-deep); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .square { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .bend { fill: var(--land); stroke: var(--contour); stroke-width: 2; }
+  .blue { fill: var(--water); stroke: var(--bg); stroke-width: 1.5; }
+  .red { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .wrong { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .level { fill: var(--water-soft); fill-opacity: 0.8; stroke: var(--water); stroke-width: 2; }
+  .curve { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .slope { fill: none; stroke: var(--water); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker></defs>
+<path class="thin" d="M34 74L315 28"/>
+<path class="thin" d="M34 74L315 62"/>
+<path class="thin" d="M34 74L315 96"/>
+<path class="thin" d="M34 74L315 158"/>
+<path class="thin" d="M34 74L315 192"/>
+<path class="thin" d="M34 146L315 28"/>
+<path class="thin" d="M34 146L315 62"/>
+<path class="thin" d="M34 146L315 96"/>
+<path class="thin" d="M34 146L315 158"/>
+<path class="thin" d="M34 146L315 192"/>
+<path class="thin" d="M315 28L652 74"/>
+<path class="thin" d="M315 28L652 146"/>
+<path class="thin" d="M315 62L652 74"/>
+<path class="thin" d="M315 62L652 146"/>
+<path class="thin" d="M315 96L652 74"/>
+<path class="thin" d="M315 96L652 146"/>
+<path class="thin" d="M315 158L652 74"/>
+<path class="thin" d="M315 158L652 146"/>
+<path class="thin" d="M315 192L652 74"/>
+<path class="thin" d="M315 192L652 146"/>
+<circle class="box" cx="34" cy="74" r="13"/>
+<circle class="box" cx="34" cy="146" r="13"/>
+<circle class="box" cx="652" cy="74" r="13"/>
+<circle class="box" cx="652" cy="146" r="13"/>
+<circle class="bend" cx="315" cy="28" r="13"/>
+<circle class="bend" cx="315" cy="62" r="13"/>
+<circle class="bend" cx="315" cy="96" r="13"/>
+<circle class="bend" cx="315" cy="158" r="13"/>
+<circle class="bend" cx="315" cy="192" r="13"/>
+<circle cx="315" cy="118" r="2.5" fill="var(--ink-2)"/>
+<circle cx="315" cy="127" r="2.5" fill="var(--ink-2)"/>
+<circle cx="315" cy="136" r="2.5" fill="var(--ink-2)"/>
+<text x="34" y="200" class="mid">2 inputs</text>
+<text x="315" y="230" class="mid">16 hidden units</text>
+<text x="652" y="200" class="mid">2 scores</text>
+<rect class="box" x="78" y="266" width="132" height="80" rx="6"/>
+<text x="144" y="300" class=" mid">× W1 (2, 16)</text>
+<text x="144" y="324" class=" mid">+ b1 (16,)</text>
+<rect class="bend" x="282" y="266" width="66" height="80" rx="6"/>
+<text x="315" y="312" class="strong mid">ReLU</text>
+<rect class="box" x="426" y="266" width="132" height="80" rx="6"/>
+<text x="492" y="300" class=" mid">× W2 (16, 2)</text>
+<text x="492" y="324" class=" mid">+ b2 (2,)</text>
+<text x="26" y="378" class="code strong mid">X</text>
+<text x="26" y="402" class="mid">(n, 2)</text>
+<path class="dash" d="M26 314V360"/>
+<text x="246" y="378" class="code strong mid">z1</text>
+<text x="246" y="402" class="mid">(n, 16)</text>
+<path class="dash" d="M246 314V360"/>
+<text x="387" y="378" class="code strong mid">a1</text>
+<text x="387" y="402" class="mid">(n, 16)</text>
+<path class="dash" d="M387 314V360"/>
+<text x="646" y="378" class="code strong mid">scores</text>
+<text x="646" y="402" class="mid">(n, 2)</text>
+<path class="dash" d="M646 314V360"/>
+<path class="axis" d="M4 306L74 306" marker-end="url(#k)"/>
+<path class="axis" d="M213 306L278 306" marker-end="url(#k)"/>
+<path class="axis" d="M351 306L422 306" marker-end="url(#k)"/>
+<path class="axis" d="M561 306L700 306" marker-end="url(#k)"/>
+</svg>

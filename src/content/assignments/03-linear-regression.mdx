@@ -1,0 +1,99 @@
+---
+id: 03-linear-regression
+title: Best line, two ways
+summary: "Derive the slopes of the loss on paper, turn them into code, and find the best line in one go. Then let each half of your work check the other."
+minutes: 90
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer. Each one takes a few minutes.
+
+### 1. Score two lines
+
+Three walks of 1, 2 and 3 km took 40, 55 and 64 minutes. Line A is $12x + 30$, and line B is $10x + 32$. Find the mean squared error and the mean absolute error of both. How do they compare with a model that always says the mean?
+
+<Details summary="Show answer">
+Line A predicts 42, 54 and 66. The residuals are −2, 1 and −2, so the squared error is (4 + 1 + 4) ÷ 3 = 3, and the absolute error is 5 ÷ 3 = 1.67.
+
+Line B predicts 42, 52 and 62. The residuals are −2, 3 and 2. The squared error is (4 + 9 + 4) ÷ 3 = 5.67, and the absolute error is 7 ÷ 3 = 2.33. Line A wins under both.
+
+The mean time is 159 ÷ 3 = 53. The residuals are then −13, 2 and 11, and the squared error is (169 + 4 + 121) ÷ 3 = 98. Both lines have learned a lot from the distance.
+</Details>
+
+### 2. The slope for a single row
+
+A model has $w = 10$ and $b = 20$. One walk of 2 km took 50 minutes. The loss for this walk is $(w x + b - y)^2$. Use the chain rule from lesson 2 to find the slope for $w$ and the slope for $b$. Should each of the two parameters go up or down?
+
+<Details summary="Show answer">
+The prediction is 10 × 2 + 20 = 40, so the miss is 40 − 50 = −10.
+
+The square gives 2 × miss. When $w$ grows by 1, the miss grows by $x$, and when $b$ grows by 1, the miss grows by 1. The chain rule multiplies the two parts:
+
+- the slope for $w$ is 2 × (−10) × 2 = −40
+- the slope for $b$ is 2 × (−10) × 1 = −20
+
+Both are negative, so raising either parameter lowers the loss. That makes sense, because the guess was too low. For many rows, average these slopes over the rows. You need that for the task below.
+</Details>
+
+### 3. What the best line always does
+
+At the best line, the slope for the bias is 0. Use this to show that its residuals add up to 0. What does the best line predict for a walk of average length?
+
+<Details summary="Show answer">
+The slope for the bias is twice the average miss. If it is 0, the misses add up to 0, and so do the residuals, which are the same numbers with the other sign.
+
+So the average prediction equals the average target. The average prediction is $w$ times the average distance, plus $b$, which is what the line says for a walk of average length. The best line always goes through the average point. In the lab, the average distance is 1.535 km, and 12.26 × 1.535 + 28.99 = 47.8, the mean time.
+</Details>
+
+### 4. A change of units
+
+Somebody records the distances in metres and not in km, then fits the best line again. The old weight was 12.26 and the old bias 28.99. What are the new ones? What happens to the loss?
+
+<Details summary="Show answer">
+Every distance is now 1,000 times larger, so the weight has to be 1,000 times smaller: 0.01226 minutes for each metre. The bias is the prediction at a distance of 0, and that is the same place in both units, so it stays at 28.99.
+
+All predictions are the same as before, and so is the loss. This is why you cannot tell from the size of a weight how important its feature is.
+</Details>
+
+### 5. Which loss would you choose?
+
+Nine guests take 40 minutes, and one takes 140. You may tell the next guest a single number. Which one has the lowest squared error, and which one the lowest absolute error? When would you use each?
+
+<Details summary="Show answer">
+Squared error chooses the mean, (9 × 40 + 140) ÷ 10 = 50. Absolute error chooses the middle value, 40.
+
+A guest who wants to know what a usual walk takes is better served by 40. Nobody took 50 minutes. A cook who has to plan the total time for ten guests is better served by 50, because ten times 50 is the true total, and ten times 40 is 100 minutes short.
+</Details>
+
+## Your task
+
+Write four short functions, in PyTorch or in TensorFlow. The starter files hold the exact description of each one.
+
+- `predict(X, w, b)` returns one prediction for each row.
+- `mse(pred, y)` returns the mean squared error as a single number.
+- `mse_grad(X, y, w, b)` returns the slopes of that loss, for all the weights and for the bias.
+- `fit_least_squares(X, y)` returns the best weights and the best bias in one go.
+
+For `mse_grad`, write the formula on paper first. The framework can work out slopes by itself, and the tests use that to check yours, so your own file may not. In lesson 4 these slopes are what moves a model downhill.
+
+### It is finished when
+
+- predictions and slopes have the right shapes, with one feature and with several
+- the loss and the slopes match sums that were done by hand
+- your slopes agree with those of the framework at three random places
+- on made-up rows, the fit finds the weights that made them, and it agrees with NumPy
+- your own slopes are 0 at the line that your own fit returns
+- on the 442 patients, your line is within 1% of the lowest possible loss, which is far below the loss of the mean
+
+The fifth point is worth a moment. Two pieces of code that you wrote in different ways confirm each other. When you have no reference to compare with, a check like that is the best you can get.
+
+### If you get stuck
+
+Start with `predict` and `mse`, which the other two can use. For `mse_grad`, first get the case with one feature right. The test called `test_slopes_match_the_sum_by_hand` shows its sum in a comment. For the weights, each miss is multiplied by the inputs of its own row and added up over the rows, and one matrix product with `X` turned on its side does all of that.
+
+## Go further
+
+1. **How much data does a line need?** Make 500 log books of 10 walks each, fit a line to every one, and work out the spread of the 500 weights. Repeat this with 40, 160 and 640 walks. What does four times as much data do to the spread?
+2. **Features that know nothing.** Add columns of random numbers to the 442 patients: first 10, then 50, then 200. Fit again each time and write down the loss on the same patients. It keeps falling, although the new columns have nothing to say. Explain how that can be. Lessons 10 and 11 are about this trap.

@@ -1,0 +1,419 @@
+{
+  "lesson": "01-tensors",
+  "checks": [
+    {
+      "id": "q-axis",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "`batch` holds 32 photos of 28 rows and 28 columns, with the shape `(32, 28, 28)`. What is `batch[:, 0, 0]`?",
+      "options": [
+        {
+          "text": "The top left pixel of every photo",
+          "correct": true,
+          "why": "Right. All 32 photos stay, and each gives one pixel."
+        },
+        {
+          "text": "All the pixels of the first photo",
+          "correct": false,
+          "why": "That would be `batch[0]`. Here the first axis has a colon, so no photo is picked out."
+        },
+        {
+          "text": "The top row of the first photo",
+          "correct": false,
+          "why": "That would be `batch[0, 0]`. It uses up the image axis, and the colon here keeps it."
+        },
+        {
+          "text": "The left column of every photo",
+          "correct": false,
+          "why": "That would be `batch[:, :, 0]`. Here the row is fixed as well."
+        }
+      ],
+      "explanation": "The colon keeps axis 0, which counts the photos. The two zeros pick row 0 and column 0. What remains has the shape `(32,)`, one number for each photo."
+    },
+    {
+      "id": "q-scrambled",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "A camera program gives you `stack` with the shape `(8, 8, 500)`: rows, columns, photos. You need one photo in each row, in normal reading order, so `(500, 64)`. What do you do?",
+      "options": [
+        {
+          "text": "Move the photo axis to the front, then reshape",
+          "correct": true,
+          "why": "Right. After the move, the numbers of one photo are neighbours."
+        },
+        {
+          "text": "Reshape to `(500, 64)` in one go",
+          "correct": false,
+          "why": "The shape fits, but neighbours in this stack belong to different photos, so every row is a mixture."
+        },
+        {
+          "text": "Reshape to `(500, 8, 8)`, then to `(500, 64)`",
+          "correct": false,
+          "why": "Two reshapes do the same as one. The reading order never changes, and the photos stay mixed."
+        },
+        {
+          "text": "Reverse all three axes, then reshape",
+          "correct": false,
+          "why": "This gives `(500, 8, 8)` with columns before rows, so every photo lies on its side."
+        }
+      ],
+      "explanation": "A reshape keeps the reading order, so the photos have to be on the first axis before you flatten them. Moving the last axis to the front gives `(500, 8, 8)`, with rows before columns. Then a reshape to `(500, 64)` keeps each photo together."
+    },
+    {
+      "id": "q-broadcast",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "`table` has the shape `(6, 4)` and `best` has the shape `(6,)`. What does `table - best` give?",
+      "options": [
+        {
+          "text": "An error, because 4 meets 6",
+          "correct": true,
+          "why": "Right. Shapes line up from the right, and neither size is 1."
+        },
+        {
+          "text": "Shape `(6, 4)`, because both start with 6",
+          "correct": false,
+          "why": "This lines the shapes up from the left. The rule starts at the right."
+        },
+        {
+          "text": "Shape `(6, 6)`, because 4 is stretched to 6",
+          "correct": false,
+          "why": "Only an axis of size 1 can be stretched, and 4 is not 1."
+        },
+        {
+          "text": "Shape `(6, 4)`, with zeros where numbers are missing",
+          "correct": false,
+          "why": "Broadcasting repeats numbers along an axis of size 1. It never fills in zeros."
+        }
+      ],
+      "explanation": "Lined up from the right, 4 meets 6. They differ and neither is 1, so this is an error. If `best` belongs to the rows of the table, give it the shape `(6, 1)`. Then 4 meets 1, 6 meets 6, and the result is `(6, 4)`."
+    },
+    {
+      "id": "q-product",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "`X` holds 1,000 rows of 20 inputs, and `W` has the shape `(20, 5)`. What is the shape of `X @ W`, and what is one cell?",
+      "options": [
+        {
+          "text": "`(1000, 5)`, and a cell is one dot product",
+          "correct": true,
+          "why": "Right. Each of the 1,000 rows gets 5 scores."
+        },
+        {
+          "text": "`(20, 20)`, and a cell is one dot product",
+          "correct": false,
+          "why": "This keeps the inner sizes. They are used up by the sums, and the outer sizes remain."
+        },
+        {
+          "text": "`(1000, 5)`, and a cell is one product of two numbers",
+          "correct": false,
+          "why": "The shape is right, but a cell is a sum of 20 products, not a single one."
+        },
+        {
+          "text": "`(1000, 20, 5)`, and a cell is one product of two numbers",
+          "correct": false,
+          "why": "These are the products before they are added up. The sum over the 20 inputs removes that axis."
+        }
+      ],
+      "explanation": "Written side by side, the shapes are `(1000, 20) @ (20, 5)`. The inner sizes match and disappear, and the outer ones remain. Each cell is a dot product of 20 pairs: one row of `X` with one column of `W`."
+    },
+    {
+      "id": "q-quiet",
+      "type": "numeric",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "`pred` has the shape `(20, 1)` and `target` has the shape `(20,)`. How many numbers does `pred - target` hold?",
+      "answer": 400,
+      "tolerance": 0.5,
+      "verify": "20 * 20",
+      "explanation": "The target is treated as a row, so a column of 20 meets a row of 20. Both are stretched, and the result has the shape `(20, 20)`. That is $20 \\times 20 = 400$ differences, and only 20 of them were wanted."
+    }
+  ],
+  "questions": [
+    {
+      "id": "count-values",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "How many numbers does a tensor of shape `(3, 4, 5)` hold?",
+      "answer": 60,
+      "tolerance": 0.5,
+      "verify": "3 * 4 * 5",
+      "explanation": "Multiply the sizes of all the axes: $3 \\times 4 \\times 5 = 60$. You can read it as 3 tables, each with 4 rows of 5 numbers."
+    },
+    {
+      "id": "average-axis",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "`scores` has the shape `(500, 10)`: one row for each image, one column for each digit. You want the average score of each digit. Over which axis do you average?",
+      "options": [
+        {
+          "text": "Axis 0, which leaves `(10,)`",
+          "correct": true,
+          "why": "Right. The images are averaged away, and one number for each digit stays."
+        },
+        {
+          "text": "Axis 1, which leaves `(10,)`",
+          "correct": false,
+          "why": "Averaging over axis 1 removes the 10, so it would leave `(500,)`."
+        },
+        {
+          "text": "Axis 1, which leaves `(500,)`",
+          "correct": false,
+          "why": "The shape is correct for axis 1, but this is the average of each image, not of each digit."
+        },
+        {
+          "text": "Axis 0, which leaves `(500,)`",
+          "correct": false,
+          "why": "Averaging over axis 0 removes the 500. The axis you name goes away."
+        }
+      ],
+      "explanation": "The axis that you name is the one that disappears. You want the 500 images to disappear and the 10 digits to stay, so you average over axis 0 and get the shape `(10,)`."
+    },
+    {
+      "id": "half-memory",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "A table takes 48 megabytes as `float64`. How many megabytes does it take as `float32`?",
+      "answer": 24,
+      "tolerance": 0.1,
+      "unit": "MB",
+      "verify": "48 * 4 / 8",
+      "explanation": "A `float64` takes 8 bytes and a `float32` takes 4, so the table needs $48 \\times 4 \\div 8 = 24$ megabytes. You also go from about 16 correct digits to about 7, which is enough for most training."
+    },
+    {
+      "id": "reshape-place",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "`x` holds the numbers 0 to 11 in reading order, with the shape `(3, 4)`. You reshape it to `(4, 3)`. Which number is now in row 2, column 1? Count rows and columns from 0.",
+      "answer": 7,
+      "tolerance": 0.1,
+      "verify": "np.arange(12).reshape(3, 4).reshape(4, 3)[2, 1]",
+      "explanation": "A reshape keeps the reading order. Rows 0 and 1 of the new table use up six numbers, 0 to 5, so row 2 holds 6, 7 and 8. Column 1 is the 7. A transpose would have put the 6 there."
+    },
+    {
+      "id": "which-is-transpose",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "`x` is `[[0, 1, 2], [3, 4, 5]]`. Which of these is its transpose?",
+      "verify": "np.arange(6).reshape(2, 3).T.tolist() == [[0, 3], [1, 4], [2, 5]]",
+      "options": [
+        {
+          "text": "`[[0, 3], [1, 4], [2, 5]]`",
+          "correct": true,
+          "why": "Right. The first column is the old first row."
+        },
+        {
+          "text": "`[[0, 1], [2, 3], [4, 5]]`",
+          "correct": false,
+          "why": "This is a reshape to `(3, 2)`. The reading order stayed the same."
+        },
+        {
+          "text": "`[[3, 4, 5], [0, 1, 2]]`",
+          "correct": false,
+          "why": "This turns the order of the rows around. The axes were not swapped."
+        },
+        {
+          "text": "`[[2, 1, 0], [5, 4, 3]]`",
+          "correct": false,
+          "why": "This is a mirror image. The shape is still `(2, 3)`, and a transpose has to change it."
+        }
+      ],
+      "explanation": "A transpose turns rows into columns. The old first row, 0 1 2, becomes the first column, so the new rows start with 0, 1 and 2."
+    },
+    {
+      "id": "possible-shapes",
+      "type": "multi",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "A tensor has the shape `(6, 4)`. Into which shapes can you reshape it?",
+      "verify": "[3 * 8, 24, 2 * 3 * 4] == [24, 24, 24] and 5 * 5 != 24 and 6 * 6 != 24",
+      "options": [
+        {
+          "text": "`(3, 8)`",
+          "correct": true,
+          "why": "Right. 3 × 8 = 24."
+        },
+        {
+          "text": "`(24,)`",
+          "correct": true,
+          "why": "Right. One axis that holds all 24 numbers."
+        },
+        {
+          "text": "`(2, 3, 4)`",
+          "correct": true,
+          "why": "Right. 2 × 3 × 4 = 24, and the number of axes may grow."
+        },
+        {
+          "text": "`(5, 5)`",
+          "correct": false,
+          "why": "That needs 25 numbers, one more than there are. A reshape does not fill gaps."
+        },
+        {
+          "text": "`(6, 6)`",
+          "correct": false,
+          "why": "That needs 36 numbers. Repeating numbers is a matter for broadcasting, not for reshape."
+        }
+      ],
+      "explanation": "A reshape cannot add or lose numbers, so the sizes have to multiply to $6 \\times 4 = 24$. The number of axes may change."
+    },
+    {
+      "id": "three-axes",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "`a` has the shape `(8, 1, 6)` and `b` has the shape `(7, 1)`. What is the shape of `a + b`?",
+      "verify": "(np.zeros((8, 1, 6)) + np.zeros((7, 1))).shape == (8, 7, 6)",
+      "options": [
+        {
+          "text": "`(8, 7, 6)`",
+          "correct": true,
+          "why": "Right. Every axis of size 1 was stretched, and the missing one as well."
+        },
+        {
+          "text": "`(8, 1, 6)`",
+          "correct": false,
+          "why": "This keeps the shape of `a`. Its axis of size 1 has to stretch to 7 as well."
+        },
+        {
+          "text": "`(8, 7, 1)`",
+          "correct": false,
+          "why": "In the last place, 6 meets 1. The 1 is stretched to 6, not the other way round."
+        },
+        {
+          "text": "None, it is an error",
+          "correct": false,
+          "why": "In every place the sizes are equal, or one is 1 or missing, so the rule is met."
+        }
+      ],
+      "explanation": "Line them up from the right. 6 meets 1 and gives 6. 1 meets 7 and gives 7. 8 meets a missing axis, which counts as 1, and gives 8. The result is `(8, 7, 6)`."
+    },
+    {
+      "id": "what-fits",
+      "type": "multi",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "`table` has the shape `(100, 5)`. Which shapes can you subtract from it without an error?",
+      "verify": "[np.broadcast_shapes((100, 5), s) == (100, 5) for s in [(5,), (100, 1), (1, 5)]] == [True] * 3",
+      "options": [
+        {
+          "text": "`(5,)`",
+          "correct": true,
+          "why": "Right. One number for each column, such as the averages of the columns."
+        },
+        {
+          "text": "`(100, 1)`",
+          "correct": true,
+          "why": "Right. One number for each row, kept as a column."
+        },
+        {
+          "text": "`(1, 5)`",
+          "correct": true,
+          "why": "Right. The 1 is stretched over all 100 rows."
+        },
+        {
+          "text": "`(100,)`",
+          "correct": false,
+          "why": "From the right, 100 meets 5. It would need the shape `(100, 1)`."
+        },
+        {
+          "text": "`(5, 1)`",
+          "correct": false,
+          "why": "The 1 is fine under the 5, but then 5 meets 100, and neither is 1."
+        }
+      ],
+      "explanation": "Lined up from the right, the last size has to be 5 or 1, and the one before it 100, 1 or missing. `(100,)` puts 100 under the 5, and `(5, 1)` puts 5 under the 100."
+    },
+    {
+      "id": "dot-by-hand",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "warmup",
+      "prompt": "What is the dot product of $(3, -1, 2)$ and $(2, 4, 1)$?",
+      "answer": 4,
+      "tolerance": 0.01,
+      "verify": "3 * 2 + (-1) * 4 + 2 * 1",
+      "explanation": "Multiply the pairs and add up: $3 \\times 2 + (-1) \\times 4 + 2 \\times 1 = 6 - 4 + 2 = 4$."
+    },
+    {
+      "id": "one-cell",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "`A` is `[[1, 2], [3, 4]]` and `B` is `[[5, 6], [7, 8]]`. Which number is in row 0, column 1 of `A @ B`? Count from 0.",
+      "answer": 22,
+      "tolerance": 0.01,
+      "verify": "1 * 6 + 2 * 8",
+      "explanation": "Take row 0 of `A`, which is 1 and 2, and column 1 of `B`, which is 6 and 8. Their dot product is $1 \\times 6 + 2 \\times 8 = 22$. Multiplying the two cells in that place would give 12, which is a different operation."
+    },
+    {
+      "id": "first-check",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Your model reports a large error. You print ten predictions next to their targets, and they agree to two decimals. What do you check first?",
+      "options": [
+        {
+          "text": "Whether predictions and targets have the same shape",
+          "correct": true,
+          "why": "Right. A column against a row compares every pair, and gives a large error."
+        },
+        {
+          "text": "Whether both are stored as `float64`",
+          "correct": false,
+          "why": "More digits change an error in its last decimals. They cannot make a good result look bad."
+        },
+        {
+          "text": "Whether the model needs to train for longer",
+          "correct": false,
+          "why": "The predictions are already right. Training would chase a number that is worked out wrongly."
+        },
+        {
+          "text": "Whether the images were flattened with a reshape",
+          "correct": false,
+          "why": "Scrambled images would give bad predictions, and these are good."
+        }
+      ],
+      "explanation": "Good predictions and a bad error do not fit together, so the comparison itself is suspect. If the predictions have the shape `(n, 1)` and the targets `(n,)`, every prediction is compared with every target, and nothing raises an error."
+    },
+    {
+      "id": "best-for-bug",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "stretch",
+      "prompt": "A script averages `(pred - target) ** 2` with shapes `(n, 1)` and `(n,)`. You train a model to make this number small. What will the model learn to predict?",
+      "verify": "[sum((p - t) ** 2 for t in [1, 2, 6]) for p in [1, 2, 3, 4, 6]] == [26, 17, 14, 17, 41]",
+      "options": [
+        {
+          "text": "The average target, for every row",
+          "correct": true,
+          "why": "Right. The inputs no longer matter for this number."
+        },
+        {
+          "text": "The target of each row, but more slowly",
+          "correct": false,
+          "why": "Perfect predictions get a worse number here than the plain average does, so training moves away from them."
+        },
+        {
+          "text": "Zero, for every row",
+          "correct": false,
+          "why": "Zero is far from all targets at once, unless their average happens to be 0."
+        },
+        {
+          "text": "The target of the row before",
+          "correct": false,
+          "why": "No row is matched with one other row. Every prediction meets all the targets."
+        }
+      ],
+      "explanation": "Each prediction is compared with all the targets. The single number that is closest to all of them at once, in squared distance, is their average. So the lowest value is reached when every row gets the average, whatever its inputs say."
+    }
+  ]
+}

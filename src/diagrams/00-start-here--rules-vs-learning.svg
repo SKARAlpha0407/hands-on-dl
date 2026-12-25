@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 358">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .box { fill: var(--surface); stroke: var(--contour); stroke-width: 1.5; }
+  .arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .paper { fill: var(--bg); stroke: var(--rule); stroke-width: 1; }
+  .mark { fill: none; stroke: var(--blaze); stroke-width: 4; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+</style>
+<defs>
+  <marker id="rulesvslearning-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker>
+  <marker id="rulesvslearning-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<text x="16" y="26" class="strong">Writing rules</text>
+<text x="16" y="222" class="strong">Learning from examples</text>
+<rect class="box" x="16" y="42" width="180" height="104" rx="6"/>
+<text x="106.0" y="88" class="mid ">A person looks</text>
+<text x="106.0" y="112" class="mid ">at some pictures</text>
+<path class="arrow" d="M198 94H252" marker-end="url(#rulesvslearning-tip)"/>
+<rect class="box" x="258" y="42" width="220" height="104" rx="6"/>
+<text x="368.0" y="76" class="mid strong">A person writes</text>
+<text x="368.0" y="100" class="mid code">if ink[5, 2] &gt; 4:</text>
+<text x="368.0" y="124" class="mid code">answer 8</text>
+<path class="arrow" d="M480 94H534" marker-end="url(#rulesvslearning-tip)"/>
+<rect class="box" x="540" y="42" width="164" height="104" rx="6"/>
+<text x="622.0" y="88" class="mid ">An answer for</text>
+<text x="622.0" y="112" class="mid ">a new picture</text>
+<rect class="box" x="16" y="238" width="180" height="104" rx="6"/>
+<text x="106.0" y="284" class="mid ">Pictures, each</text>
+<text x="106.0" y="308" class="mid ">with its label</text>
+<path class="arrow" d="M198 290H252" marker-end="url(#rulesvslearning-tip)"/>
+<rect class="box" x="258" y="238" width="220" height="104" rx="6"/>
+<text x="368.0" y="272" class="mid strong">Training sets</text>
+<text x="368.0" y="296" class="mid strong">2,410 numbers</text>
+<text x="368.0" y="320" class="mid ">inside a model</text>
+<path class="arrow" d="M480 290H534" marker-end="url(#rulesvslearning-tip)"/>
+<rect class="box" x="540" y="238" width="164" height="104" rx="6"/>
+<text x="622.0" y="284" class="mid ">An answer for</text>
+<text x="622.0" y="308" class="mid ">a new picture</text>
+
+</svg>

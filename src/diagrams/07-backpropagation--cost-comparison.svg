@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.75; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 2.5; stroke-linecap: round; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="cck" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker><marker id="ccr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker></defs>
+<defs><pattern id="ccd" x="20" y="62" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.7" fill="var(--contour)"/></pattern></defs>
+<text x="20" y="24" class="strong">Nudging: 4,820 forward passes</text>
+<text x="20" y="48" class="soft">each dot is one trip through the network</text>
+<rect x="20" y="62" width="680" height="175" fill="url(#ccd)"/><rect x="20" y="237" width="300" height="5" fill="url(#ccd)"/>
+<text x="20" y="286" class="strong">Backpropagation: 1 forward pass and 1 backward pass</text>
+<circle cx="22.5" cy="308" r="1.7" fill="var(--contour)"/><circle cx="27.5" cy="308" r="1.7" fill="var(--blaze)"/>
+<path class="axis" d="M72 308H38" marker-end="url(#cck)"/><text x="80" y="314" class="soft">these two dots</text>
+</svg>

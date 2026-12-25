@@ -1,0 +1,69 @@
+{
+  "id": "02-maths-you-need",
+  "framework": "pytorch",
+  "source": "labs/pytorch/02-maths-you-need.py",
+  "source_sha256": "a2acae835e5204825684a88a8c9fd24f9772d5df2a63633423411174ae791031",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 1.1,
+  "regions": {
+    "blind_search": {
+      "stdout": "knobs  every knob within 0.5  furthest knob in the best guess\n    1   94 of 1000                         0.00 off\n    2    8 of 1000                         0.15 off\n   10    0 of 1000                         2.39 off\n",
+      "figures": [],
+      "seconds": 0.81
+    },
+    "nudge": {
+      "stdout": "nudge    up only   up and down\n1      19.000000    13.000000\n0.1    12.610000    12.010000\n0.01   12.060100    12.000100\n0.001  12.006001    12.000001\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "nudge_size": {
+      "stdout": "nudge     float32    float64\n1e-01    12.0100    12.0100\n1e-02    12.0001    12.0001\n1e-03    11.9998    12.0000\n1e-04    11.9948    12.0000\n1e-05    12.0163    12.0000\n1e-06    11.4441    12.0000\n1e-07     7.1526    12.0000\n1e-08     0.0000    12.0000\n1e-09     0.0000    12.0000\n1e-10     0.0000    12.0000\nfloat32: best nudge 1e-02, average error 1e-05\nfloat64: best nudge 1e-05, average error 2e-11\n",
+      "figures": [
+        {
+          "file": "nudge_size-1.png",
+          "alt": "Both curves are V-shaped. The error is smallest at a nudge of 0.01 for float32, and at 0.00001 for float64. Smaller helps at first, then it hurts. Horizontal axis: size of the nudge (smaller to the right), vertical axis: error, as a share of the true slope.",
+          "sha256": "446a52cbb0627f7f681935651b6f0180a3bcaea3c48ebb228ba98787c16f58eb"
+        }
+      ],
+      "seconds": 0.21
+    },
+    "exact_rules": {
+      "stdout": "at x = 2        by rule   by nudge\nx^3            12.00000   12.00000\nx^3 + 5x       17.00000   17.00000\nx^2 * exp(x)   59.11245   59.11245\nexp(x)          7.38906    7.38906\nln(x)           0.50000    0.50000\n200 chances of 0.5, multiplied: 0\ntheir logarithms, added up: -138.6\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "framework_slope": {
+      "stdout": "slope of the volume at 2: 12.000000\nknob  framework  by nudge  so turn it\n   1     2.0000    2.0000  down\n   2     4.0000    4.0000  down\n   3    -6.0000   -6.0000  up\n   4     8.0000    8.0000  down\n   5    -2.0000   -2.0000  up\n   6    -8.0000   -8.0000  up\n   7     6.0000    6.0000  down\n   8    -4.0000   -4.0000  up\n   9     7.0000    7.0000  down\n  10    -7.0000   -7.0000  up\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "contours": {
+      "stdout": "height 8, gradient (5.0000, 6.0000)\nthe gradient points at 50 degrees\nthe steepest climb is at 50 degrees: +0.0783\nthe steepest fall is at 230 degrees: -0.0779\nat a right angle to the arrow, at 140 degrees: +0.0004\n",
+      "figures": [
+        {
+          "file": "contours-1.png",
+          "alt": "Oval contour lines around a lowest point in the middle. From the point (2, 1) an arrow points up and right, square to the line that it starts on. The arrow crosses the contour line squarely. Horizontal axis: a, vertical axis: b.",
+          "sha256": "2dbd9d2b250d84cc66f3400a4550e618d517a2628f9817f4eab1fd60bf18988f"
+        }
+      ],
+      "seconds": 0.08
+    },
+    "chain": {
+      "stdout": "slopes of the links: 0.5000 12.0000 0.9000\nmultiplied: 5.4000, whole chain nudged: 5.4000\nPyTorch: 5.4000 grams per hour\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "57ad3e5339f025d12e39e11e42ba344598e923c92060edec935fcccc581e0cdb"
+}

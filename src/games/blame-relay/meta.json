@@ -1,0 +1,19 @@
+{
+  "slug": "blame-relay",
+  "title": "Blame Relay",
+  "lesson": "07-backpropagation",
+  "blurb": "Runners carry the blame for a bad guess from the loss back to every weight. Give each trail its slope, and choose which hut runs next.",
+  "skill": "Multiplying slopes along a trail, and adding where trails meet",
+  "howto": [
+    "Every hut is one small calculation. It shows its value, and in the red label the blame that has reached it.",
+    "Choose a hut that holds blame. For each trail that leaves it, pick the slope: how many times as far does this hut move when the next one is nudged?",
+    "A runner carries blame × slope to the next hut. Where runners meet, their blame is added.",
+    "Every run costs one leg, and so does a wrong slope. Bring all weights their blame before you run out of legs."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Press a hut, then press a slope" },
+    { "input": "Arrow keys and Enter", "action": "Move between the huts and choose one" },
+    { "input": "1 to 4", "action": "Pick a slope" }
+  ],
+  "minutes": 6
+}

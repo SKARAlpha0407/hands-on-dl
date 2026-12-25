@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 262">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .thin { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .cut { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .crease { fill: none; stroke: var(--contour); stroke-width: 2.5; }
+  .sheet { fill: var(--land); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .deep { fill: var(--land-deep); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
+  .square { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+  .bend { fill: var(--land); stroke: var(--contour); stroke-width: 2; }
+  .blue { fill: var(--water); stroke: var(--bg); stroke-width: 1.5; }
+  .red { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .wrong { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .level { fill: var(--water-soft); fill-opacity: 0.8; stroke: var(--water); stroke-width: 2; }
+  .curve { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .slope { fill: none; stroke: var(--water); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .plate { fill: var(--bg); }
+</style>
+<defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker></defs>
+<text x="120" y="24" class="strong mid">The puzzle</text>
+<rect class="thin" x="60" y="74" width="120" height="120"/>
+<circle class="blue" cx="60" cy="194" r="9"/>
+<circle class="blue" cx="180" cy="74" r="9"/>
+<path class="red" d="M60 63L71 82.2H49z"/>
+<path class="red" d="M180 183L191 202.2H169z"/>
+<text x="60" y="54" class="mid">(0, 1)</text>
+<text x="180" y="54" class="mid">(1, 1)</text>
+<text x="60" y="226" class="mid">(0, 0)</text>
+<text x="180" y="226" class="mid">(1, 0)</text>
+<text x="360" y="24" class="strong mid">A level cut</text>
+<rect class="thin" x="300" y="74" width="120" height="120"/>
+<circle class="blue" cx="300" cy="194" r="9"/>
+<circle class="blue" cx="420" cy="74" r="9"/>
+<path class="red" d="M300 63L311 82.2H289z"/>
+<path class="red" d="M420 183L431 202.2H409z"/>
+<path class="cut" d="M264 134.0H456"/>
+<circle class="wrong" cx="420" cy="74" r="19"/>
+<circle class="wrong" cx="420" cy="194" r="19"/>
+<text x="264" y="124" class="soft">red</text>
+<text x="264" y="156" class="soft">blue</text>
+<text x="360" y="250" class="mid">2 of 4 right</text>
+<text x="600" y="24" class="strong mid">A slanted cut</text>
+<rect class="thin" x="540" y="74" width="120" height="120"/>
+<circle class="blue" cx="540" cy="194" r="9"/>
+<circle class="blue" cx="660" cy="74" r="9"/>
+<path class="red" d="M540 63L551 82.2H529z"/>
+<path class="red" d="M660 183L671 202.2H649z"/>
+<path class="cut" d="M518.4 112.4L621.6 215.6"/>
+<circle class="wrong" cx="660" cy="74" r="19"/>
+<text x="590.4" y="143.6" class="soft">red</text>
+<text x="498" y="218" class="soft">blue</text>
+<text x="600" y="250" class="mid">3 of 4 right</text>
+</svg>

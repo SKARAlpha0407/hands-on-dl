@@ -1,0 +1,71 @@
+{
+  "lesson": "06-hidden-layers",
+  "terms": [
+    {
+      "id": "dense-layer",
+      "term": "Dense layer",
+      "short": "A layer in which every neuron reads every input: a matrix product with the weights, plus the biases. PyTorch calls it Linear, and Keras calls it Dense.",
+      "also": ["fully connected layer", "linear layer", "affine layer"]
+    },
+    {
+      "id": "hidden-layer",
+      "term": "Hidden layer",
+      "short": "A layer between the input and the output layer. Its units are new features that the network builds out of the old ones.",
+      "also": []
+    },
+    {
+      "id": "multilayer-perceptron",
+      "term": "Multilayer perceptron",
+      "short": "A network of dense layers, one after the other, with an activation function between them.",
+      "also": ["MLP", "feed-forward network", "dense network"]
+    },
+    {
+      "id": "non-linearity",
+      "term": "Non-linearity",
+      "short": "A function whose graph is not one straight line. Without one between them, two dense layers can do no more than a single one. Activation functions do this job.",
+      "also": ["nonlinearity"]
+    },
+    {
+      "id": "relu",
+      "term": "ReLU",
+      "short": "An activation function that keeps positive numbers and turns negative ones into 0. Its slope is 1 on the positive side and 0 on the negative side.",
+      "also": ["rectified linear unit", "rectifier"]
+    },
+    {
+      "id": "tanh",
+      "term": "Tanh",
+      "short": "An activation function shaped like a sigmoid, but centred on 0. It squeezes any number into the range from −1 to 1.",
+      "also": ["hyperbolic tangent"]
+    },
+    {
+      "id": "gelu",
+      "term": "GELU",
+      "short": "An activation function that looks like a ReLU with its corner rounded off. Inputs a little below 0 still give a small negative output instead of 0.",
+      "also": ["Gaussian error linear unit"]
+    },
+    {
+      "id": "forward-pass",
+      "term": "Forward pass",
+      "short": "Working out the output of a network from its input, layer by layer, from the first to the last.",
+      "also": ["forward propagation"]
+    },
+    {
+      "id": "width",
+      "term": "Width",
+      "short": "The number of units in a layer. A wider layer can bend the boundary in more places, and it has more weights to train.",
+      "also": ["layer size", "hidden size"]
+    },
+    {
+      "id": "depth",
+      "term": "Depth",
+      "short": "The number of layers with weights, one after the other. The input does not count, so a network with one hidden layer has a depth of 2.",
+      "also": ["number of layers"]
+    },
+    {
+      "id": "initialisation",
+      "term": "Initialisation",
+      "short": "Choosing the weights that training starts from. They are small random numbers, because hidden units that start equal stay equal.",
+      "also": ["initialization", "weight initialisation"]
+    }
+  ]
+}

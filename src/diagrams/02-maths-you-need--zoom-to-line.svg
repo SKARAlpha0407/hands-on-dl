@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .blue { fill: var(--water); font-weight: 700; }
+  .line { fill: none; stroke: var(--contour); stroke-width: 1.5; }
+  .curve { fill: none; stroke: var(--contour); stroke-width: 3; stroke-linecap: round; }
+  .path { fill: none; stroke: var(--blaze); stroke-width: 3; stroke-linecap: round; }
+  .nudge { fill: none; stroke: var(--water); stroke-width: 3; stroke-linecap: round; }
+  .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .dot { fill: var(--blaze); stroke: var(--bg); stroke-width: 1.5; }
+  .axis { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .plate { fill: var(--bg); }
+  .box { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs></defs>
+<rect class="axis" x="12" y="40" width="216" height="210"/>
+<polyline class="dash" style="stroke:var(--blaze);stroke-width:2.5" points="20.0,226.6 220.0,88.6"/>
+<polyline class="curve" points="20.0,197.8 24.1,197.1 28.2,196.3 32.2,195.5 36.3,194.5 40.4,193.5 44.5,192.5 48.6,191.4 52.7,190.2 56.7,188.9 60.8,187.5 64.9,186.1 69.0,184.6 73.1,183.0 77.1,181.3 81.2,179.5 85.3,177.6 89.4,175.6 93.5,173.6 97.6,171.4 101.6,169.1 105.7,166.8 109.8,164.3 113.9,161.7 118.0,159.0 122.0,156.2 126.1,153.2 130.2,150.2 134.3,147.0 138.4,143.7 142.4,140.3 146.5,136.8 150.6,133.1 154.7,129.3 158.8,125.3 162.9,121.3 166.9,117.0 171.0,112.7 175.1,108.2 179.2,103.5 183.3,98.7 187.3,93.8 191.4,88.6 195.5,83.4 199.6,78.0 203.7,72.4 207.8,66.6 211.8,60.7 215.9,54.6 220.0,48.4"/>
+<circle class="dot" cx="120" cy="158" r="6"/>
+<text x="12" y="28" class="strong">The curve</text>
+<text x="12" y="276" class="soft">1 cm each way</text>
+<text style="fill:var(--contour);font-weight:700" x="218" y="152" text-anchor="end">curve</text>
+<text x="22" y="244" class="red">straight line</text>
+<rect class="axis" x="252" y="40" width="216" height="210"/>
+<polyline class="dash" style="stroke:var(--blaze);stroke-width:2.5" points="260.0,226.6 460.0,88.6"/>
+<polyline class="curve" points="260.0,223.2 264.1,220.6 268.2,218.1 272.2,215.5 276.3,212.9 280.4,210.3 284.5,207.7 288.6,205.1 292.7,202.5 296.7,199.9 300.8,197.2 304.9,194.6 309.0,191.9 313.1,189.2 317.1,186.5 321.2,183.8 325.3,181.1 329.4,178.4 333.5,175.7 337.6,172.9 341.6,170.2 345.7,167.4 349.8,164.6 353.9,161.8 358.0,159.0 362.0,156.2 366.1,153.4 370.2,150.5 374.3,147.7 378.4,144.8 382.4,141.9 386.5,139.1 390.6,136.2 394.7,133.3 398.8,130.3 402.9,127.4 406.9,124.5 411.0,121.5 415.1,118.5 419.2,115.6 423.3,112.6 427.3,109.6 431.4,106.6 435.5,103.5 439.6,100.5 443.7,97.4 447.8,94.4 451.8,91.3 455.9,88.2 460.0,85.1"/>
+<circle class="dot" cx="360" cy="158" r="6"/>
+<text x="252" y="28" class="strong">Zoomed in 10 times</text>
+<text x="252" y="276" class="soft">0.1 cm each way</text>
+<rect class="axis" x="492" y="40" width="216" height="210"/>
+<polyline class="dash" style="stroke:var(--blaze);stroke-width:2.5" points="500.0,226.6 700.0,88.6"/>
+<polyline class="curve" points="500.0,226.2 504.1,223.4 508.2,220.6 512.2,217.9 516.3,215.1 520.4,212.3 524.5,209.5 528.6,206.7 532.7,203.9 536.7,201.1 540.8,198.3 544.9,195.5 549.0,192.7 553.1,189.9 557.1,187.1 561.2,184.3 565.3,181.5 569.4,178.7 573.5,175.9 577.6,173.1 581.6,170.3 585.7,167.4 589.8,164.6 593.9,161.8 598.0,159.0 602.0,156.2 606.1,153.4 610.2,150.6 614.3,147.7 618.4,144.9 622.4,142.1 626.5,139.3 630.6,136.5 634.7,133.6 638.8,130.8 642.9,128.0 646.9,125.2 651.0,122.3 655.1,119.5 659.2,116.7 663.3,113.8 667.3,111.0 671.4,108.2 675.5,105.3 679.6,102.5 683.7,99.6 687.8,96.8 691.8,94.0 695.9,91.1 700.0,88.3"/>
+<circle class="dot" cx="600" cy="158" r="6"/>
+<text x="492" y="28" class="strong">Zoomed in 100 times</text>
+<text x="492" y="276" class="soft">0.01 cm each way</text>
+</svg>

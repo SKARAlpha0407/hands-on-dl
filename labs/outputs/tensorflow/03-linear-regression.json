@@ -1,0 +1,88 @@
+{
+  "id": "03-linear-regression",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/03-linear-regression.py",
+  "source_sha256": "98581f89de7f151ad0d090dc8a3f476602cbcd59fe3f7840a3d66b69b17d1c9f",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 6.1,
+  "regions": {
+    "data": {
+      "stdout": "X has shape (40, 1), y has shape (40,)\nwalk 0: 0.4 km in 28 minutes\nwalk 1: 0.9 km in 42 minutes\nwalk 2: 2.4 km in 62 minutes\n",
+      "figures": [],
+      "seconds": 5.52
+    },
+    "predict": {
+      "stdout": "Marta: 16 minutes for each km, plus 23\n  less than 2.5 minutes off: 23 walks. More than 10 off: 5\nJonas: 9 minutes for each km, plus 34\n  less than 2.5 minutes off: 14 walks. More than 10 off: 1\n",
+      "figures": [
+        {
+          "file": "predict-1.png",
+          "alt": "Forty dots rise from left to right. Marta's line is steep, Jonas's is gentle, and they cross near 1.6 km, in the middle of the dots. Two guests, two lines, forty walks. Horizontal axis: distance (km), vertical axis: time (minutes).",
+          "sha256": "f953cb55e0631ee2ff6d4ee8b10400200458c5737744044a2f3369a4d0e1fca8"
+        }
+      ],
+      "seconds": 0.19
+    },
+    "loss": {
+      "stdout": "w  0.0: predicts [0.0, 0.0], loss 360\nw 10.0: predicts [10.0, 20.0], loss 10\nw 12.0: predicts [12.0, 24.0], loss 0\nMarta: squared 24.9, absolute 3.6\nJonas: squared 22.8, absolute 3.9\nKeras's own squared error for Jonas: 22.8\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "baseline": {
+      "stdout": "guess   squared error\n 40.0     166.4\n 45.0     113.4\n 47.8     105.6  <- the mean\n 50.0     110.4\n 55.0     157.4\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "surface": {
+      "stdout": "7857 lines scored, from 16.5 to 1622\nthe lowest one: w 12.25, b 29.0\nMarta's pace with Jonas's tea stop: w 16, b 34, loss 140.6\n",
+      "figures": [
+        {
+          "file": "surface-1.png",
+          "alt": "Contour lines form a long, narrow, tilted valley. Marta and Jonas stand near its two ends, and the lowest point lies between them. Both guests stand on the floor of one long valley. Horizontal axis: weight w (minutes per km), vertical axis: bias b (minutes).",
+          "sha256": "98afc687a34f3df8da039da2056c205df743ce88413692318a0570dff8b2d025"
+        }
+      ],
+      "seconds": 0.2
+    },
+    "least_squares": {
+      "stdout": "best line: w 12.26, b 28.99, loss 16.53\nthe truth: w 12.00, b 30.00, loss 16.96\nslopes for best: 0.00 and 0.00\nslopes for Jonas: -3.81 and 0.03\nfrom 4000 walks instead of 40: w 12.16, b 29.72\n",
+      "figures": [],
+      "seconds": 0.02
+    },
+    "outlier": {
+      "stdout": "squares of the 40 old walks: 661 in total\nsquare of the sleeper alone: 11384\nline          w      b   average miss on the other 40\nbefore    12.26  28.99   3.3 minutes\nsquared   17.47  23.43   4.8 minutes\nabsolute  14.00  27.00   3.3 minutes\n",
+      "figures": [
+        {
+          "file": "outlier-1.png",
+          "alt": "Forty dots and three lines. An arrow points up to a walk of 170 minutes, off the chart. The line fitted with squared error is the steepest. One sleeper tilts the squared fit. Horizontal axis: distance (km), vertical axis: time (minutes).",
+          "sha256": "9176c4dd5f4b04f13bb3ad38964de61c68f667002d23a6580595f1d7757caade"
+        }
+      ],
+      "seconds": 0.08
+    },
+    "real_data": {
+      "stdout": "442 patients x 10 features\ntargets from 25 to 346, mean 152\nthe mean          squared  5930, absolute 65.8\nbody mass index   squared  3890, absolute 51.8\nall ten features  squared  2860, absolute 43.3\nweight of the body mass index: 10.2 alone, 5.6 of ten\n",
+      "figures": [
+        {
+          "file": "real_data-1.png",
+          "alt": "442 dots rise loosely with body mass index. A tilted line follows them, the flat line of the mean does not, and many dots lie far from both. The line helps, but patients still scatter. Horizontal axis: body mass index, vertical axis: disease progression after a year.",
+          "sha256": "67f011e8945e6fc0de499e816e53173de6d4625b25ffd53f9a83ca8d54e06c14"
+        }
+      ],
+      "seconds": 0.08
+    },
+    "checks": {
+      "stdout": "the average walk: 1.535 km in 47.8 minutes\nAll checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "287164562392e754d41350adff337022c1efab598e3fdb398494a982ab1fbd81"
+}

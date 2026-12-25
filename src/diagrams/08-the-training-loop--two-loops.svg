@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 394">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .mid { text-anchor: middle; }
+  .end { text-anchor: end; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .go { fill: none; stroke: var(--water); stroke-width: 3; }
+  .back { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .pt { fill: var(--pytorch); }
+  .tf { fill: var(--tensorflow); }
+</style>
+<defs>
+  <marker id="tl-two-loops-go" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="tl-two-loops-back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+</defs>
+<text x="8" y="24" class="strong pt">PyTorch</text>
+<text x="412" y="24" class="strong tf">TensorFlow</text>
+<rect x="1" y="40" width="292" height="58" rx="6" class="box"/><rect x="402" y="40" width="317" height="58" rx="6" class="box"/>
+<path class="lead" d="M293 69H402"/><rect x="303" y="55" width="89" height="28" fill="var(--bg)"/>
+<text x="347.5" y="75" class="mid strong">Clear</text>
+<text x="10" y="64" class="code">optimiser.zero_grad()</text>
+<text x="10" y="87" class="soft">empties every w.grad</text>
+<text x="411" y="64" class="code">with tf.GradientTape() as tape:</text>
+<text x="411" y="87" class="soft">a new tape starts empty</text>
+<rect x="1" y="110" width="292" height="58" rx="6" class="box"/><rect x="402" y="110" width="317" height="58" rx="6" class="box"/>
+<path class="lead" d="M293 139H402"/><rect x="303" y="125" width="89" height="28" fill="var(--bg)"/>
+<text x="347.5" y="145" class="mid strong">Predict</text>
+<text x="10" y="134" class="code">scores = model(X)</text>
+<text x="10" y="157" class="soft">autograd records</text>
+<text x="411" y="134" class="code">&#160;&#160;scores = model(X)</text>
+<text x="411" y="157" class="soft">the tape records</text>
+<rect x="1" y="180" width="292" height="58" rx="6" class="box"/><rect x="402" y="180" width="317" height="58" rx="6" class="box"/>
+<path class="lead" d="M293 209H402"/><rect x="303" y="195" width="89" height="28" fill="var(--bg)"/>
+<text x="347.5" y="215" class="mid strong">Measure</text>
+<text x="10" y="204" class="code">loss = loss_fn(scores, y)</text>
+<text x="10" y="227" class="soft">prediction first</text>
+<text x="411" y="204" class="code">&#160;&#160;loss = loss_fn(y, scores)</text>
+<text x="411" y="227" class="soft">target first</text>
+<rect x="1" y="250" width="292" height="58" rx="6" class="box"/><rect x="402" y="250" width="317" height="58" rx="6" class="box"/>
+<path class="lead" d="M293 279H402"/><rect x="303" y="265" width="89" height="28" fill="var(--bg)"/>
+<text x="347.5" y="285" class="mid strong">Backward</text>
+<text x="10" y="274" class="code">loss.backward()</text>
+<text x="10" y="297" class="soft">adds to every w.grad</text>
+<text x="411" y="274" class="code">grads = tape.gradient(loss, …)</text>
+<text x="411" y="297" class="soft">hands you new gradients</text>
+<rect x="1" y="320" width="292" height="58" rx="6" class="box"/><rect x="402" y="320" width="317" height="58" rx="6" class="box"/>
+<path class="lead" d="M293 349H402"/><rect x="303" y="335" width="89" height="28" fill="var(--bg)"/>
+<text x="347.5" y="355" class="mid strong">Step</text>
+<text x="10" y="344" class="code">optimiser.step()</text>
+<text x="10" y="367" class="soft">reads every w.grad</text>
+<text x="411" y="344" class="code">optimiser.apply_gradients(…)</text>
+<text x="411" y="367" class="soft">reads the ones you give it</text>
+</svg>

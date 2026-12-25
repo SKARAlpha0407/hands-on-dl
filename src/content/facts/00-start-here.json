@@ -1,0 +1,41 @@
+{
+  "lesson": "00-start-here",
+  "facts": [
+    {
+      "id": "samuel-checkers",
+      "title": "A draughts player that learned from its own games",
+      "body": "Arthur Samuel joined IBM in 1949 and taught one of its computers to play draughts. His program recorded the positions it saw and whether they led to a win, so it got better the more it played. IBM credits him with the term \"machine learning\". In 1962, after thousands of games against itself, the program beat Robert Nealey, who called himself a master. Its later record against people was mixed.",
+      "source": {
+        "title": "IBM, The games that helped AI evolve",
+        "url": "https://www.ibm.com/history/early-games"
+      }
+    },
+    {
+      "id": "digit-writers",
+      "title": "Thirteen people wrote all your digits",
+      "body": "The full collection has digits from 43 people: 30 wrote the training file, and 13 others wrote the test file. scikit-learn brings only the test file along, so all 1,797 pictures in this lesson come from those 13. The pictures were once 32 by 32 dots, black or white. Each of our squares counts the black dots in a block of 4 by 4, which is why the ink goes from 0 to 16.",
+      "source": {
+        "title": "UCI Machine Learning Repository, Optical Recognition of Handwritten Digits",
+        "url": "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits"
+      }
+    },
+    {
+      "id": "random-digits-book",
+      "title": "A whole book of random digits",
+      "body": "People used to look up random numbers in a book. The million digits in this one go back to an electronic roulette wheel, which ran in May and June of 1947. Tests still found small biases, so the digits were mixed once more. The book also says how to find a place to start: open it at any page and choose a five-digit number blindly. That number did the job of a random seed.",
+      "source": {
+        "title": "RAND, A Million Random Digits with 100,000 Normal Deviates",
+        "url": "https://www.rand.org/pubs/monograph_reports/MR1418/index2.html"
+      }
+    },
+    {
+      "id": "summer-of-1956",
+      "title": "Artificial intelligence, planned for one summer",
+      "body": "In August 1955 John McCarthy, Marvin Minsky, Nathaniel Rochester and Claude Shannon proposed a study of \"artificial intelligence\" by ten people, over two months of the next summer. Machines were to use language, form ideas and improve themselves. The four thought that a well-chosen group could make a significant advance on at least one of these problems in that time.",
+      "source": {
+        "title": "McCarthy and others, A Proposal for the Dartmouth Summer Research Project (1955)",
+        "url": "https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html"
+      }
+    }
+  ]
+}

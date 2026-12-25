@@ -1,0 +1,246 @@
+---
+id: 03-linear-regression
+order: 3
+part: first-descent
+title: "Fit a line and score it"
+summary: "Make your first model from a weight and a bias, measure how wrong it is with squared error, and compare it with a baseline that always predicts the mean."
+minutes: 80
+objectives:
+  - Write a linear model as weights times features plus a bias, with correct shapes
+  - Compute mean squared error by hand for a few points
+  - Explain how one outlier pulls a squared-error fit
+  - Picture the loss as a surface over the weight and the bias
+  - Compare a fitted model with the predict-the-mean baseline
+prerequisites: [01-tensors, 02-maths-you-need]
+game: square-off
+hasLab: true
+sources:
+  - title: "MacTutor: Adrien-Marie Legendre"
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Legendre/
+  - title: "Francis Galton: Regression towards Mediocrity in Hereditary Stature (1886)"
+    url: https://galton.org/essays/1880-1889/galton-1886-jaigi-regression-stature.pdf
+  - title: "PyTorch documentation: torch.linalg.lstsq"
+    url: https://docs.pytorch.org/docs/2.16/generated/torch.linalg.lstsq.html
+  - title: "TensorFlow documentation: tf.linalg.lstsq"
+    url: https://www.tensorflow.org/api_docs/python/tf/linalg/lstsq
+  - title: "Keras documentation: regression losses"
+    url: https://keras.io/api/losses/regression_losses/
+  - title: "scikit-learn user guide: the diabetes data set"
+    url: https://scikit-learn.org/stable/datasets/toy_dataset.html
+---
+
+## Two guests, one argument
+
+In a mountain hut, Marta and Jonas are bent over the log book. It holds 40 walks. For each one, somebody wrote down the distance and the minutes it took, tea stop included. Both guests have drawn a line through the walks, so that the next visitor can look up how long a walk will take.
+
+<LabOutput region="predict" />
+
+"My line is less than 2.5 minutes off for 23 walks," says Marta. "Yours manages 14."
+
+"Yours is more than 10 minutes off five times," says Jonas. "Mine, once."
+
+Both of them are right. Look at the chart and choose the line that you would trust. Then look for a reason that the other guest would have to accept. That is harder than drawing a line, because nobody has said yet what "better" means.
+
+To end the argument, you need a way to turn a line into one number. This lesson builds that number, and then finds the line with the best score of all. We made up the hut and its walks. Real patients follow at the end.
+
+## A line is two numbers
+
+Predicting a number, such as minutes, is called <Term id="regression">regression</Term> in books. What you know about each example is a <Term id="feature">feature</Term> of it. Here there is one, the distance. To turn a distance into a prediction, a line needs two numbers:
+
+$$
+\hat y = w x + b
+$$
+
+Here $x$ is the distance, and $\hat y$, said "y hat", is the predicted time. The <Term id="weight">weight</Term> $w$ says how many minutes each extra km adds. The <Term id="bias">bias</Term> $b$ is what the line predicts for 0 km. It has nothing to do with being unfair.
+
+Marta's line has $w = 16$ and $b = 23$. For a walk of 2 km she predicts 16 × 2 + 23 = 55 minutes. Jonas uses 9 and 34, so he says 9 × 2 + 34 = 52. A model's weights and biases together are its <Term id="parameter">parameters</Term>, the numbers that you are free to change until it fits.
+
+<Figure
+  name="line-anatomy"
+  alt="Two small charts of time against distance. Left: three lines start at the same height, 30 minutes, and a larger weight makes a steeper line. Right: three lines run in parallel, and a larger bias puts the whole line higher."
+  caption="The weight and the bias each do one thing."
+/>
+
+Here is the log book as tensors:
+
+<LabCode region="data" />
+
+<LabOutput region="data" />
+
+`X` is a table with one row for each walk and one column for each feature. It has that shape even with a single column. `y` is a plain list of 40 times. With this layout, one matrix product predicts all the walks at once:
+
+<LabCode region="predict" />
+
+The chart at the top of this page is what this code drew. The shapes are worth a second look. A table of shape `(40, 1)` times a list of shape `(1,)` gives a list of shape `(40,)`, which is one prediction for each row, and then the bias is added to all of them. In TensorFlow, `@` wants a table on both sides. For a table times a list it has `tf.linalg.matvec`, which gives the same numbers.
+
+Why a table for one column? Because the next feature then costs nothing. Suppose that every 100 m of climb takes 10 more minutes. A walk of 2 km with 300 m of climb takes 12 × 2 + 10 × 3 + 30 = 84 minutes. `X` gets a second column, `w` gets a second number, and the code stays as it is. Try it:
+
+<PyRunner exercise="predict-many" />
+
+<QuickCheck id="q-shape" />
+
+<Fact id="galton-heights" />
+
+## How wrong is a line?
+
+Take one walk from the output above: 2.4 km in 62 minutes. Marta predicts 16 × 2.4 + 23 = 61.4, and Jonas predicts 55.6. The time that the walk really took is the **target**, and the <Term id="residual">residual</Term> of a prediction is the target minus the prediction. It is 0.6 for Marta and 6.4 for Jonas. Both are positive, so both guesses were too low.
+
+From the next lesson on, you will see this number the other way round, as prediction minus target. We call that a **miss**. The two differ only in their sign: here the misses are −0.6 and −6.4.
+
+Now you need one number for all 40 walks. Adding up the residuals fails, because +10 and −10 make 0, and two bad guesses would get a perfect score. The signs have to go. One way is to square every residual:
+
+<Figure
+  name="residual-squares"
+  alt="Five walks as dots around a rising line. On each residual stands a square. Four squares are small, with areas 25, 16, 16 and 9. The fifth walk is 12 minutes off, and its square has an area of 144."
+  caption="Five made-up walks. One residual of 12 costs more than the other four together."
+/>
+
+A residual of 4 costs 16, and one of 12 costs 144. Three times as far off is nine times as expensive. The average of these squares is the <Term id="mean-squared-error">mean squared error</Term> of the line:
+
+$$
+L = \frac{1}{n} \sum_{i=1}^{n} (\hat y_i - y_i)^2
+$$
+
+Here $L$ is the loss, the number that says how wrong the line is. The letter $n$ is the number of rows, and $\sum$ means "add up over all of them". Squaring removes the sign, so residuals and misses give the same loss.
+
+Do it by hand once, with two walks and no tea. The first is 1 km in 12 minutes, the second 2 km in 24. A weight of 0 predicts 0 for both, so the loss is (12² + 24²) ÷ 2 = (144 + 576) ÷ 2 = 360. A weight of 10 predicts 10 and 20, and the loss drops to (2² + 4²) ÷ 2 = 10.
+
+There is a second way to lose the signs: leave out the minus and take the average. That is the <Term id="mean-absolute-error">mean absolute error</Term> of the line. The lab works out both:
+
+<LabCode region="loss" />
+
+<LabOutput region="loss" />
+
+Now read the lines about Marta and Jonas. Squared error prefers Jonas, 22.8 to 24.9. Absolute error prefers Marta, 3.6 to 3.9. They could have argued all night, because each of them wins under a different rule. Marta is close most of the time. Jonas avoids the large misses.
+
+<KeyIdea>
+There is no best line until you have chosen how a miss should count.
+</KeyIdea>
+
+This course uses squared error for most predictions of a number. Large misses often hurt more than their size suggests. And the square is smooth, with a slope that shrinks to 0 at a perfect guess, which will help you in a moment. It has a price: 22.8 is in squared minutes, which nobody can picture. Its square root, 4.8 minutes, is easier to read.
+
+<PyRunner exercise="mse" />
+
+<QuickCheck id="q-two-lines" />
+
+Now fit a line with your own hands. In this game every miss draws its square, and you have few moves to shrink them. Watch which squares are worth your time.
+
+<Game slug="square-off" />
+
+## Is that score any good?
+
+A loss of 22.8 means little on its own. Compare it with the laziest model there is, which ignores the distance and tells every guest the same number. Which number should that be? Search for it yourself before you read on:
+
+<PyRunner exercise="best-constant" />
+
+The winner is 50, the mean, and not the middle value of 45. Lesson 2 gives you the reason. When you move a single guess, the slope of the loss is twice the average miss. It is 0 where the misses above and below cancel out, and that is what the mean does. With absolute error, the middle value would win.
+
+<LabCode region="baseline" />
+
+<LabOutput region="baseline" />
+
+Telling everybody 47.8 minutes scores 105.6 on the log book. So Jonas has cut the loss to about a fifth, and his line has learned something from the distance. Work out this baseline before you fit anything. A model that cannot beat the mean has gained nothing from its features.
+
+<Fact id="ox" />
+
+<Callout type="pitfall" title="An average can suit nobody">
+Say that half of the guests stroll to the lake in 20 minutes and the others climb the summit in 100. Under squared error, the best single guess is 60, and nobody is ever back after 60 minutes. When several answers are possible, squared error asks for their average. In [lesson 19](/lessons/19-autoencoders-and-vaes/) this turns pictures blurry, and in [lesson 20](/lessons/20-gans-and-diffusion/) it gives an answer that is useless.
+</Callout>
+
+<QuickCheck id="q-baseline" />
+
+## Every line is a place on a map
+
+A line is two numbers, and so is a place on a map. Put the weight on one axis and the bias on the other, and every possible line has its own place. Let the height of each place be the loss of its line. That landscape is called the <Term id="loss-surface">loss surface</Term> of the model, and a bad fit is high ground.
+
+<Figure
+  name="loss-contours"
+  alt="Left, a map with weight and bias as axes and oval contour lines around a lowest place, marked 1. Places 2 and 3 lie higher up. Right, the line that belongs to each place, drawn through the 40 walks: line 1 fits, line 2 runs above the dots, line 3 runs below them."
+  caption="Three places on the map, and the three lines they stand for. All of them are worked out from the 40 walks."
+/>
+
+<LabCode region="surface" />
+
+<LabOutput region="surface" />
+
+The code scored 7,857 lines, one for each crossing of a grid. Both guests stand on the floor of the same long valley, and the lowest place lies between them.
+
+Why is the valley long and tilted? A faster pace can be made up for by a longer tea stop, and a typical walk still comes out right. But the two numbers have to fit each other. Marta's pace with Jonas's tea stop has a loss of 140.6, which is worse than the 105.6 of the mean. You cannot judge a weight without its bias.
+
+Walk around on this map yourself. Every change of `w` or `b` moves the line and the dot together.
+
+<PyRunner exercise="loss-surface" />
+
+<QuickCheck id="q-map" />
+
+## The lowest place in one go
+
+Scoring every place on a grid works for two parameters. The patients at the end of this lesson need eleven. With 100 values for each, the number of places on the grid is a product of eleven hundreds, 100 × 100 × 100 and so on. That is a 1 with 22 zeros.
+
+There is a shortcut. At the lowest place, the ground is flat in every direction. If it still sloped somewhere, you could go lower. So do not search for the lowest height. Ask where every slope is 0.
+
+For the two walks without tea, the slope for the weight is twice the average of miss times distance. The slope is 0 when the sum of those products is 0:
+
+$$
+(w - 12) \times 1 + (2w - 24) \times 2 = 0
+$$
+
+That is $5w - 60 = 0$, so $w$ = 60 ÷ 5 = 12, with no search at all. With more parameters you get one such equation for each of them, and a library solves them together. The method is called <Term id="least-squares">least squares</Term> and it needs one trick for the bias: give `X` one more column that is always 1. The weight of that column is added to every row, so it is the bias.
+
+<LabCode region="least_squares" />
+
+<LabOutput region="least_squares" />
+
+Neither guest had it. The best line is 12.26 minutes for each km plus 28.99, with a loss of 16.5. Both slopes are 0 there. Where Jonas stands, the slope for the weight is −3.81, so a steeper line would have served him better.
+
+We made this log book, so we can tell you the truth behind it: 12 minutes for each km, 30 for tea, and walkers who differ by a spread of 4 minutes. That spread explains the loss that is left. 4 squared is 16, and no line knows who dawdles.
+
+Look at the line called "the truth", though. On these 40 walks it scores 16.96, which is worse than the fitted line. The fit also bent itself a little towards the luck of these 40 walkers. With 4,000 walks there is less luck to follow, and it lands closer to 12 and 30. So expect a score on the rows that you fitted to be a little too kind. [Lesson 10](/lessons/10-honest-evaluation/) takes that seriously.
+
+<Fact id="legendre-gauss" />
+
+## One guest falls asleep
+
+A guest walks 2.8 km, sits down by the stove for tea, and falls asleep. The log book says 170 minutes. A row like this, far away from all the others, is an <Term id="outlier">outlier</Term> in the data. What does it do to the fit?
+
+<LabCode region="outlier" />
+
+<LabOutput region="outlier" />
+
+The old line expected this guest after 63 minutes, so the residual is 107. Its square is 11,384, about 17 times as much as the squares of all 40 other walks together. Squared error now cares about one thing above all, and that is the sleeper. It tilts the line from 12.26 to 17.47 minutes for each km. The other 40 guests pay for that: their average miss grows from 3.3 to 4.8 minutes.
+
+Under absolute error the sleeper counts as 107, not as 11,384. That line moves far less, and the others are served as well as before. The price is that absolute error has no such formula, so the lab looked for its best line on the grid.
+
+<KeyIdea>
+Squared error listens to the largest miss. That is its strength, and with a wrong row in the data it is its weakness.
+</KeyIdea>
+
+<Callout type="pitfall" title="Look before you delete">
+An outlier can be a typing mistake, and it can be the most important row that you have. Find out what happened first. If it is a mistake, correct it, or leave the row out and write down that you did. If guests do fall asleep now and then, a plan that hides it is wrong.
+</Callout>
+
+<QuickCheck id="q-outlier" />
+
+## From the hut to real patients
+
+The same code now meets real data: 442 people with diabetes, ten measurements for each of them, and one number that says how far the disease had moved on a year later. The best line has eleven parameters, ten weights and a bias. Nobody can draw it, but `best_line` does not mind.
+
+<LabCode region="real_data" />
+
+<LabOutput region="real_data" />
+
+Read it from the baseline down. The mean scores 5,930. The body mass index alone brings that to 3,890, and all ten features to 2,860, less than half of the baseline. In the units of the target, the average miss falls from 65.8 to 43.3, while targets run from 25 to 346. The features clearly help. For one single patient, the prediction is still rough.
+
+The last line of the output holds a warning. Alone, the body mass index has a weight of 10.2. Next to nine other features it has 5.6. A weight says how the prediction changes when this feature rises by 1 and the others in the model stay the same. Change the company, and you change the weight. It does not prove what causes what.
+
+<Fact id="dinosaur" />
+
+## What you can do now, and what is still open
+
+Marta and Jonas can stop arguing. If they agree on squared error, Jonas is ahead, 22.8 to 24.9. If they agree on absolute error, it is Marta. And if they want the lowest squared error there is, they can both put down their pencils, because one call to least squares gives 16.5.
+
+When you fit a model, ask yourself three things. How should a miss count here? What does the mean score? Which row has the largest residual, and have I looked at it?
+
+One thing is open, and it is a large one. The shortcut works because the loss of a line under squared error is a perfect bowl, so its slopes are equations that you can solve. Most models are not like that. A network with hidden layers has slopes, but no formula that tells you where they all are 0.
+
+So the [next lesson](/lessons/04-gradient-descent/) goes back to the same patients and gives up the formula. It starts at a bad place on the map, feels the slope, and walks downhill.

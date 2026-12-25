@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420">
+<style>
+  text { font-size: 17px; fill: var(--ink); }
+  .soft { fill: var(--ink-2); }
+  .strong { font-weight: 700; }
+  .n { font-family: var(--font-code); font-size: 17px; text-anchor: middle; }
+  .code { font-family: var(--font-code); font-size: 16px; }
+  .red { fill: var(--blaze); font-weight: 700; }
+  .cell { stroke: var(--ink-2); stroke-width: 1.25; }
+  .ghost { fill: none; stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .axis { fill: none; stroke: var(--water); stroke-width: 2.5; }
+  .trace { fill: none; stroke: var(--blaze); stroke-width: 3; }
+  .lead { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+</style>
+<defs>
+  <marker id="matmulw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--water)"/></marker>
+  <marker id="matmulr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blaze)"/></marker>
+  <marker id="matmulk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink-2)"/></marker>
+</defs>
+<rect x="8" y="222" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="31" y="251" class="n strong">2</text>
+<rect x="54" y="222" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="77" y="251" class="n strong">0</text>
+<rect x="100" y="222" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="123" y="251" class="n strong">3</text>
+<rect x="8" y="268" width="46" height="46" class="cell" fill="var(--bg)"/><text x="31" y="297" class="n ">1</text>
+<rect x="54" y="268" width="46" height="46" class="cell" fill="var(--bg)"/><text x="77" y="297" class="n ">4</text>
+<rect x="100" y="268" width="46" height="46" class="cell" fill="var(--bg)"/><text x="123" y="297" class="n ">1</text>
+<rect x="8" y="314" width="46" height="46" class="cell" fill="var(--bg)"/><text x="31" y="343" class="n ">5</text>
+<rect x="54" y="314" width="46" height="46" class="cell" fill="var(--bg)"/><text x="77" y="343" class="n ">0</text>
+<rect x="100" y="314" width="46" height="46" class="cell" fill="var(--bg)"/><text x="123" y="343" class="n ">0</text>
+<rect x="8" y="360" width="46" height="46" class="cell" fill="var(--bg)"/><text x="31" y="389" class="n ">0</text>
+<rect x="54" y="360" width="46" height="46" class="cell" fill="var(--bg)"/><text x="77" y="389" class="n ">2</text>
+<rect x="100" y="360" width="46" height="46" class="cell" fill="var(--bg)"/><text x="123" y="389" class="n ">2</text>
+<rect x="232" y="34" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="63" class="n ">1</text>
+<rect x="278" y="34" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="301" y="63" class="n strong">1</text>
+<rect x="232" y="80" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="109" class="n ">1</text>
+<rect x="278" y="80" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="301" y="109" class="n strong">0</text>
+<rect x="232" y="126" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="155" class="n ">1</text>
+<rect x="278" y="126" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="301" y="155" class="n strong">−1</text>
+<rect x="232" y="222" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="251" class="n ">5</text>
+<rect x="278" y="222" width="46" height="46" class="cell" fill="var(--blaze-soft)"/><text x="301" y="251" class="n red">−1</text>
+<rect x="232" y="268" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="297" class="n ">6</text>
+<rect x="278" y="268" width="46" height="46" class="cell" fill="var(--bg)"/><text x="301" y="297" class="n ">0</text>
+<rect x="232" y="314" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="343" class="n ">5</text>
+<rect x="278" y="314" width="46" height="46" class="cell" fill="var(--bg)"/><text x="301" y="343" class="n ">5</text>
+<rect x="232" y="360" width="46" height="46" class="cell" fill="var(--bg)"/><text x="255" y="389" class="n ">4</text>
+<rect x="278" y="360" width="46" height="46" class="cell" fill="var(--bg)"/><text x="301" y="389" class="n ">−2</text>
+<path class="trace" d="M152 245H224" marker-end="url(#matmulr)"/>
+<path class="trace" d="M301 178V214" marker-end="url(#matmulr)"/>
+<text x="8" y="184" class="strong">X</text>
+<text x="28" y="184" class="code">(4, 3)</text>
+<text x="8" y="208" class="soft">4 pictures, 3 pixels</text>
+<text x="232" y="22" class="strong">W</text>
+<text x="256" y="22" class="code">(3, 2)</text>
+<text x="340" y="110" class="soft">2 sets of 3 multipliers, one in each column</text>
+<text x="340" y="252" class="red">2 × 1 + 0 × 0 + 3 × (−1) = −1</text>
+<text x="340" y="326" class="code strong">X @ W</text>
+<text x="402" y="326" class="code">(4, 2)</text>
+<text x="340" y="352" class="soft">2 scores for each picture</text>
+</svg>

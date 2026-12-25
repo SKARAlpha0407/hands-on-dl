@@ -1,0 +1,382 @@
+{
+  "lesson": "07-backpropagation",
+  "checks": [
+    {
+      "id": "q-bill",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "A tiny network has 2 inputs, 4 hidden units and 1 output, with a bias for every unit. How many forward passes do you need to nudge every parameter up once and down once?",
+      "answer": 34,
+      "tolerance": 0.5,
+      "verify": "2 * (2 * 4 + 4 + 4 * 1 + 1)",
+      "explanation": "The first layer has $2 \\times 4 = 8$ weights and 4 biases, and the second has 4 weights and 1 bias. That makes 17 parameters, and each one needs two passes, so 34."
+    },
+    {
+      "id": "q-relu",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "In the forward pass a hidden unit has `z1 = -3`, so its output is $0$. The slope that comes back to its output is $5$. Which slope do the weights in front of it get from this row?",
+      "options": [
+        {
+          "text": "$0$, because the unit was off",
+          "correct": true,
+          "why": "Right. The local slope of ReLU is 0 here, and 5 times 0 is 0."
+        },
+        {
+          "text": "$5$, because ReLU passes the slope on",
+          "correct": false,
+          "why": "It passes the slope on only where `z1` is above 0. Here a nudge of `z1` changes nothing."
+        },
+        {
+          "text": "$-15$, the slope times `z1`",
+          "correct": false,
+          "why": "This multiplies by the value of `z1`. The backward pass needs the local slope of ReLU, not its input."
+        },
+        {
+          "text": "$-5$, because `z1` is negative",
+          "correct": false,
+          "why": "The sign of `z1` decides whether the slope passes. It does not flip the slope."
+        }
+      ],
+      "explanation": "The output of the unit stays 0 for any small nudge of `z1`, so its local slope is 0. Whatever comes back is multiplied by 0. In this row, the weights in front of the unit get no blame."
+    },
+    {
+      "id": "q-fork",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A value `s` is read by two operations. The slope $6$ comes back through the first, and $-2$ through the second. What is the slope of the loss at `s`?",
+      "verify": "6 + (-2) == 4",
+      "options": [
+        {
+          "text": "$4$",
+          "correct": true,
+          "why": "Right. Both effects of a nudge reach the loss, so they add up."
+        },
+        {
+          "text": "$-12$",
+          "correct": false,
+          "why": "This multiplies the paths. You multiply along one path, and add where paths meet."
+        },
+        {
+          "text": "$-2$",
+          "correct": false,
+          "why": "This keeps only the slope from the second path, as code does that overwrites instead of adding."
+        },
+        {
+          "text": "$2$",
+          "correct": false,
+          "why": "This is the average. Both paths carry the full effect of the nudge, so nothing is divided."
+        }
+      ],
+      "explanation": "A nudge of `s` changes the loss in two ways at once: by 6 for each unit through the first operation, and by $-2$ through the second. Together that is $6 - 2 = 4$."
+    },
+    {
+      "id": "q-shape",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A batch has 50 rows. The layer reads 20 inputs and has 8 units, so `X` is `(50, 20)` and `grad_z1` is `(50, 8)`. Which line gives the gradient of `W1`?",
+      "options": [
+        {
+          "text": "`X.T @ grad_z1`",
+          "correct": true,
+          "why": "Right. `(20, 50) @ (50, 8)` gives `(20, 8)`, the shape of `W1`."
+        },
+        {
+          "text": "`X @ grad_z1`",
+          "correct": false,
+          "why": "`(50, 20) @ (50, 8)` does not even fit: the inner sizes are 20 and 50."
+        },
+        {
+          "text": "`grad_z1.T @ X`",
+          "correct": false,
+          "why": "This has the right numbers in the wrong places. Its shape is `(8, 20)`, so it is the transposed gradient."
+        },
+        {
+          "text": "`grad_z1 @ W1.T`",
+          "correct": false,
+          "why": "This goes back through the layer. Its shape is `(50, 20)`, so it is the slope for the inputs, not for the weights."
+        }
+      ],
+      "explanation": "`W1` is `(20, 8)`, and its gradient must have the same shape. What came in is `X`, and the slope of what went out is `grad_z1`. The 50 rows disappear in the product, because it adds over them."
+    },
+    {
+      "id": "q-proof",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "You wrote a backward pass. You train with it, and the loss falls from $2.3$ to $0.4$. What do you know about your gradients?",
+      "options": [
+        {
+          "text": "Not much: wrong slopes can lower the loss too",
+          "correct": true,
+          "why": "Right. The run without the slope of ReLU went from 1.125 to 0.212, and its gradients were wrong."
+        },
+        {
+          "text": "They are right, because wrong slopes raise the loss",
+          "correct": false,
+          "why": "A slope with the wrong size, or a missing part, often still points roughly downhill."
+        },
+        {
+          "text": "They are right for the last layer only",
+          "correct": false,
+          "why": "A falling loss does not tell you which layer is right. A check for each table does."
+        },
+        {
+          "text": "They are wrong, because the loss did not reach 0",
+          "correct": false,
+          "why": "Correct gradients do not promise a loss of 0 either. Noisy data can make that impossible."
+        }
+      ],
+      "explanation": "Even a broken backward pass can point roughly downhill. Compare every gradient with nudges on a small batch, in `float64`, before you trust a long run."
+    }
+  ],
+  "questions": [
+    {
+      "id": "bill-digits",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "A layer reads 100 inputs and has 10 units, each with a bias. You nudge every parameter up once and down once. How many forward passes is that?",
+      "answer": 2020,
+      "tolerance": 0.5,
+      "verify": "2 * (100 * 10 + 10)",
+      "explanation": "There are $100 \\times 10 = 1000$ weights and 10 biases, so 1010 parameters. Two passes for each make 2020."
+    },
+    {
+      "id": "bill-grows",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "core",
+      "prompt": "You make the hidden layer of a network ten times wider. What happens to the price of all the slopes for one step?",
+      "options": [
+        {
+          "text": "With nudging, both the number of passes and the work in each pass grow",
+          "correct": true,
+          "why": "Right. That is why nudging falls behind faster and faster. The backward pass keeps costing about as much as a forward pass or two."
+        },
+        {
+          "text": "With nudging, only the work in each pass grows",
+          "correct": false,
+          "why": "There is also a new pair of passes for every new parameter."
+        },
+        {
+          "text": "With backpropagation, you need ten backward passes instead of one",
+          "correct": false,
+          "why": "It is still one backward pass. The work inside it grows along with the forward pass."
+        },
+        {
+          "text": "With both methods, the number of passes stays the same",
+          "correct": false,
+          "why": "This holds for backpropagation, but nudging needs two passes for each parameter."
+        }
+      ],
+      "explanation": "Nudging takes two forward passes for each parameter, so a wider network needs more passes, and each of them is longer. Backpropagation always takes one forward and one backward pass."
+    },
+    {
+      "id": "graph-parts",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "warmup",
+      "prompt": "You draw `loss = (w * x + b - y) ** 2` as a graph of small operations. Which operation reads the result of `w * x`?",
+      "options": [
+        {
+          "text": "The one that adds `b`",
+          "correct": true,
+          "why": "Right. The product goes into the sum, and the sum goes on to the next operation."
+        },
+        {
+          "text": "The one that takes the square",
+          "correct": false,
+          "why": "The square reads the miss. Two operations stand between it and the product."
+        },
+        {
+          "text": "The one that subtracts `y`",
+          "correct": false,
+          "why": "It reads the prediction, which is the product after `b` has been added."
+        },
+        {
+          "text": "All of the operations that follow",
+          "correct": false,
+          "why": "An arrow goes only to the operation that uses the value directly."
+        }
+      ],
+      "explanation": "From the inside out: multiply, add `b`, subtract `y`, square. Each operation reads the result of the one before it. On the way back you visit them in the opposite order."
+    },
+    {
+      "id": "backward-order",
+      "type": "order",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "The forward pass was `z1`, then `a1`, then `scores`, then the loss. Put the backward pass in order.",
+      "items": [
+        "The slope at `scores`",
+        "The slope at `a1`",
+        "The slope at `z1`",
+        "The slopes for `W1` and `b1`"
+      ],
+      "explanation": "Every slope needs the one that is closer to the loss, so the backward pass visits the values in the reverse of the forward order. The slopes for `W1` come last, because they need the slope at `z1`."
+    },
+    {
+      "id": "chain-numbers",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "The model is `pred = w2 * relu(w1 * x)` and the loss is $(\\text{pred} - y)^2$. With $x = 1$, $w_1 = 4$, $w_2 = 3$ and $y = 10$, what is the slope of the loss for $w_1$?",
+      "answer": 12,
+      "tolerance": 0.01,
+      "verify": "2 * (3 * 4 * 1 - 10) * 3 * 1 * 1",
+      "explanation": "The prediction is 12 and the miss is 2, so the slope at the prediction is 4. Going back, multiply by $w_2 = 3$, by 1 for ReLU, and by $x = 1$. That gives $4 \\times 3 = 12$."
+    },
+    {
+      "id": "weight-twice",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "stretch",
+      "prompt": "One weight is used in both layers: `z = w * x` and `pred = w * z`. With $x = 1$ and $w = 3$, how fast does `pred` change when $w$ moves? Add the slopes of both paths.",
+      "answer": 6,
+      "tolerance": 0.01,
+      "verify": "3 * 1 + 3 * 1",
+      "explanation": "Through the second use, the slope is $z = 3$. Through the first use, it is $w \\times x = 3$. The paths meet at $w$, so they add up to 6. You can check it: `pred` is $w^2$, and its slope is $2w = 6$."
+    },
+    {
+      "id": "two-readers",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "You walk back through a graph and reach a value with three readers. Two of them have sent their slopes back. What do you do?",
+      "options": [
+        {
+          "text": "Wait for the third, then add all three and go on",
+          "correct": true,
+          "why": "Right. A slope that is passed on too early is not complete."
+        },
+        {
+          "text": "Pass on the sum of the two, and send the rest later",
+          "correct": false,
+          "why": "Then everything behind this value has to be done twice. With many forks the work explodes."
+        },
+        {
+          "text": "Pass on the larger one, because it matters most",
+          "correct": false,
+          "why": "The three effects all reach the loss. Leaving one out gives a wrong slope."
+        },
+        {
+          "text": "Go on with their average",
+          "correct": false,
+          "why": "Paths add up. An average would make the slope too small."
+        }
+      ],
+      "explanation": "A slope is complete when every reader has reported back. If you go through the operations in the reverse of the forward order, this happens by itself."
+    },
+    {
+      "id": "gradient-shapes",
+      "type": "multi",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A network has 30 inputs, 12 hidden units and 4 outputs. It is trained on batches of 25 rows. Which statements about shapes are true?",
+      "options": [
+        {
+          "text": "The gradient of `W1` is `(30, 12)`",
+          "correct": true,
+          "why": "Right. It has the shape of `W1`, one slope for each weight."
+        },
+        {
+          "text": "The gradient of `b2` is `(4,)`",
+          "correct": true,
+          "why": "Right. There is one bias for each output, and the sum over the rows leaves 4 numbers."
+        },
+        {
+          "text": "The gradient of `W2` is `(25, 12, 4)`",
+          "correct": false,
+          "why": "That would be one table for each row. The product adds these tables, so `(12, 4)` is left."
+        },
+        {
+          "text": "`grad_z1` is `(12,)`",
+          "correct": false,
+          "why": "A slope at a hidden value exists for every row and every unit, so it is `(25, 12)`."
+        },
+        {
+          "text": "The gradient of `W1` gets larger tables with larger batches",
+          "correct": false,
+          "why": "The batch size disappears in the sum over the rows."
+        }
+      ],
+      "explanation": "The gradient of a parameter always has the shape of that parameter, whatever the batch size is. The slopes at `z1`, `a1` and `scores` still have one line for each row."
+    },
+    {
+      "id": "bias-sum",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "A layer has one unit. For a batch of three rows, `grad_z` is $2$, $-1$ and $5$, already divided by the number of rows. What is the gradient of its bias?",
+      "answer": 6,
+      "tolerance": 0.01,
+      "verify": "2 - 1 + 5",
+      "explanation": "The bias is added once in every row, so three paths lead back to it, and they add up: $2 - 1 + 5 = 6$. An average would divide by the number of rows a second time."
+    },
+    {
+      "id": "read-the-check",
+      "type": "single",
+      "objective": 4,
+      "difficulty": "stretch",
+      "prompt": "Your gradient check prints these relative errors: `W2` 1e-07, `b2` 1e-08, `W1` 0.8 and `b1` 0.9. Where do you look first?",
+      "options": [
+        {
+          "text": "Between `grad_scores` and `grad_z1`",
+          "correct": true,
+          "why": "Right. The last layer is fine and both parts of the first layer are wrong, so the mistake lies on the way between them."
+        },
+        {
+          "text": "At the slope of the loss for the scores",
+          "correct": false,
+          "why": "If that slope were wrong, `W2` and `b2` would be wrong as well."
+        },
+        {
+          "text": "At the line that computes `X.T @ grad_z1`",
+          "correct": false,
+          "why": "A mistake there would spoil `W1`, but it could not spoil `b1`."
+        },
+        {
+          "text": "At the size of the nudge",
+          "correct": false,
+          "why": "The same nudge gave tiny errors for the last layer, so it works."
+        }
+      ],
+      "explanation": "The backward pass runs from the last layer to the first, so everything after the first mistake is wrong. `W2` and `b2` are right, and `W1` and `b1` both depend on `grad_z1`. So check the step through `W2.T` and the slope of ReLU."
+    },
+    {
+      "id": "check-setup",
+      "type": "multi",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "You want to check a new backward pass against nudges. Which choices are sensible?",
+      "options": [
+        {
+          "text": "Use `float64` for the check",
+          "correct": true,
+          "why": "Right. With `float32` the difference between two losses loses most of its digits."
+        },
+        {
+          "text": "Use a small batch and a small network",
+          "correct": true,
+          "why": "Right. Every parameter needs two forward passes, and a mistake shows up on a small case as well."
+        },
+        {
+          "text": "Run the check again in every training step",
+          "correct": false,
+          "why": "This would bring back the bill that you wanted to avoid. Check once, then train."
+        },
+        {
+          "text": "Make the nudge as small as the computer allows",
+          "correct": false,
+          "why": "A nudge that is too small drowns in rounding, as you saw in lesson 2. About 0.00001 works well in `float64`."
+        }
+      ],
+      "explanation": "The check is slow and exact enough only with `float64`. Run it once on a small case after every change to the backward code, and leave it out of the training loop."
+    }
+  ]
+}

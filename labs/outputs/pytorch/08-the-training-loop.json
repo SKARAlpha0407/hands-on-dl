@@ -1,0 +1,74 @@
+{
+  "id": "08-the-training-loop",
+  "framework": "pytorch",
+  "source": "labs/pytorch/08-the-training-loop.py",
+  "source_sha256": "d6ec43bd9c456ae029713cdb07ca70d034b7c1ef90cda4836a9195f116a3a914",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "torch": "2.16.0",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 7.1,
+  "regions": {
+    "data": {
+      "stdout": "1257 pictures to train on, 540 held out\n",
+      "figures": [],
+      "seconds": 5.42
+    },
+    "batches": {
+      "stdout": "40 batches: 39 of 32 rows, the last one of 9\n20 files, first batch (8, 64), labels [8, 2, 0, 7, 6, 9, 7, 4]\nlargest difference from the original pixels: 0.0020\n",
+      "figures": [],
+      "seconds": 0.04
+    },
+    "module": {
+      "stdout": "hidden.weight  (32, 64)\nhidden.bias    (32,)\nout.weight     (10, 32)\nout.bias       (10,)\nparameters: 2410\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "train_step": {
+      "stdout": "a clueless model scores about ln(10) = 2.303\nstep 1: loss 2.398\nstep 2: loss 2.289\nstep 3: loss 2.207\nstep 1 was -0.1 x gradient, within 3e-08\nit moved 1,476 of the 2,048 weights of the first layer\npixels that are blank in all 32 pictures: 12\nbackward again: Trying to backward through the graph a second time\n",
+      "figures": [],
+      "seconds": 0.95
+    },
+    "train": {
+      "stdout": "five passes over the data   steps   loss at first 2.40\none batch with every row        5   loss at the end 2.18\nbatches of 32                 200   loss at the end 0.41\n",
+      "figures": [],
+      "seconds": 0.08
+    },
+    "matches_numpy": {
+      "stdout": "step    NumPy  PyTorch\n   1  2.43474  2.43474\n   2  2.44624  2.44624\n  10  2.04167  2.04167\n 100  0.67036  0.67036\nlargest gap in 100 steps: 5e-07\n",
+      "figures": [],
+      "seconds": 0.04
+    },
+    "stale_gradients": {
+      "stdout": "the slope is 6, and w.grad says 6.0 12.0 18.0 | after clearing: 6.0\ncleared        lowest loss 0.21, last ten steps 0.42\nnever cleared  lowest loss 0.14, last ten steps 3.26\n",
+      "figures": [
+        {
+          "file": "stale_gradients-1.png",
+          "alt": "One line sinks steadily. The other falls faster at first, then jumps up again and again. The chart ends at a loss of 6. Without clearing, the loss soon jumps up. Horizontal axis: step, vertical axis: loss of the batch.",
+          "sha256": "59dc461ada7bd6c8d6c45b6828871c3e029376553d937bd6d541707a079d7a1c"
+        }
+      ],
+      "seconds": 0.28
+    },
+    "evaluate": {
+      "stdout": "held-out loss 0.4290 in batches, 0.4290 with all rows at once\nheld-out accuracy 0.91, never cleared 0.37\nweights that moved during evaluation: 0\none more layer, 20 epochs: held-out accuracy 0.96\n",
+      "figures": [],
+      "seconds": 0.2
+    },
+    "save_load": {
+      "stdout": "same scores before loading: False\nsame scores after loading:  True\nin the file: hidden.weight hidden.bias out.weight out.bias\n",
+      "figures": [],
+      "seconds": 0.01
+    },
+    "checks": {
+      "stdout": "All checks passed.\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "73285d521a6deed24bb1b0f4e112c52ed7619474007e5d7522fc37b310237115"
+}
