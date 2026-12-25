@@ -539,7 +539,10 @@ console.log(JSON.stringify({
     for name, part in written["regions"].items():
         shown = answer["run"]["regions"][name]
         assert shown["stdout"] == part["stdout"]
-        figures = [{"file": f["file"], "alt": f["alt"]} for f in part["figures"]]
+        figures = [
+            {"file": f["file"], "alt": f["alt"], "textPx": f["text_px"] or None}
+            for f in part["figures"]
+        ]
         assert shown["figures"] == figures
 
     (fresh / LAB).write_bytes(GOOD.replace("\n", "\r\n").encode())

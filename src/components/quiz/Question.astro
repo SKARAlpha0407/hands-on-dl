@@ -9,7 +9,7 @@
 import { uniqueId } from '../../layouts/page-context';
 import type { Question } from '../../lib/schemas';
 import { answerKey } from '../../lib/quiz/grade';
-import { plainText, richText } from '../../lib/quiz/rich-text';
+import { mathOnlyName, plainText, richText } from '../../lib/quiz/rich-text';
 import { optionOrder } from '../../lib/quiz/shuffle';
 import CodeBlock from '../code/CodeBlock.astro';
 import Icon from '../Icon.astro';
@@ -72,7 +72,7 @@ const unit = question.type === 'numeric' ? question.unit : undefined;
         {order.map((index) => (
           <li class="option" data-index={index}>
             <label>
-              <input type={question.type === 'multi' ? 'checkbox' : 'radio'} name="answer" value={index} />
+              <input type={question.type === 'multi' ? 'checkbox' : 'radio'} name="answer" value={index} aria-label={mathOnlyName(options[index]!.text)} />
               <span class="choice-text" data-text set:html={html(options[index]!.text)} />
             </label>
           </li>

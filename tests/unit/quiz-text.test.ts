@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, plainText, richText } from '../../src/lib/quiz/rich-text';
+import { escapeHtml, mathOnlyName, plainText, richText } from '../../src/lib/quiz/rich-text';
 
 describe('richText', () => {
   it('escapes everything that is not code or math', () => {
@@ -64,4 +64,14 @@ describe('plainText', () => {
 
 it('escapeHtml covers quotes, so text is safe in attributes too', () => {
   expect(escapeHtml(`<a title="x" class='y'>&`)).toBe('&lt;a title=&quot;x&quot; class=&#39;y&#39;&gt;&amp;');
+});
+
+describe('the name of an option that is only a formula', () => {
+  it('reads the formula, and leaves options with words alone', () => {
+    expect(mathOnlyName('$-12$')).toBe('-12');
+    expect(mathOnlyName('$3 \\times (2 \\times 6)$')).toBe('3 times (2 times 6)');
+    expect(mathOnlyName('$12x^2$')).toBe('12x squared');
+    expect(mathOnlyName('It is $4$')).toBeUndefined();
+    expect(mathOnlyName('`x`')).toBeUndefined();
+  });
 });

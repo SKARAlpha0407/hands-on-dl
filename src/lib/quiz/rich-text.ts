@@ -43,6 +43,15 @@ function renderTex(tex: string): string {
   }
 }
 
+/**
+ * A name for a control whose label is nothing but math, or undefined when the label has words. Browsers do not
+ * agree on whether a formula counts as a name, so without this a radio button could be announced as "radio button".
+ */
+export function mathOnlyName(source: string): string | undefined {
+  if (!source.includes('$') || /[\p{L}\p{N}]/u.test(source.replace(MARKUP, (_, escaped, _ticks, code) => escaped ?? code ?? ''))) return undefined;
+  return plainText(source).replace(/\\times/g, 'times').replace(/\^2(?!\d)/g, ' squared').replace(/\^3(?!\d)/g, ' cubed').replace(/[\\{}]/g, '').replace(/\s+/g, ' ').trim();
+}
+
 /** The same text without markup, for places that hold no HTML, such as an accessible name. */
 export function plainText(source: string): string {
   return source.replace(MARKUP, (_, escaped, _ticks, code, tex) => escaped ?? code?.trim() ?? tex);
