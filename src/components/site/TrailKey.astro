@@ -1,0 +1,18 @@
+---
+/** What the markers of a trail mean. The home page and the roadmap draw them alike: see Legs.astro and PrereqMap.astro. */
+interface Props { ready: boolean; open: boolean; class?: string }
+const { ready, open, class: className } = Astro.props;
+---
+<ul class:list={['key', className]} role="list" aria-hidden="true">
+  {ready && <li><span></span>Ready to read</li>}
+  {open && <li class="open"><span></span>In progress</li>}
+  <li class="done js-only"><span></span>Done by you</li>
+</ul>
+
+<style>
+  .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); }
+  li { display: flex; align-items: center; gap: 0.5rem; }
+  span { flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--contour); }
+  .open span { border-style: dashed; background: var(--bg); }
+  .done span { border-color: var(--good); background: var(--good); }
+</style>

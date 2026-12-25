@@ -1,0 +1,7 @@
+---
+/** Replaces <h2> in an assignment brief: the starter files come in front of the heading "Go further". */
+import StarterFiles from './StarterFiles.astro';
+const props = Astro.props;
+---
+{props.id === 'go-further' && <StarterFiles />}
+<h2 {...props}><slot /></h2>

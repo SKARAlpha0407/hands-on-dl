@@ -9,8 +9,21 @@ interface Props {
   label: string;
   /** Python, unless it is a command for the terminal. */
   lang?: 'python' | 'bash';
+  /** Adds a Copy button, for code that is meant to be used somewhere else. */
+  copy?: boolean;
   class?: string;
 }
-const { code, label, lang = 'python', class: className } = Astro.props;
+const { code, label, lang = 'python', copy = false, class: className } = Astro.props;
 ---
-<Code code={code} lang={lang} theme="css-variables" role="group" aria-label={label} class={className} />
+{copy ? (
+  <div class="copyable" data-copyable>
+    <Code code={code} lang={lang} theme="css-variables" role="group" aria-label={label} class={className} />
+    <button type="button" class="js-only no-print" aria-label={`Copy: ${label}`} data-copy-block data-pagefind-ignore>Copy</button>
+    <span class="visually-hidden" role="status" data-copied></span>
+  </div>
+) : <Code code={code} lang={lang} theme="css-variables" role="group" aria-label={label} class={className} />}
+
+<script>
+  import { initCopyButtons } from './copy';
+  initCopyButtons();
+</script>

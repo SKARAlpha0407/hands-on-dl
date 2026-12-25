@@ -145,6 +145,46 @@ def test_a_run_that_explodes_returns_usable_weights(impl, tensor):
     )
 
 
+@pytest.mark.parametrize("epochs", [8, 60])
+def test_the_weights_belong_to_the_lowest_loss(impl, tensor, patients, epochs):
+    # One batch holds all 442 rows, so the order cannot matter. The rate is a little too
+    # large: the loss falls for five epochs and then climbs, until the epochs run out or
+    # the run stops.
+    X, y = patients
+    w, b, losses, _ = impl.train(tensor(X), tensor(y), 0.25, 442, epochs, seed=0)
+    loss, best = loss_of(X, y, w, b), min(losses)
+    assert math.isclose(loss, best, rel_tol=1e-3), (
+        f"Your weights give a loss of {loss:.0f}, but the lowest one in `losses` is "
+        f"{best:.0f}. Keep the best weights, and return them for every status."
+    )
+
+
+def by_the_rules(losses):
+    """When a run with these losses should stop, and why, by the rules for `status`."""
+    for epoch in range(1, len(losses)):
+        seen = losses[: epoch + 1]
+        if not math.isfinite(seen[-1]) or seen[-1] > seen[0]:
+            return epoch, "diverged"
+        if epoch >= 10 and min(seen[-10:]) > min(seen[:-10]) * (1 - 0.0001):
+            return epoch, "converged"
+    return 60, "running"
+
+
+@pytest.mark.parametrize(
+    ("lr", "size"), [(0.25, 442), (0.28, 442), (0.2, 64), (0.03, 16), (0.002, 442)]
+)
+def test_the_status_follows_the_rules(impl, tensor, patients, lr, size):
+    X, y = patients
+    *_, losses, status = impl.train(tensor(X), tensor(y), lr, size, epochs=60, seed=0)
+    epoch, right = by_the_rules(losses)
+    assert (len(losses) - 1, status) == (epoch, right), (
+        f'You stopped after {len(losses) - 1} of 60 epochs with "{status}". By the '
+        f'rules above `train`, these losses give "{right}" after epoch {epoch}. '
+        "Compare the best of whole groups of PATIENCE epochs, and compare the newest "
+        "loss with the one at the start."
+    )
+
+
 def test_running_out_of_epochs_is_not_convergence(impl, tensor, patients):
     X, y = patients
     *_, status = impl.train(tensor(X), tensor(y), 0.0001, 64, epochs=12, seed=0)

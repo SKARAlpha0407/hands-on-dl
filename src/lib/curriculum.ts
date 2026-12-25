@@ -14,6 +14,12 @@ export function partTitle(id: string): string {
   return part.title;
 }
 
+/** What the syllabus says about a lesson that may not be written yet, or undefined for an id it does not know. */
+export function plannedLesson(id: string): { number: number; title: string } | undefined {
+  const number = curriculum.lessons.findIndex((lesson) => lesson.id === id);
+  return number < 0 ? undefined : { number, title: curriculum.lessons[number]!.title };
+}
+
 /** Lessons in their order, under the part they belong to. Parts without a lesson are left out. */
 export function byPart<T extends { data: { part: string; order: number } }>(lessons: readonly T[]): (Part & { lessons: T[] })[] {
   for (const lesson of lessons) partTitle(lesson.data.part); // a misspelt part must not make a lesson disappear

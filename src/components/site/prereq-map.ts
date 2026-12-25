@@ -1,9 +1,12 @@
 /** Behaviour of the roadmap: choosing a lesson lights up what it needs and what it opens up. */
+import { getState, subscribe } from '../../lib/progress';
 import { ancestors, opensUp, ranges } from './graph';
 
 interface Stop { id: string; number: number; title: string; needs: string[]; opens: string[]; minutes: number; part: string; href: string | null }
 
 class PrereqMap extends HTMLElement {
+  #stop: (() => void) | null = null;
+
   connectedCallback(): void {
     const stops = JSON.parse(this.dataset.stops!) as Stop[];
     const byId = new Map(stops.map((stop) => [stop.id, stop]));
@@ -69,6 +72,21 @@ class PrereqMap extends HTMLElement {
       item.querySelector('button')!.addEventListener('click', () => choose(chosen === item.dataset.stop ? null : item.dataset.stop!));
     }
     this.addEventListener('keydown', (event) => { if (event.key === 'Escape' && chosen) choose(null); });
+
+    const showDone = () => {
+      const { lessons } = getState();
+      for (const item of items) {
+        const done = Boolean(lessons[item.dataset.stop!]);
+        item.toggleAttribute('data-done', done);
+        item.querySelector('[data-done-text]')!.textContent = done ? ', done' : '';
+      }
+    };
+    this.#stop = subscribe(showDone);
+    showDone();
+  }
+
+  disconnectedCallback(): void {
+    this.#stop?.();
   }
 }
 customElements.define('prereq-map', PrereqMap);

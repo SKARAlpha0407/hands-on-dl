@@ -33,7 +33,7 @@ const id = uniqueId(Astro.request, 'callout');
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.875rem;
-    max-width: calc(var(--measure) + 5rem);
+    max-width: var(--column);
     padding: 1.125rem 1.25rem;
     border-radius: var(--radius);
     background: var(--tint);

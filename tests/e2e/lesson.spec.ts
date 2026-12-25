@@ -43,6 +43,33 @@ test('a word opens its note, and Escape closes it', async ({ page }) => {
   await expect(term).toBeFocused();
 });
 
+test('the boxes of a lesson end on one line', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on a phone everything is as wide as the screen');
+  await open(page, LESSONS[0]!);
+  const edges = await page.locator('[data-prose]').evaluate((prose) => {
+    const boxes = '.callout, .key-idea, .fact, .details, .quiz-panel, .figure .canvas, .code-card, [data-game]';
+    return [...prose.querySelectorAll(boxes)].filter((box) => box.checkVisibility() && box.parentElement?.closest(boxes) === null).map((box) => Math.round(box.getBoundingClientRect().right));
+  });
+  expect(edges.length).toBeGreaterThan(10);
+  expect(Math.max(...edges) - Math.min(...edges)).toBeLessThanOrEqual(1);
+});
+
+test('a diagram shows all of itself on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a large screen has room');
+  const routes = routesWith(/class="figure adapts/);
+  needs(routes[0], 'diagram with a phone version');
+  for (const route of routes) {
+    await open(page, route);
+    const hidden = await page.locator('.figure.adapts').evaluateAll((all) => all.flatMap((figure) => {
+      const canvas = figure.querySelector('.canvas')!;
+      const label = figure.querySelector('svg')?.getAttribute('aria-label') ?? '';
+      const shown = [...canvas.children].filter((child) => child.checkVisibility());
+      return shown.length === 1 && canvas.scrollWidth <= canvas.clientWidth + 1 ? [] : [`${label.slice(0, 50)}: ${canvas.scrollWidth} in ${canvas.clientWidth} px, ${shown.length} versions`];
+    }));
+    expect(hidden, route).toEqual([]);
+  }
+});
+
 test('code is copied as it is, and the lab can be downloaded', async ({ page, context }) => {
   const route = LESSONS.find((lesson) => routesWith(/Download the full file/).includes(lesson));
   needs(route, 'lesson with lab code');

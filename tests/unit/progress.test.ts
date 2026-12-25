@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { signs } from '../../src/components/quiz/badge-signs';
+import { trailText } from '../../src/components/quiz/progress-page';
+import curriculum from '../../src/data/curriculum.json';
 import { LEARNED } from '../../src/lib/quiz/leitner';
 import type * as Progress from '../../src/lib/progress';
 
@@ -281,6 +284,19 @@ describe('export, import and reset', () => {
     });
   });
 
+  it('keeps a learned question learned, whichever side it is on', async () => {
+    const p = await open();
+    const learned = { box: LEARNED, due: null };
+    const card = (value: object) => ({ ...p.EMPTY, review: { '04-x/a': value } }) as Progress.State;
+    for (const waiting of [{ box: 4, due: '2026-12-23' }, { box: 1, due: '2027-01-02' }]) {
+      for (const merged of [p.mergeStates(card(learned), card(waiting)), p.mergeStates(card(waiting), card(learned))]) {
+        expect(merged.review['04-x/a']).toEqual(learned);
+        expect(p.xp(merged)).toBe(p.XP.learned);
+      }
+    }
+    expect(p.mergeStates(card(learned), card(learned)).review['04-x/a']).toEqual(learned);
+  });
+
   it('erases progress, edited code and the framework, and leaves the theme and other sites alone', async () => {
     const p = await open();
     p.completeLesson('04-gradient-descent');
@@ -355,7 +371,7 @@ describe('derived numbers', () => {
     expect(p.badges(p.getState()).some((badge) => badge.earned)).toBe(false);
     for (const id of ['01-a', '02-b', '03-c']) p.completeLesson(id);
     expect(find('first-steps')).toMatchObject({ earned: true, have: 1, need: 1 });
-    expect(find('base-camp')).toMatchObject({ earned: false, have: 3, need: 5 });
+    expect(find('steady-pace')).toMatchObject({ earned: false, have: 3, need: 5 });
     p.recordQuiz('01-a', { score: 9, total: 10, missed: [] });
     expect(find('clean-sheet').earned).toBe(false);
     p.recordQuiz('01-a', { score: 10, total: 10, missed: [] });
@@ -366,6 +382,19 @@ describe('derived numbers', () => {
     expect(find('three-days').earned).toBe(true);
     const ids = p.badges(p.getState()).map((badge) => badge.id);
     expect(new Set(ids).size).toBe(ids.length);
+    expect(Object.keys(signs).sort(), 'each badge has a symbol of its own').toEqual([...ids].sort());
+    expect(new Set(Object.values(signs)).size).toBe(ids.length);
+    // A badge that shares its name with a part of the course, and asks for something else, confuses people.
+    const parts = curriculum.parts.map((part) => part.title);
+    expect(p.badges(p.EMPTY).filter((badge) => parts.includes(badge.title))).toEqual([]);
+  });
+
+  it('says how far down the trail one is, and claims the bottom only for the whole course', () => {
+    expect(trailText(0, 1, 22, 'A')).toMatch(/where you start/);
+    expect(trailText(1, 3, 22, 'B')).toBe('1 of 22 lessons finished. Next on the trail: B.');
+    expect(trailText(1, 1, 22, undefined)).toBe('1 of 22 lessons finished. It is the only one that is ready so far, and more are being written.');
+    expect(trailText(3, 3, 22, undefined)).toBe('3 of 22 lessons finished. Those are all that are ready so far, and more are being written.');
+    expect(trailText(22, 22, 22, undefined)).toBe('All 22 lessons finished. You have reached the bottom of the loss curve.');
   });
 
   it('counts learned questions', async () => {

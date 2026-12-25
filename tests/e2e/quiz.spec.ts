@@ -16,6 +16,8 @@ const keyOf = async (form: Locator) => JSON.parse((await form.getAttribute('data
 const placeOf = (item: Locator) => item.evaluate((node) => [...node.parentElement!.children].indexOf(node));
 /** The quiz question that is on the screen. */
 const current = (page: Page) => page.locator('[data-quiz] form[data-question]:not([data-waiting])');
+/** The best score of the quiz. The mini game on the same page has one of its own. */
+const best = (page: Page) => page.locator('[data-quiz] [data-best]');
 
 /** Answers the question that is on the screen, from the key that the page itself carries. */
 async function answer(form: Locator, right: boolean): Promise<void> {

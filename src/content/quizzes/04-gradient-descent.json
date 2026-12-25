@@ -412,7 +412,7 @@
         {
           "text": "The learning rate was too large for this run",
           "correct": false,
-          "why": "A rate that is too large makes the loss climb. It does not flatten the ground."
+          "why": "It may have been, but flat ground does not prove it. A run at a sensible rate also stops where the slope is 0."
         },
         {
           "text": "The loss at this place has to be close to 0",

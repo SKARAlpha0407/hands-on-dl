@@ -25,6 +25,22 @@ MAX_CHARS = 100_000
 MAX_LINES = 2_000
 MAX_FIGURES = 12
 MAX_TRACE_LINES = 40
+# Every run shares these modules, so a slip such as `plt.title = "Loss"` or
+# `np.mean = 0.5` would break the runs after it. See keep_libraries().
+SHARED = (
+    "math",
+    "random",
+    "numpy",
+    "numpy.random",
+    "numpy.linalg",
+    "matplotlib",
+    "matplotlib.pyplot",
+)
+KEPT = {}  # name of a shared module -> its public contents, as they were imported
+STALE = (
+    "An earlier run changed something that all runs share. Reload this page to start "
+    "afresh. Your code is saved."
+)
 DESKTOP_ONLY = {
     "torch": "PyTorch",
     "torchvision": "PyTorch",
@@ -71,11 +87,13 @@ class Stream(io.TextIOBase):
 
 def prepare():
     """Import slow libraries before the clock of the first run starts."""
+    restore_libraries()  # a library that is imported now may use one from before
     if importlib.util.find_spec("numpy"):
-        importlib.import_module("numpy")
+        importlib.import_module("numpy.random")  # NumPy loads this part only on demand
     if importlib.util.find_spec("matplotlib"):
         install_backend(lambda: None)
         importlib.import_module("matplotlib.pyplot")
+    keep_libraries()
 
 
 def run(code, tests, emit):
@@ -91,8 +109,6 @@ def run(code, tests, emit):
         out.flush()
         return send_figures(emit, figures)
 
-    reset_libraries()
-    install_backend(show)
     module = types.ModuleType("__main__")
     previous = sys.modules.get("__main__"), sys.stdout, sys.stderr, builtins.input
     sys.modules["__main__"] = module
@@ -100,6 +116,12 @@ def run(code, tests, emit):
     remember_source(CODE_FILE, code)
     started = time.perf_counter()
     try:
+        try:
+            reset_libraries()
+        except Exception:  # noqa: BLE001 - not the fault of the code that runs now
+            raise RuntimeError(STALE) from None
+        install_backend(show)
+        started = time.perf_counter()
         with warnings.catch_warnings():
             try:
                 # Running the learner's own code, in their own browser, is the job.
@@ -127,6 +149,7 @@ def run(code, tests, emit):
         if main is not None:
             sys.modules["__main__"] = main
         module.__dict__.clear()
+        restore_libraries()  # or closing the figures could fail
         close_figures()
     return json.dumps(result)
 
@@ -278,8 +301,23 @@ def remember_source(name, source):
     linecache.cache[name] = (len(source), None, lines, name)
 
 
+def keep_libraries():
+    """Remember what the shared modules hold, before a learner's code can change it."""
+    for name in SHARED:
+        if name in sys.modules and name not in KEPT:
+            contents = vars(sys.modules[name])
+            KEPT[name] = {k: v for k, v in contents.items() if not k.startswith("_")}
+
+
+def restore_libraries():
+    """Put back every public name that an earlier run replaced or deleted."""
+    for name, contents in KEPT.items():
+        vars(sys.modules[name]).update(contents)
+
+
 def reset_libraries():
-    """Undo settings that an earlier run may have left behind."""
+    """Undo changes and settings that an earlier run may have left behind."""
+    restore_libraries()
     random = sys.modules.get("random")
     if random:
         random.seed()
@@ -394,3 +432,8 @@ def figure_alt(figure):
     if not text:
         return "Plot drawn by your code. It has no title or axis labels."
     return f"Plot drawn by your code. {text[:400]}"
+
+
+for standard in ("math", "random"):  # these are here without a download
+    importlib.import_module(standard)
+keep_libraries()

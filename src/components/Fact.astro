@@ -22,7 +22,7 @@ const title = uniqueId(Astro.request, `fact-${id}`);
 </div>
 
 <style>
-  .fact { max-width: calc(var(--measure) + 5rem); padding: 1.25rem 1.5rem; border: 1px solid var(--contour); border-radius: var(--radius); }
+  .fact { max-width: var(--column); padding: 1.25rem 1.5rem; border: 1px solid var(--contour); border-radius: var(--radius); }
   .kind { color: var(--contour); font-weight: 600; }
   .title { margin-bottom: 0.375rem; font: 700 1.25rem/1.35 var(--font-head); }
   .source { margin-top: 0.75rem; color: var(--ink-2); font-size: 0.9375rem; }

@@ -82,6 +82,28 @@ for (const [slug, route] of GAMES) {
     await expect(game.locator('[data-problem]')).toBeHidden();
   });
 
+  // The rules above the game close when it starts, and everything below them moves up.
+  for (const [where, share] of [['high up', 0.2], ['in the middle', 0.5], ['low down', 0.85]] as const) {
+    test(`${slug} is on the screen after pressing Start ${where}`, async ({ page }) => {
+      await open(page, `${route}?seed=1`);
+      const game = page.locator(`[data-game="${slug}"]`).first();
+      await expect(game).toHaveAttribute('data-ready', '');
+      const button = game.getByRole('button', { name: 'Start' });
+      await button.evaluate((element, part) => {
+        const { top, height } = element.getBoundingClientRect();
+        scrollBy({ top: top + height / 2 - innerHeight * part, behavior: 'instant' });
+      }, share);
+      const box = (await button.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      const stage = game.locator('[data-stage]');
+      await expect(stage).toBeVisible();
+      const { top, bottom, screen } = await stage.evaluate((element) => ({ ...element.getBoundingClientRect().toJSON(), screen: innerHeight }));
+      expect(top, 'the top of the game').toBeGreaterThanOrEqual(0);
+      // All of it fits, or it begins at the top of the screen.
+      if (bottom > screen) expect(top).toBeLessThan(40);
+    });
+  }
+
   test(`${slug} is accessible while it is played @a11y`, async ({ page }) => {
     await start(page, slug, route);
     expect(await axe(page, `[data-game="${slug}"]`)).toEqual([]);

@@ -3,6 +3,7 @@
 import CodePair from '../components/site/CodePair.astro';
 import Elsewhere from '../components/site/Elsewhere.astro';
 import HubHeader from '../components/site/HubHeader.astro';
+import Inline from '../components/site/Inline.astro';
 import { getDefaults, getSheets } from '../components/site/cheatsheet';
 import { cheatsheet } from '../data/cheatsheet';
 import Base from '../layouts/Base.astro';
@@ -50,9 +51,9 @@ const sections = [...cheatsheet.map(({ id, title }) => ({ id, title })), { id: '
           {section.topics.map((topic) => {
             const [pytorch, tensorflow] = [sheets.pytorch.regions.get(topic.region)!, sheets.tensorflow.regions.get(topic.region)!];
             return (
-              <article data-topic data-words={`${section.title} ${topic.title} ${topic.note ?? ''} ${pytorch.code} ${tensorflow.code}`.toLowerCase()}>
+              <article data-topic data-words={`${section.title} ${topic.title} ${topic.note?.replaceAll('`', '') ?? ''} ${pytorch.code} ${tensorflow.code}`.toLowerCase()}>
                 <h3 id={topic.region}>{topic.title}</h3>
-                {topic.note && <p>{topic.note}</p>}
+                {topic.note && <p><Inline text={topic.note} /></p>}
                 <CodePair title={topic.title} pytorch={pytorch} tensorflow={tensorflow} />
               </article>
             );
@@ -111,6 +112,7 @@ const sections = [...cheatsheet.map(({ id, title }) => ({ id, title })), { id: '
   article { padding-top: 1.5rem; }
   article > p { max-width: var(--measure); }
   h3 + p { margin-top: 0.25rem; color: var(--ink-2); }
+  h3 + p :global(code) { padding: 0.1em 0.32em; border-radius: 4px; background: var(--surface-2); color: var(--ink); overflow-wrap: anywhere; }
   article :global(.pair) { margin-top: 0.75rem; }
   h2, h3 { scroll-margin-top: 1rem; }
   .table { margin-block: 1rem; overflow-x: auto; }

@@ -3,7 +3,7 @@ import type { ActivationName, DatasetName, OptimizerName, PenaltyName } from '..
 import { EXTENT, makePoints, seeded } from '../../../lib/nn';
 import { announcer, colorReader, frameLoop, prefersReducedMotion, watchTheme, watchVisible } from '../../../lib/game';
 import { fitCanvas } from '../canvas';
-import { FEATURES, formatConfig, MAX_LAYERS, MAX_NEURONS, parseConfig, type Config } from './config';
+import { FEATURES, formatConfig, holdsConfig, MAX_LAYERS, MAX_NEURONS, parseConfig, type Config } from './config';
 import { drawChart, drawMap, drawThumb, mapFrame, momentAt, paintPoints, readPalette, shrink, toScale, type Palette } from './draw';
 import { EXPERIMENTS } from './experiments';
 import { sampleAt, Session, type Moment, type Response } from './session';
@@ -438,7 +438,11 @@ export function initPlayground(host: HTMLElement): () => void {
     part('note').hidden = true;
     part('run').focus();
   });
-  listen(window, 'hashchange', () => load(parseConfig(location.hash)));
+  listen(window, 'hashchange', () => {
+    if (holdsConfig(location.hash)) load(parseConfig(location.hash));
+    // A jump inside the page. The training goes on, and the address gets its setup back for a reload.
+    else saveAddress();
+  });
 
   /* ---------- Size and theme ---------- */
 

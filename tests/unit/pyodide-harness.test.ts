@@ -20,6 +20,7 @@ import json, sys
 sys.path.insert(0, "src/lib/pyodide")
 sys.modules["torch"] = None  # Not importable here either, as in the browser.
 import harness
+harness.prepare()  # as the worker does once the libraries are there
 outcomes = []
 for code, tests in json.load(sys.stdin):
     events = []
@@ -59,6 +60,13 @@ const programs = {
   missing: ['x = 1', 'import numpy as np\nmse\ndef test_a(): pass'],
   noChecks: ['oops', 'def test_a(): pass'],
   shadowed: ['def test_mine(): pass', 'def test_theirs(): pass'],
+  // Slips that replace a function of a library by a value. The run after each must not notice.
+  slipSeed: ['import numpy as np\nnp.random.seed = 42\nnp.random = 1', null],
+  afterSlipSeed: ['import numpy as np\nnp.random.seed(42)\nprint(np.random.rand() < 1)', null],
+  slipMean: ['import math, random\nimport numpy as np\nnp.mean = 0.5\nmath.sqrt = random.seed = 3\ndel np.std', null],
+  afterSlipMean: ['import math\nimport numpy as np\nprint(np.mean(np.ones(3)), np.std(np.ones(3)), math.sqrt(4))', 'def test_mean():\n    assert np.mean([1, 3]) == 2'],
+  slipTitle: ['import matplotlib.pyplot as plt\nplt.plot([1, 2])\nplt.title = "Loss"\nplt.close = plt.show = True', null],
+  afterSlipTitle: [`${PLOT}\nplt.show()`, null],
 } satisfies Record<string, [string, string | null]>;
 
 describe.skipIf(!python)('harness.py', () => {
@@ -128,6 +136,15 @@ describe.skipIf(!python)('harness.py', () => {
     expect(width).toBeGreaterThan(400);
     expect(height).toBeGreaterThan(300);
     expect(alt).toBe('Plot drawn by your code. Loss. Horizontal axis: step. Legend: run.');
+  });
+
+  it('repairs a library that an earlier run broke', () => {
+    for (const name of ['slipSeed', 'slipMean'] as const) expect(outcomes[name].result.error, name).toBeNull();
+    expect(text('afterSlipSeed')).toBe('True\n');
+    expect(text('afterSlipMean')).toBe('1.0 0.0 2.0\n');
+    expect(outcomes.afterSlipMean.result.tests).toMatchObject([{ passed: true }]);
+    expect(outcomes.afterSlipTitle.result.error).toBeNull();
+    expect(outcomes.afterSlipTitle.events.find(([kind]) => kind === 'figure')!.at(-1)).toContain('Loss.');
   });
 
   it('stops after a dozen figures', () => {

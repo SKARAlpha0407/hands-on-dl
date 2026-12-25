@@ -223,6 +223,12 @@ export function startHarness(host: HTMLElement, load: () => Promise<GameModule>)
     if (now === null || now === document.body || host.contains(now)) target.focus({ preventScroll: true });
   };
 
+  /** Closing the rules above the stage moves it up, on a phone often off the screen. Show it from its top, unless all of it is in view. */
+  const showStage = () => {
+    const { top, bottom } = stage.getBoundingClientRect();
+    if (top < 0 || bottom > innerHeight) stage.scrollIntoView?.({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+
   const showResult = (outcome: GameResult) => {
     checkResult(outcome);
     const { score, maxScore, stars } = outcome;
@@ -359,6 +365,7 @@ export function startHarness(host: HTMLElement, load: () => Promise<GameModule>)
     }
     // The start button has gone, so the keyboard needs a new place, unless the game chose one itself.
     if (alive() && !stage.contains(document.activeElement)) focusOn(stage);
+    if (alive()) showStage();
   };
 
   const begin = async () => {

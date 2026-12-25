@@ -37,14 +37,20 @@ const outputs = await Promise.all((only ? [only] : FRAMEWORKS).map(async (framew
   }
   const run = getOutput(framework, lesson)!;
   const found = run.regions[region]!;
-  const figures = await Promise.all(found.figures.map(async ({ file, alt }) => {
+  const figures = await Promise.all(found.figures.map(async ({ file, alt, textPx }) => {
     const path = `/labs/outputs/${framework}/${lesson}/${file}`;
     const load = images[path];
     if (!load) throw new Error(`<LabOutput region="${region}"> on ${Astro.url.pathname}: ${path.slice(1)} does not exist.`);
-    return { ...(await load()).default, alt };
+    const image = (await load()).default;
+    return { ...image, alt, least: leastWidth(image.width, textPx) };
   }));
   return { framework, name, missing: false as const, stdout: found.stdout.trimEnd(), figures, source: describe(run) };
 }));
+
+/** The width at which the smallest text of a chart is 14 px high. A run that did not measure it had 12 pt text, saved at twice its size. */
+function leastWidth(width: number, textPx: number | null): number {
+  return Math.ceil((width * 14) / (textPx ?? (2 * 100 * 12) / 72));
+}
 
 /** "PyTorch 2.16.0 and Python 3.11, on a CPU" */
 function describe({ versions, python }: LabRun): string {
@@ -56,7 +62,7 @@ function describe({ versions, python }: LabRun): string {
   return `${list}, on a CPU`;
 }
 ---
-<div class="code-card lab-output">
+<div class="code-card lab-output" data-pagefind-ignore>
   {!only && <FrameworkInit />}
   {outputs.map((output) => (
     <div role="group" aria-label={`Output, ${output.name}`} {...(only ? {} : { 'data-framework-panel': output.framework })}>
@@ -66,8 +72,12 @@ function describe({ versions, python }: LabRun): string {
       ) : (
         <Fragment>
           {output.stdout && <pre class="stdout" tabindex="0" role="group" aria-label={`Text printed by the ${output.name} lab`}><samp>{output.stdout}</samp></pre>}
-          {output.figures.map(({ src, width, height, alt }) => (
-            <div class="shot"><img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" /></div>
+          {output.figures.map(({ src, width, height, alt, least }) => (
+            <Fragment>
+              {/* The file has twice the pixels that the chart was drawn at, so that it stays sharp. */}
+              <div class="shot" data-scroll="Chart"><img src={src} width={width} height={height} alt={alt} style={`min-width:${least}px;max-width:min(100%, ${Math.round(width * 0.65)}px)`} loading="lazy" decoding="async" /></div>
+              <p class="hint no-print">Scroll sideways to see the whole chart, or <a href={src}>open it on its own</a>.</p>
+            </Fragment>
           ))}
           {!output.stdout && !output.figures.length && <p class="note">This part of the lab runs without printing anything.</p>}
           <p class="source">Captured from a real run with {output.source}.</p>
@@ -85,8 +95,12 @@ function describe({ versions, python }: LabRun): string {
   .stdout { max-height: 26rem; overflow: auto; border: 0; border-radius: 0; background: none; padding-block: 0.625rem 0.875rem; }
   .stdout samp { font-size: inherit; }
   /* Captured figures are drawn on white, so their frame stays light in the dark theme. */
-  .shot { margin: 0.625rem 1.125rem; padding: 0.5rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); color-scheme: light; }
-  .shot img { display: block; max-width: min(100%, 44rem); margin-inline: auto; }
+  .shot { overflow-x: auto; margin: 0.625rem 1.125rem; padding: 0.5rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); color-scheme: light; }
+  .shot img { display: block; margin-inline: auto; }
+  /* scroll-regions.ts makes the frame focusable only while the chart does not fit. */
+  .hint { display: none; padding: 0 1.125rem 0.625rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
+  .shot[tabindex] + .hint { display: block; }
+  @media (max-width: 30rem) { .shot { margin-inline: 0; padding-inline: 0.25rem; border-inline: 0; border-radius: 0; } }
   .note, .source { padding: 0.625rem 1.125rem; color: var(--ink-2); }
   .source { border-top: 1px solid var(--rule); font-size: 0.9375rem; line-height: 1.5; }
 </style>

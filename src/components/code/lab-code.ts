@@ -1,9 +1,9 @@
 /** Behaviour of <LabCode>: the framework tabs and the copy button. */
+import { copyCode } from './copy';
 import { onFramework, setFramework, type Framework } from './framework';
 
 class LabCode extends HTMLElement {
   #stop: (() => void) | null = null;
-  #timer = 0;
 
   connectedCallback() {
     const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -32,28 +32,12 @@ class LabCode extends HTMLElement {
 
   disconnectedCallback() {
     this.#stop?.();
-    clearTimeout(this.#timer);
   }
 
-  async #copy(button: HTMLButtonElement) {
+  #copy(button: HTMLButtonElement) {
     const code = [...this.querySelectorAll<HTMLElement>('.panel pre code')].find((node) => node.checkVisibility());
-    const status = this.querySelector('[data-copied]');
-    if (!code || !status) return;
-    try {
-      await navigator.clipboard.writeText(code.textContent ?? '');
-      button.textContent = 'Copied';
-      status.textContent = 'Code copied';
-    } catch {
-      // Some browsers block the clipboard. Selecting the code leaves one key press to do.
-      getSelection()?.selectAllChildren(code);
-      button.textContent = 'Selected';
-      status.textContent = 'Copying is blocked in this browser. The code is selected: copy it with the keyboard.';
-    }
-    clearTimeout(this.#timer);
-    this.#timer = window.setTimeout(() => {
-      button.textContent = 'Copy';
-      status.textContent = '';
-    }, 2500);
+    const status = this.querySelector<HTMLElement>('[data-copied]');
+    if (code && status) void copyCode(code, button, status);
   }
 }
 

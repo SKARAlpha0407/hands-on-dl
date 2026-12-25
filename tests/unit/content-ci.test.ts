@@ -1,5 +1,8 @@
 /** Mistakes in the workflows that GitHub accepts without a word. */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
@@ -63,7 +66,24 @@ describe('what CI checks', () => {
     const run = stepsOf('labs').find((step) => step.run?.includes('run_labs.py'))!;
     expect(run.run).toMatch(/--smoke --strict/);
     for (const step of [run, ...stepsOf('assignments').filter((each) => each.run)]) {
-      expect(step.env, step.name).toEqual({ HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' });
+      // Without NO_PROXY, Python would send requests to a lab's own local server to the dead address too.
+      expect(step.env, step.name).toEqual({ HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost' });
+    }
+  });
+  it.each([[1, '[1]'], [2, '[1,2]'], [3, '[1,2,3]'], [22, '[1,2,3]']])('shares %i labs out without an empty job', (count, shards) => {
+    const { matrix } = ci.jobs.labs.strategy;
+    expect([ci.jobs.labs.needs, matrix.shard]).toEqual(['plan', '${{ fromJSON(needs.plan.outputs.shards) }}']);
+    expect(stepsOf('labs').find((step) => step.run?.includes('run_labs.py'))!.run).toContain('--shard ${{ matrix.shard }}/${{ needs.plan.outputs.parts }} ');
+    const folder = mkdtempSync(join(tmpdir(), 'hodl-ci-'));
+    try {
+      mkdirSync(join(folder, 'labs/pytorch'), { recursive: true });
+      for (let lab = 0; lab < count; lab++) writeFileSync(join(folder, `labs/pytorch/${String(lab).padStart(2, '0')}-x.py`), '');
+      const output = join(folder, 'output');
+      // The same flags that GitHub gives to bash.
+      execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', stepsOf('plan').find((step) => step.run)!.run!], { cwd: folder, env: { ...process.env, GITHUB_OUTPUT: output } });
+      expect(readFileSync(output, 'utf8')).toBe(`parts=${JSON.parse(shards).length}\nshards=${shards}\n`);
+    } finally {
+      rmSync(folder, { recursive: true });
     }
   });
   it('has Python ready for the unit tests, which skip a part of themselves without it', () => {

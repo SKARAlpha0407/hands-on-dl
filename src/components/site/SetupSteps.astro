@@ -1,0 +1,41 @@
+---
+/** Numbered steps of the setup page, with commands to copy and what to expect. The words are in src/data/setup.ts. */
+import type { Step } from '../../data/setup';
+import CodeBlock from '../code/CodeBlock.astro';
+import Icon from '../Icon.astro';
+import Inline from './Inline.astro';
+
+interface Props { steps: readonly Step[] }
+---
+<ol role="list">
+  {Astro.props.steps.map((step, i) => (
+    <li>
+      <span class="number" aria-hidden="true">{i + 1}</span>
+      <div class="step">
+        <h3>{step.title}</h3>
+        {step.text && <p><Inline text={step.text} /></p>}
+        {step.command && <CodeBlock code={step.command} lang="bash" label={`Commands: ${step.title}`} copy />}
+        {step.see && <p class="see"><Icon name="check" size={20} /><span><strong>You should see:</strong> {step.see}</span></p>}
+        {step.after && <p><Inline text={step.after} /></p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol { display: grid; margin-top: 0.5rem; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 1.25rem; position: relative; padding-bottom: 2rem; }
+  li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.25rem - 1px); top: 2.5rem; bottom: 0; border-left: 2px solid var(--contour); }
+  .number { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--contour); color: var(--bg); font: 700 1.125rem/1 var(--font-head); }
+  .step { display: grid; gap: 0.75rem; min-width: 0; padding-top: 0.375rem; }
+  .step > p { max-width: var(--measure); }
+  .step > :global(.copyable) { max-width: var(--column); }
+  h3 { font-size: 1.1875rem; }
+  .see { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; }
+  .see :global(svg) { margin-top: 0.25rem; color: var(--good); }
+  @media (max-width: 30rem) {
+    li { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0 0.75rem; }
+    .number { width: 2.25rem; height: 2.25rem; }
+    li:not(:last-child)::before { left: calc(1.125rem - 1px); }
+  }
+</style>

@@ -23,6 +23,13 @@ describe('inlineSvg', () => {
     expect(out).not.toContain('figure-a-figure-a');
   });
 
+  it('makes an id private in every rule that uses it', () => {
+    const out = html(wrap('<style>#dot { fill: red } #dot:hover, .a #dot-2 { fill: blue }</style><style>#dot { r: 2px }</style><circle id="dot"/><circle id="dot-2"/>'));
+    expect(out).toContain('#figure-a-dot { fill: red } #figure-a-dot:hover, .a #figure-a-dot-2 { fill: blue }');
+    expect(out).toContain('#figure-a-dot { r: 2px }');
+    expect(out).not.toMatch(/#dot|figure-a-figure-a/);
+  });
+
   it('keeps styles inside the figure and animations outside the nesting', () => {
     const out = html(wrap('<style>svg text{fill:red} .dot{animation:go 1s} @keyframes go{from{opacity:0}to{opacity:1}}</style>'));
     expect(out).toContain('@keyframes go{from{opacity:0}to{opacity:1}}#figure-a{& text{fill:red} .dot{animation:go 1s}}');

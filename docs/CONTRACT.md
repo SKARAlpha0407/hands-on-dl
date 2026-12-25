@@ -16,6 +16,7 @@ The learner is a beginner to deep learning. They want practical skill, backed by
 - Every Python snippet shown on a page is read from a file that has been executed. Never paste runnable code into MDX.
 - Every number quoted from an experiment comes from `labs/outputs/**`, produced by `tools/run_labs.py`.
 - Every numeric quiz answer has a `verify` expression that a tool evaluates.
+- "We ran it" and "we tried it" are claims too. Say what was run, on which system, and leave out what was not.
 - Every fun fact and historical claim has a source URL that you opened and that says what you claim.
 - Every formula is followed by a small worked example whose arithmetic you checked by running it.
 
@@ -54,7 +55,7 @@ src/content/quizzes/<id>.json         quick checks and end-of-lesson quiz
 src/content/assignments/<id>.mdx      assignment brief: theory questions and coding task
 src/content/facts/<id>.json           sourced fun facts
 src/content/glossary/<id>.json        terms this lesson introduces
-src/diagrams/<id>--<name>.svg         inline diagrams
+src/diagrams/<id>--<name>.svg         inline diagrams, and <id>--<name>--phone.svg for narrow screens
 src/games/<slug>/                     meta.json, logic.ts, logic.test.ts, view.ts, style.css
 labs/pytorch/<id>.py                  runnable lab (jupytext percent format)
 labs/tensorflow/<id>.py               the same lab, same region names
@@ -68,7 +69,8 @@ public/notebooks/<framework>/<id>.ipynb   built by tools/build_notebooks.py from
 
 Schemas for all JSON and frontmatter are in `src/lib/schemas.ts`. Read them; the build enforces them.
 
-The syllabus and the lesson must agree. Copy `title` exactly. `part` holds the **id** of the part, such as `first-descent`; pages
+The syllabus and the lesson must agree. Copy `title` and `prerequisites` exactly, also when a prerequisite is not written yet: the page
+then says so. `part` holds the **id** of the part, such as `first-descent`; pages
 look up its title with `partTitle()` from `src/lib/curriculum.ts`. `game` holds the game's slug. In the syllabus, a number after the
 word "Prototype" comes from a scratch program: never quote it on a page. `minutes` is an estimate from a formula.
 
@@ -83,7 +85,7 @@ word "Prototype" comes from a scratch program: never quote it on a page. `minute
 | `<Game slug="downhill" />` | | The lesson's mini game, embedded. |
 | `<Fact id="xor" />` | | One fun fact with its source. |
 | `<Term id="gradient">gradient</Term>` | | Glossary popover plus link. Use at first mention only. |
-| `<Figure name="chain-rule" alt="..." caption="..." />` | `id?` | Inlines `src/diagrams/<id>--<name>.svg`. |
+| `<Figure name="chain-rule" alt="..." caption="..." />` | `id?` | Inlines `src/diagrams/<id>--<name>.svg`, and its `--phone.svg` where that one would not fit. |
 | `<Callout type="tip" title="...">` | `tip`, `pitfall`, `math`, `history`, `debug` | At most one every few paragraphs. |
 | `<KeyIdea>` | | The one sentence to remember. One or two per lesson. |
 | `<Steps>` | wraps an ordered list | |
@@ -91,7 +93,7 @@ word "Prototype" comes from a scratch program: never quote it on a page. `minute
 
 The lesson page itself adds the header, objectives, table of contents, notebook downloads, end-of-lesson quiz,
 assignment link, glossary list, sources, mark-as-done and previous/next. Do not repeat those in MDX.
-MDX starts at `##`. Internal links are root-relative (`/lessons/04-gradient-descent/`), with trailing slash;
+MDX starts at `##`. No heading may get an id that the page or a component uses, such as "Objectives" or "Key idea". Internal links are root-relative (`/lessons/04-gradient-descent/`), with trailing slash;
 a rehype plugin adds the base path. Math is `$inline$` and `$$block$$` (parsed by Satteri, rendered by KaTeX in strict mode). In MDX text, write `&lt;` for `<` and `\{` for `{`.
 Fenced blocks are allowed only for non-Python text: shell commands, shapes, pseudocode (` ```text `).
 
@@ -105,13 +107,16 @@ src/lib/labs.ts                       getRegion(framework,id,region), getOutput(
 src/lib/exercise.ts                   parseExercise(source): {title,prompt,hint,starter,solution,tests}
 src/lib/curriculum.ts                 PARTS, partTitle(id), byPart(lessons); only for code that runs at build time
 src/components/Finish.astro           "Mark as done" for a lesson or an assignment, with src/layouts/finish.ts
+src/components/StarterFiles.astro     starter files and test commands, which the assignment page puts in front of "## Go further"
+src/components/quiz/badge-signs.ts    one line symbol for each badge of src/lib/progress.ts
 src/components/quiz/{Quiz,QuickCheck}.astro               + src/lib/quiz/*.ts (pure grading logic, unit tested)
 src/lib/progress.ts                   localStorage store (below)
 src/components/game/Game.astro        + src/lib/game.ts (GameApi type and harness)
 src/lib/nn/                           tiny MLP engine with backprop, used by games and the playground
 src/layouts/{Base,Lesson}.astro
 src/pages/                            /, /lessons/, /lessons/<id>/, /assignments/, /assignments/<id>/, /games/, /games/<slug>/,
-                                      /playground/, /glossary/, /search/, /progress/, /review/, 404
+                                      /playground/, /glossary/, /search/, /progress/, /review/, /setup/, /roadmap/, 404
+                                      A planned lesson that is not written has a page at its address that says so.
 src/styles/{tokens,base,prose}.css
 ```
 
@@ -123,7 +128,8 @@ src/styles/{tokens,base,prose}.css
 
 Storage keys: `hodl:v1` progress, `hodl:v1:backup` a copy of data it could not read, `hodl:code:<lesson>/<exercise>` edited code,
 `hodl:framework` the chosen tab, `hodl:theme` the theme, and `hodl:quiz:*` in sessionStorage. `reset()` removes everything but the
-theme. A new key that holds a trace of study must be added to `reset()`.
+theme. A new key that holds a trace of study must be added to `reset()`. The same page can be open in two tabs: write only what was
+changed in this one, and listen to the `storage` event, or an old tab undoes newer work.
 
 What pages rely on, so do not break it: `/lessons/` links every lesson inside `<main>`; an entry of the glossary has the term's id as
 its element id; the review page reads its questions out of `/lessons/<id>/`, so that address and the Quiz and QuickCheck markup stay.
@@ -174,11 +180,14 @@ SMOKE = os.environ.get("HODL_SMOKE") == "1"
 
 ```text
 { id, framework, source, source_sha256, smoke, python, seconds, versions: { torch: "2.16.0", ... },
-  regions: { <region>: { stdout, seconds, figures: [{ file, alt, sha256 }] } }, output_sha256 }
+  regions: { <region>: { stdout, seconds, figures: [{ file, alt, sha256, text_px }] } }, output_sha256 }
 ```
 
 - **Alt text** comes from the figure: its titles, axis labels and legend. Say the finding with
   `fig.set_label("The loss falls from 2.3 to 0.1")`; that sentence comes first. A figure without any words is an error.
+- **Figures are read on phones.** The page never shows the smallest text of a figure under 14 px, and lets the figure scroll sideways when
+  it gets too wide for that. So draw small with large text: about 4.3 by 3.6 inches at 14 points fits a phone whole. The runner measures
+  the text and keeps it as `text_px`.
 - **Outdated output is an error.** When the code changes after a run, `run_labs.py --check-fresh`, `npm run validate` and the build all
   refuse the old output. The development server shows the reason in its place.
 - Give `--strict` to see what CI fails on: deprecation warnings, a missing `checks` region, regions that differ, too slow.
@@ -229,6 +238,7 @@ Matplotlib 3.11 but the browser has 3.10.8: use only long-standing plotting call
   what that mistake is.
 - Question ids are unique within a lesson across `checks` and `questions`, and are never renamed later.
 - Avoid numeric answers that depend on a thousands separator.
+- A numeric answer in per cent has `"unit": "%"`. Without it, a reader who types `75%` has typed 0.75, and is marked wrong.
 - `verify` is the calculation, such as `3 - 0.1 * 2 * 3`. Only repeating the answer, such as `2.4`, is an error.
 
 ## Diagrams
@@ -236,16 +246,21 @@ Matplotlib 3.11 but the browser has 3.10.8: use only long-standing plotting call
 SVG with a `viewBox` about 720 wide, labels of at least 16 units, colours only through `var(--token)`, no scripts and no
 `foreignObject`. Label things in place instead of using a legend. A diagram must still make sense in greyscale.
 
+A phone would show half of such a diagram at a time. So draw `<name>--phone.svg` as well: about 340 wide, the same content, with panels
+one below the other. Do not write "on the left" in the alt text or the caption, because it is true for one version only. A diagram whose
+halves make sense alone may scroll instead: put `data-phone="scroll"` in its `<svg>` tag.
+
 ## Assignments
 
 Each brief has 3 to 5 theory questions with worked answers inside `<Details summary="Show answer">`, then one coding task with
-clear acceptance criteria, then two stretch ideas. Code lives in `assignments/<id>/` as `starter_pytorch.py`,
+clear acceptance criteria, then two stretch ideas under the heading `## Go further`. Code lives in `assignments/<id>/` as `starter_pytorch.py`,
 `starter_tensorflow.py`, `solution_pytorch.py`, `solution_tensorflow.py` and `test_assignment.py`, which receives the
 module through the `impl` fixture. Learners run `pytest assignments/<id> --framework pytorch`; CI adds `--solution`.
 Starters must import cleanly and fail with a helpful message: `raise NotImplementedError("what to do")`. Each test run takes at most
 30 s. Where the syllabus only says "stated" for a pass mark, measure your solution in both frameworks with several seeds, then set it.
 
-The assignment page adds the starter downloads, the test commands and "mark as done". Do not repeat those in the brief.
+The assignment page adds the starter downloads and the test commands in front of `## Go further`, and "mark as done" at the end. Do not
+repeat those in the brief; link to `#starter-files`. Every rule in the docstring of a starter needs a test that fails when it is broken.
 
 ## Games
 
@@ -295,6 +310,7 @@ simplification. Do not copy sentences, exercises or figures from books, courses 
 | A game | `npx vitest run src/games/<slug>`, then look at `/games/<slug>/` |
 | A page or a style | `python3 tools/withlock.py chrome 2 -- node tools/shot.mjs /lessons/<id>/ --width 375 --theme dark --full` |
 
-A lesson of the syllabus that is not written yet, and a link to it, are **warnings**. With `CI=true` or `--complete` they are errors, so
-CI stays red until the course is whole. The Python tools exit with 1 when they find nothing to check. The browser tests skip what
-the build does not have, and in CI a skipped test is a failure.
+A lesson of the syllabus that is not written yet, a link to it, and a diagram without its phone version are **warnings**. With
+`--complete` or `HODL_COMPLETE=1` they are errors: set that in `ci.yml` when the last lesson is in. The ids of fun facts and glossary terms
+differ across all lessons. The Python tools exit with 1 when they find nothing to check, also when one part of the labs is empty.
+The browser tests skip what the build does not have, and in CI a skipped test is a failure.

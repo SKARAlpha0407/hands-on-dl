@@ -418,7 +418,8 @@ class Recorder:
             )
             alt = f'A figure from the "{self.region}" part of the lab.'
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        saved.append({"file": name, "alt": alt, "sha256": digest})
+        text = round(smallest_text(figure) * figure.dpi * scale / 72, 1)
+        saved.append({"file": name, "alt": alt, "sha256": digest, "text_px": text})
         sys.modules["matplotlib.pyplot"].close(figure)
 
     def check_figures(self) -> None:
@@ -436,6 +437,22 @@ class Recorder:
             )
         if left := len(pyplot.get_fignums()):
             self.notes.append(f"{left} figure(s) were drawn without plt.show()")
+
+
+def smallest_text(figure) -> float:
+    """The size in points of the smallest text in a figure, or 0 without any.
+
+    The page works out from it how narrow it may show the picture. An exponent is
+    smaller, as in any formula, and does not count.
+    """
+    from matplotlib.text import Text
+
+    sizes = [
+        text.get_fontsize()
+        for text in figure.findobj(Text)
+        if text.get_visible() and text.get_text().strip()
+    ]
+    return min(sizes, default=0)
 
 
 def describe_figure(figure) -> str:
@@ -1061,6 +1078,14 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT, lock=LOCK) -> int
     if args.list:
         print("\n".join(lab.name for lab in labs))
         return 0
+    if not labs and not args.labs:
+        # Only lessons that were asked for by name may leave a shard empty.
+        print(
+            f"Shard {part}/{parts} holds none of the {plural(len(everything), 'lab')}, "
+            "so this would check nothing.",
+            file=sys.stderr,
+        )
+        return 1
     if args.check_fresh:
         partial = args.labs or args.shard
         frameworks = [args.framework] if args.framework else list(FRAMEWORKS)

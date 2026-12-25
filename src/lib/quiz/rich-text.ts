@@ -5,6 +5,7 @@
  * Build time only: importing this in the browser would ship KaTeX to every reader.
  */
 import katex from 'katex';
+import { TAIL, tieMath } from '../math-tail.ts';
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (character) => ENTITIES[character]!);
@@ -25,7 +26,11 @@ export function richText(source: string): string {
     end = match.index + whole.length;
     if (escaped) html += escaped;
     else if (code !== undefined) html += `<code>${escapeHtml(code.length > 2 && code.startsWith(' ') && code.endsWith(' ') ? code.slice(1, -1) : code)}</code>`;
-    else html += renderTex(tex!);
+    else {
+      const tail = TAIL.exec(source.slice(end))?.[0] ?? '';
+      html += tieMath(renderTex(tex!), escapeHtml(tail));
+      end += tail.length;
+    }
   }
   return html + escapeHtml(source.slice(end));
 }

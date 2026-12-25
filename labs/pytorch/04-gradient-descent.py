@@ -10,7 +10,6 @@ import numpy as np
 import torch
 from sklearn.datasets import load_diabetes
 
-plt.rcParams.update({"figure.figsize": (6.4, 4), "font.size": 12})
 rng = np.random.default_rng(4)
 
 # The log book of a mountain hut: 12 minutes for each km, plus half an hour for tea.
@@ -30,6 +29,10 @@ for name, X, y in (("walks", X_walks, y_walks), ("patients", X_raw, y_sick)):
 
 # %%
 # Drawing helpers. The lesson page leaves them out: they teach no new idea.
+# Small charts with large text can still be read on a phone.
+plt.rcParams.update({"figure.figsize": (4.3, 3.6), "font.size": 14})
+plt.rcParams.update({"axes.titlesize": 14, "axes.titlelocation": "left"})
+plt.rcParams.update({"axes.spines.right": False, "axes.spines.top": False})
 RED, BLUE, GREEN, BROWN = "#bd3216", "#0b5f8f", "#23702f", "#c9a27e"
 
 
@@ -43,10 +46,11 @@ def draw_map(path):
     ax.contour(grid_w, grid_b, surface, levels=2.0 ** np.arange(4, 12), colors=BROWN)
     ax.plot(path[:, 0], path[:, 1], "o-", color=RED, markersize=4)
     ax.plot(12, 30, "*", color=BLUE, markersize=16)
-    ax.annotate("start", (0, 0), (1.2, -3))
-    ax.annotate("true pace and tea stop", (12, 30), (13, 31.5))
+    plate = {"facecolor": "white", "edgecolor": "none", "pad": 1}
+    ax.annotate("start", (0, 0), (1.2, -3), bbox=plate)
+    ax.annotate("true pace\nand tea stop", (12, 30), (13.8, 31.2), bbox=plate)
     ax.set(xlabel="weight w (minutes per km)", ylabel="bias b (minutes)")
-    ax.set_title("Two long steps, then a slow walk along the floor")
+    ax.set_title("Two long steps, then a slow walk\nalong the floor")
     fig.set_label(
         "The path takes two long steps down the steep side of an oval valley, then "
         "many short ones along its floor to the star."
@@ -63,6 +67,7 @@ def draw_curves(curves, title, finding, *, best=None, **axes):
         ax.annotate(name, place, va="center")
     if best is not None:
         ax.hlines(best, 0, 100, color="#46554d", linewidth=1)
+        ax.annotate("best possible", (30, 0.86 * best), va="center")
     ax.set(title=title, **axes)
     fig.set_label(finding)
     plt.show()
@@ -76,13 +81,13 @@ def draw_rates(losses):
             f"rate {good}": (range(101), losses[good], GREEN, (103, losses[good][-1])),
             f"rate {wild}": (range(101), losses[wild], RED, (103, losses[wild][-1])),
         },
-        "One rate crawls, one gets there, one climbs",
+        "One rate crawls, one gets there,\none climbs",
         f"At rate {good} the loss drops at once, at {slow} it sinks slowly, and at "
         f"{wild} it grows.",
         yscale="log",
         xlabel="step",
-        ylabel="loss (each mark is 10 times the last)",
-        xlim=(0, 132),
+        ylabel="loss, in powers of 10",
+        xlim=(0, 148),
     )
 
 
@@ -90,13 +95,13 @@ def draw_batches(full, mini):
     passes = np.linspace(0, len(full) - 1, len(mini))
     draw_curves(
         {
-            "all 2000 at once: 3 steps": (range(len(full)), full, RED, (1.25, 190)),
-            "batches of 20: 300 steps": (passes, mini, BLUE, (0.9, 12)),
+            "all 2000 at once: 3 steps": (range(len(full)), full, RED, (0.72, 700)),
+            "batches of 20: 300 steps": (passes, mini, BLUE, (0.72, 11.5)),
         },
-        "The same reading, a hundred times more steps",
+        "The same reading,\na hundred times more steps",
         "Batches of 20 reach a low loss within one pass. Full batches stay higher.",
         yscale="log",
-        ylim=(9, 3500),
+        ylim=(8, 3500),
         xlabel="passes over the data",
         ylabel="loss on all walks",
     )
@@ -108,14 +113,14 @@ def draw_scaling(raw, scaled, best):
             "raw": (range(101), raw, RED, (102, raw[-1])),
             "scaled": (range(101), scaled, BLUE, (102, scaled[-1])),
         },
-        "Scaled columns reach the best loss, raw ones crawl",
+        "Scaled columns reach the best\nloss, raw ones crawl",
         "After 100 steps the scaled run lies on the best possible loss, far below the "
         "raw one.",
         best=best,
         ylim=(2000, 9000),
-        xlim=(0, 118),
+        xlim=(0, 135),
         xlabel="step",
-        ylabel="loss (grey line: best possible)",
+        ylabel="loss",
     )
 
 

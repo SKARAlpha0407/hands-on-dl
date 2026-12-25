@@ -1,6 +1,8 @@
 ---
 /** Everything the learner has done, read from this browser. The page itself is the same for everyone. */
 import { getCollection } from 'astro:content';
+import { signs } from '../components/quiz/badge-signs';
+import { getStops } from '../components/site/syllabus';
 import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import { games } from '../components/game/meta';
@@ -12,7 +14,9 @@ import { url } from '../lib/url';
 const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
 const quizzes = new Map((await getCollection('quizzes')).map((entry) => [entry.data.lesson, entry.data.questions.length]));
 const assignments = new Set((await getCollection('assignments')).map((entry) => entry.id));
-const stops = lessonStops(lessons.length);
+/** The whole course, so that a dot sits as far down as its lesson really is. */
+const trail = await getStops();
+const places = lessonStops(trail.length);
 
 const rows = lessons.map(({ id, data }) => ({
   id,
@@ -27,7 +31,7 @@ const allBadges = badges(EMPTY);
 const path = descentPath();
 ---
 <Base title="Your progress" description="Lessons finished, quiz scores, stars, badges and your streak. It all stays in this browser, and you can take a copy with you.">
-  <div data-progress-page data-lessons={JSON.stringify(rows.map(({ id, title, href }) => ({ id, title, href })))}>
+  <div data-progress-page data-planned={trail.length} data-lessons={JSON.stringify(rows.map(({ id, title, href }) => ({ id, title, href })))}>
     <header class="top">
       <div class="wrap">
         <div class="heading">
@@ -46,8 +50,8 @@ const path = descentPath();
             <path class="ground" fill="url(#hillside)" d={`${path}L100 86L100 100L0 100L0 10Z`} />
             <path class="line" d={path} />
           </svg>
-          {rows.map((row, index) => (
-            <span class="stop" data-stop={row.id} title={row.title} style={`--x: ${stops[index]!.x}%; --y: ${stops[index]!.y}%`}></span>
+          {trail.map((stop, index) => (
+            <span class:list={['stop', { open: !stop.href }]} data-stop={stop.id} title={stop.href ? stop.title : `${stop.title} (in progress)`} style={`--x: ${places[index]!.x}%; --y: ${places[index]!.y}%`}></span>
           ))}
         </div>
       </div>
@@ -67,7 +71,7 @@ const path = descentPath();
       <section class="figures js-only" aria-labelledby="figures-title" data-figures hidden>
         <h2 id="figures-title" class="visually-hidden">In numbers</h2>
         <dl>
-          <div><dt>Lessons finished</dt><dd><span data-lessons-done></span> <small>of {rows.length}</small></dd></div>
+          <div><dt>Lessons finished</dt><dd><span data-lessons-done></span> <small>of {trail.length}</small></dd></div>
           <div><dt>Days in a row</dt><dd><span data-streak></span></dd><dd class="note" data-streak-note></dd></div>
           <div><dt>Stars</dt><dd><span data-stars></span> {games.length > 0 && <small>of {games.length * 3}</small>}</dd></div>
           <div><dt>Points</dt><dd><span data-xp></span></dd></div>
@@ -105,7 +109,7 @@ const path = descentPath();
         <ul class="badges" role="list">
           {allBadges.map((badge) => (
             <li data-badge={badge.id}>
-              <span class="blaze" aria-hidden="true"><Icon name="check" size={18} /></span>
+              <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" focusable="false"><path d={signs[badge.id]} /></svg></span>
               <div>
                 <strong>{badge.title}</strong>
                 <p>{badge.how}</p>
@@ -180,6 +184,8 @@ const path = descentPath();
   .line { fill: none; stroke: var(--contour); stroke-width: 2; vector-effect: non-scaling-stroke; }
   /* The largest dot is 1.125rem wide, and on a phone the drawing ends at the edge of the screen. */
   .stop { position: absolute; top: var(--y); left: clamp(0.5625rem, var(--x), 100% - 0.5625rem); width: 0.75rem; height: 0.75rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--bg); translate: -50% -50%; }
+  /* Not written yet: a small dot, so that the lessons one can read stand out. */
+  .open { width: 0.5rem; height: 0.5rem; }
   .stop:global([data-done]) { border-color: var(--good); background: var(--good); }
   .stop:global([data-next]) { width: 1.125rem; height: 1.125rem; border: 3px solid var(--ink); }
 
@@ -210,9 +216,10 @@ const path = descentPath();
 
   .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 2rem; margin-top: 1.25rem; padding: 0; list-style: none; }
   .badges li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
-  /* A trail blaze: the painted rectangle on a tree that says you are on the right path. */
-  .blaze { display: grid; place-items: center; width: 1.75rem; height: 3.25rem; border: 2px dashed var(--contour); border-radius: 3px; color: transparent; }
-  li:global([data-earned]) .blaze { border-style: solid; border-color: var(--good); background: var(--good); color: var(--bg); }
+  /* A trail sign, with a map symbol on it. It is painted in once the badge is earned. */
+  .sign { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink-2); }
+  .sign path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  li:global([data-earned]) .sign { border-color: var(--good); background: var(--good); color: var(--bg); }
   .badges strong { font: 700 1.125rem/1.35 var(--font-head); }
   .badges p { line-height: 1.5; }
   .badges .state { color: var(--ink-2); font-size: 0.9375rem; }

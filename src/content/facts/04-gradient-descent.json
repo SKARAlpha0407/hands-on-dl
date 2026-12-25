@@ -31,7 +31,7 @@
     {
       "id": "scaled-for-you",
       "title": "Somebody usually does this for you",
-      "body": "Ask scikit-learn for these 442 patients and, unless you say otherwise, the ten columns arrive already centred and scaled, so the trouble in this lesson stays hidden. The option that returns the original units, scaled=False, came with version 1.1. Data that you collect yourself arrives raw.",
+      "body": "Ask scikit-learn for these 442 patients and, unless you say otherwise, the ten columns arrive already centred and shrunk to one very small scale. So nothing explodes at 0.01. Their spread is about 0.05 and not 1, though, so training on them is still slow. The option that returns the original units, scaled=False, came with version 1.1.",
       "source": {
         "title": "scikit-learn documentation, load_diabetes",
         "url": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_diabetes.html"

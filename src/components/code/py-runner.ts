@@ -44,6 +44,8 @@ class PyRunner extends HTMLElement {
   #editor: CodeEditor | null = null;
   #editorLoading: Promise<CodeEditor | null> | null = null;
   #code = '';
+  /** True while this tab holds edits that are not in storage. Only then may it write, or it would undo the work of another tab. */
+  #unsaved = false;
   #beforeReset: string | null = null;
   #handle: RunHandle | null = null;
   #images: string[] = [];
@@ -79,6 +81,9 @@ class PyRunner extends HTMLElement {
     code.addEventListener('pointerup', () => !this.#editor && void this.#openEditor().then((editor) => editor?.focus()), { signal });
 
     addEventListener('pagehide', () => this.#save(), { signal });
+    // Another tab changed or erased this code, or did so while this page was asleep in the browser's cache.
+    addEventListener('storage', ({ key }) => { if (key === null || key === this.#store.name) this.#follow(); }, { signal });
+    addEventListener('pageshow', ({ persisted }) => { if (persisted) this.#follow(); }, { signal });
     python.onReady(() => (this.#part('first-run').hidden = true));
 
     const showSolved = () => (this.#part('solved').hidden = !(`${lesson}/${exercise}` in getState().exercises));
@@ -122,8 +127,12 @@ class PyRunner extends HTMLElement {
             this.#part('tab-leaves').hidden = !leaves;
           },
         });
-        this.#part('code').replaceChildren(editor.dom);
+        const place = this.#part('code');
+        // Whoever was reading the plain block with the keyboard goes on in the editor that replaces it.
+        const reading = place.contains(document.activeElement);
+        place.replaceChildren(editor.dom);
         this.#editor = editor;
+        if (reading) editor.focus();
         return editor;
       },
       () => {
@@ -137,6 +146,7 @@ class PyRunner extends HTMLElement {
 
   #changed(code: string) {
     this.#code = code;
+    this.#unsaved = true;
     this.#hideUndo();
     clearTimeout(this.#saveTimer);
     this.#saveTimer = window.setTimeout(() => this.#save(), 400);
@@ -144,13 +154,25 @@ class PyRunner extends HTMLElement {
 
   #save() {
     clearTimeout(this.#saveTimer);
-    this.#store.save(this.#code);
+    if (this.#unsaved) this.#unsaved = !this.#store.save(this.#code);
   }
 
   #replaceCode(code: string) {
     this.#code = code;
     if (this.#editor) this.#editor.code = code;
+    this.#unsaved = true;
     this.#save();
+  }
+
+  /** Shows what is in storage now, unless something was typed here in the last moment. */
+  #follow() {
+    const code = this.#store.load() ?? this.#source.starter;
+    if (this.#unsaved || code === this.#code) return;
+    this.#code = code;
+    if (this.#editor) this.#editor.code = code;
+    // The editor has just reported this as an edit, and it is not one.
+    clearTimeout(this.#saveTimer);
+    this.#unsaved = false;
   }
 
   #reset() {

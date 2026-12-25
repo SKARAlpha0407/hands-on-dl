@@ -18,6 +18,8 @@ export interface LabFigure {
   file: string;
   /** What the figure shows, for people who cannot see it. Never empty. */
   alt: string;
+  /** Height of the smallest text in it, in pixels of the file. Null in a run from before this was measured. */
+  textPx: number | null;
 }
 
 export interface LabRegionOutput {
@@ -175,7 +177,7 @@ export function parseRun(json: string, name = 'output'): LabRun {
         if (typeof figure.alt !== 'string' || !figure.alt.trim()) {
           return fail(`figure ${figure.file} in region "${region}" has no alt text.`);
         }
-        return { file: figure.file.split('/').pop()!, alt: figure.alt.trim() };
+        return { file: figure.file.split('/').pop()!, alt: figure.alt.trim(), textPx: figure.text_px > 0 ? figure.text_px : null };
       }),
     };
   }

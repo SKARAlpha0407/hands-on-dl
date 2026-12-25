@@ -54,7 +54,8 @@ const tabbed = labs.length > 1;
       {...(tabbed ? { role: 'tabpanel', 'aria-labelledby': tab, 'data-framework-panel': framework } : {})}
     >
       {tabbed && <p class:list={['name', 'no-script', framework]}>{name}</p>}
-      <CodeBlock code={code} label={`${name} code`} />
+      {/* Search may find a name in here, but prose is the better answer and the better excerpt. */}
+      <div data-pagefind-weight="0.3"><CodeBlock code={code} label={`${name} code`} /></div>
       <p class="full" data-pagefind-ignore>
         One part of the {name} lab.
         <a href={href} download={file}><Icon name="download" size={18} />Download the full file</a>

@@ -20,7 +20,7 @@ export default defineConfig({
   integrations: [
     // Collapses static markup into strings. Math produces hundreds of nested spans per formula,
     // so this is what keeps the build inside 8 GB. Tags that a component replaces are left out.
-    mdx({ optimize: { ignoreElementNames: ['table'] } }),
+    mdx({ optimize: { ignoreElementNames: ['table', 'h2'] } }),
   ],
   markdown: {
     processor: satteri({

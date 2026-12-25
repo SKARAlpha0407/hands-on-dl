@@ -15,12 +15,16 @@ const { title, output = true, ...snippets } = Astro.props;
 ---
 <div class="pair">
   {FRAMEWORKS.map((framework) => (
-    <div class="side" data-side={framework}>
-      <p class={framework}>{FRAMEWORK_NAMES[framework]}</p>
+    <div class="side" data-side={framework} data-copyable>
+      <div class="head">
+        <p class={framework}>{FRAMEWORK_NAMES[framework]}</p>
+        <button type="button" class="js-only no-print" aria-label={`Copy: ${title} in ${FRAMEWORK_NAMES[framework]}`} data-copy-block data-pagefind-ignore>Copy</button>
+        <span class="visually-hidden" role="status" data-copied></span>
+      </div>
       <div class="card">
         <CodeBlock code={snippets[framework].code} label={`${title} in ${FRAMEWORK_NAMES[framework]}`} />
         {output && snippets[framework].output && (
-          <pre class="printed" role="group" tabindex="0" aria-label={`What the ${FRAMEWORK_NAMES[framework]} code printed`}><samp>{snippets[framework].output}</samp></pre>
+          <pre class="printed" data-pagefind-ignore role="group" tabindex="0" aria-label={`What the ${FRAMEWORK_NAMES[framework]} code printed`}><samp>{snippets[framework].output}</samp></pre>
         )}
       </div>
     </div>
@@ -30,7 +34,10 @@ const { title, output = true, ...snippets } = Astro.props;
 <style>
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.25rem; align-items: stretch; }
   .side { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
-  .side > p { margin-bottom: 0.25rem; font-weight: 600; }
+  .head { display: flex; align-items: end; justify-content: space-between; }
+  .head p { margin-bottom: 0.25rem; font-weight: 600; }
+  .head button { min-width: 5rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 0; border-radius: var(--radius); background: none; color: var(--ink); }
+  .head button:hover { background: var(--surface-2); }
   .pytorch { color: var(--pytorch); }
   .tensorflow { color: var(--tensorflow); }
   .card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--code-bg); }

@@ -13,7 +13,7 @@ import { url } from '../lib/url';
 const stops = await getStops();
 const ready = stops.filter((stop) => stop.href);
 const first = ready[0];
-const links: LessonLink[] = ready.map(({ id, number, title, href }) => ({ id, number, title, href: href! }));
+const links: LessonLink[] = ready.map(({ id, number, title, href, assignment }) => ({ id, number, title, href: href!, assignment: assignment.href }));
 const hours = Math.round(stops.reduce((sum, stop) => sum + stop.minutes, 0) / 60);
 
 /** The lesson that the itinerary describes: the one about the map above, unless only others are written. */
@@ -40,7 +40,7 @@ const supplies = [
 ];
 ---
 <Base title="Hands on DL" description="Learn practical deep learning from a little Python to shipped models, in PyTorch and TensorFlow, with code that runs, mini games, quizzes and assignments.">
-  <div class="hero" data-home data-lessons={JSON.stringify(links)} data-review={url('/review/')} data-capstones={url('/capstones/')}>
+  <div class="hero" data-home data-lessons={JSON.stringify(links)} data-planned={stops.length} data-review={url('/review/')} data-playground={url('/playground/')} data-capstones={url('/capstones/')}>
     <div class="title">
       <h1>Learn deep learning by building it</h1>
       <p class="lead">{stops.length} lessons that take you from a little Python to training, debugging and shipping neural networks, in both PyTorch and TensorFlow.</p>
@@ -106,6 +106,7 @@ const supplies = [
 
 <script>
   import { getState, subscribe } from '../lib/progress';
+  import { localDate } from '../lib/quiz/dates';
   import { whatNext, type LessonLink } from '../components/site/next';
   const hero = document.querySelector<HTMLElement>('[data-home]');
   const button = hero?.querySelector<HTMLAnchorElement>('[data-continue]');
@@ -116,7 +117,7 @@ const supplies = [
     const original = { label: label.textContent, href: button.href, where: where.textContent };
     const render = () => {
       const state = getState();
-      const next = whatNext(lessons, state);
+      const next = whatNext(lessons, state, Number(hero.dataset.planned), localDate());
       const done = lessons.filter(({ id }) => state.lessons[id]).length;
       const set = (text: string | null, href: string, note: string | null) => {
         label.textContent = text;
@@ -124,8 +125,13 @@ const supplies = [
         where.textContent = note;
       };
       if (!next || next.kind === 'start') set(original.label, original.href, original.where);
-      else if (next.kind === 'done') set('Choose a capstone project', hero.dataset.capstones!, `You have finished every lesson that is ready: ${done}.`);
-      else {
+      else if (next.kind === 'done') set('Choose a capstone project', hero.dataset.capstones!, `You have finished all ${done} lessons.`);
+      else if (next.kind === 'assignment' || next.kind === 'review' || next.kind === 'playground') {
+        const note = `You have finished ${done === 1 ? 'the only lesson that is' : `all ${done} lessons that are`} ready so far. More are being written.`;
+        if (next.kind === 'assignment') set(`Do the assignment of lesson ${next.lesson.number}`, next.lesson.assignment!, note);
+        else if (next.kind === 'review') set('Review what you missed', hero.dataset.review!, note);
+        else set('Experiment in the playground', hero.dataset.playground!, note);
+      } else {
         set(next.kind === 'resume' ? 'Continue where you left off' : 'Go to the next lesson', next.lesson.href, `Lesson ${next.lesson.number}: ${next.lesson.title}`);
       }
     };

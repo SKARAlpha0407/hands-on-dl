@@ -4,6 +4,7 @@
  * is not written yet is drawn as an open marker and is not a link.
  */
 import { byLeg, type Stop } from './syllabus';
+import TrailKey from './TrailKey.astro';
 
 interface Props { stops: readonly Stop[] }
 const legs = byLeg(Astro.props.stops);
@@ -35,11 +36,7 @@ const line = (leg: number) => `M${Array.from({ length: 49 }, (_, i) => `${((i / 
       </div>
     </section>
   ))}
-  <ul class="key" role="list" aria-hidden="true">
-    {ready > 0 && <li><span class="marker"></span>Ready to read</li>}
-    {ready < Astro.props.stops.length && <li class="open"><span class="marker"></span>In progress</li>}
-    <li class="done js-only"><span class="marker"></span>Done by you</li>
-  </ul>
+  <div class="key"><TrailKey ready={ready > 0} open={ready < Astro.props.stops.length} /></div>
 </div>
 
 <script>
@@ -60,7 +57,7 @@ const line = (leg: number) => `M${Array.from({ length: 49 }, (_, i) => `${((i / 
   .legs { display: grid; }
   .leg { display: grid; gap: 1.25rem 3rem; padding-block: 1.75rem; border-top: 1px solid var(--rule); }
   .leg header p { max-width: 34rem; margin-top: 0.375rem; color: var(--ink-2); line-height: 1.5; }
-  ol, .key { margin: 0; padding: 0; list-style: none; }
+  ol { margin: 0; padding: 0; list-style: none; }
 
   .marker { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border: 2px solid var(--contour); border-radius: 50%; background: var(--contour); color: var(--bg); font: 700 1.0625rem/1 var(--font-head); font-variant-numeric: tabular-nums; }
   .open .marker { border-style: dashed; background: var(--bg); color: var(--contour); }
@@ -69,9 +66,7 @@ const line = (leg: number) => `M${Array.from({ length: 49 }, (_, i) => `${((i / 
   .name a { font-weight: 700; }
   .open .name { color: var(--ink-2); }
 
-  .key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--ink-2); }
-  .key li { display: flex; align-items: center; gap: 0.5rem; }
-  .key .marker { width: 1.25rem; height: 1.25rem; }
+  .key { padding-top: 1.25rem; border-top: 1px solid var(--rule); }
 
   /* On a narrow screen the trail runs down the page. */
   @media (max-width: 63.99rem) {

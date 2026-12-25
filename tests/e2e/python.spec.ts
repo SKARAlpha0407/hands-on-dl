@@ -1,6 +1,6 @@
 /** Python in the browser. Tests tagged @network need the internet: they download Pyodide from its CDN. */
 import type { Locator, Page } from '@playwright/test';
-import { LESSONS, routesWith } from './site';
+import { BASE, LESSONS, routesWith } from './site';
 import { expect, needs, open, test } from './test';
 
 const route = LESSONS.find((lesson) => routesWith(/<py-runner[\s\S]*data-check/).includes(lesson));
@@ -93,6 +93,40 @@ test('Reset brings the starting code back, and can be undone', async ({ page }) 
   expect(await editor.innerText()).toBe(before);
   await runner.getByRole('button', { name: 'Undo the reset' }).click();
   await expect(editor).toHaveText('print("mine")');
+});
+
+test('a second tab that was only read never undoes the work of the first', async ({ page, context }) => {
+  const saved = () => page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith('hodl:code:')).map(([, code]) => code));
+  await open(page, route!);
+  const reader = await context.newPage();
+  await open(reader, route!);
+  const other = (await exercise(reader)).editor;
+  const before = await other.innerText();
+
+  await paste((await exercise(page)).editor, 'print("mine")');
+  await expect.poll(saved).toEqual(['print("mine")']);
+  await expect(other).toHaveText('print("mine")'); // it follows along
+  await reader.goto(`${BASE}/`); // leaving a page is when it saves
+  expect(await saved()).toEqual(['print("mine")']);
+
+  // The same the other way round: what was erased stays erased, also when a lesson is still open.
+  await open(reader, route!);
+  await expect((await exercise(reader)).editor).toHaveText('print("mine")');
+  await open(page, '/progress/');
+  await page.getByRole('button', { name: 'Erase everything' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Erase everything' }).click();
+  await expect.poll(saved).toEqual([]);
+  await expect.poll(() => (reader.locator('py-runner:has([data-check]) .cm-content').first().innerText())).toBe(before);
+  await reader.goto(`${BASE}/`);
+  expect(await saved()).toEqual([]);
+});
+
+test('whoever reaches the code with Tab before the editor is there goes on in the editor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'this is about a real keyboard');
+  await open(page, route!);
+  // Focus from a script scrolls the block into view, which is what loads the editor.
+  await page.locator('py-runner:has([data-check])').first().locator('[data-code] pre').focus();
+  await expect(page.locator('py-runner:has([data-check])').first().locator('.cm-content')).toBeFocused();
 });
 
 test('the keyboard can get into the editor and out again', async ({ page, isMobile }) => {

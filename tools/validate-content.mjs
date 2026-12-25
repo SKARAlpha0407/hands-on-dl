@@ -84,8 +84,9 @@ const BANNED = [
 /** Units of the viewBox. The page shows a diagram at 7/8 of its drawn size or more, and 16 * 7/8 is 14 px. */
 const SVG_MIN_TEXT = 16;
 const SVG_MIN_INDEX = 11;
-/** "About 720 wide": a wider drawing scrolls sideways, even on a large screen. */
-const SVG_WIDTH = { least: 480, most: 800 };
+/** "About 720 wide": a wider drawing scrolls sideways, even on a large screen. A phone version is about 340 wide. */
+const SVG_WIDTH = { least: 480, most: 800, about: 720 };
+const SVG_PHONE_WIDTH = { least: 300, most: 360, about: 340 };
 /** Pixels, for the games. */
 const MIN_TEXT = 14;
 /** 1rem on this site: `html { font-size: 1.0625rem }` in src/styles/base.css. */
@@ -117,6 +118,10 @@ const PLACES = [
 ];
 /** The same, when it is the whole option. */
 const PLACE_ONLY = /^(?:(?:all|none|both|any|either|neither) of (?:these|them|those|the (?:options|answers|choices|others))|[A-F](?:(?:, ?|(?:, ?| )(?:and|or|&) )[A-F])+)\.?$/i;
+
+/** A question that asks for a number of per cent, and one that only talks about some. */
+const ASKS_PERCENT = /\b(?:as|in|what|which|how many) (?:an? )?(?:percentages?|per ?cent\b|%)|\bwhat (?:is|was) the percentage\b/i;
+const NAMES_PERCENT = /\b(?:percentages?|per ?cent)\b/i;
 
 /** Every colour that CSS knows by name. */
 const COLOUR_NAMES = new Set(`aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
@@ -352,8 +357,8 @@ function matches(/** @type {Element} */ element, /** @type {string} */ selector)
 const weight = (/** @type {string} */ selector) =>
   (selector.match(/#/g)?.length ?? 0) * 100 + (selector.match(/\./g)?.length ?? 0) * 10 + (selector.match(/(?:^|[\s>])[a-z]/gi)?.length ?? 0);
 
-/** Checks one diagram file. Everything found is reported through `tell`. */
-export function checkSvg(/** @type {string} */ source, /** @type {Set<string>} */ tokens, /** @type {Tell} */ tell) {
+/** Checks one diagram file. Everything found is reported through `tell`. `phone` says that it is the version for narrow screens. */
+export function checkSvg(/** @type {string} */ source, /** @type {Set<string>} */ tokens, /** @type {Tell} */ tell, phone = false) {
   let root;
   try {
     root = parseXml(source);
@@ -379,8 +384,9 @@ export function checkSvg(/** @type {string} */ source, /** @type {Set<string>} *
     }
   }
   const width = Number(/** @type {string} */ (all[0].attributes.viewBox).trim().split(/[\s,]+/)[2]);
-  if (width > SVG_WIDTH.most) tell(all[0].line, `the viewBox is ${width} wide, so the diagram scrolls sideways on every screen. Draw it about 720 wide.`);
-  else if (width < SVG_WIDTH.least) tell(all[0].line, `the viewBox is ${width} wide. Diagrams are about 720 wide, so that their labels look alike.`, 'warning');
+  const fit = phone ? SVG_PHONE_WIDTH : SVG_WIDTH;
+  if (width > fit.most) tell(all[0].line, `the viewBox is ${width} wide, so the diagram ${phone ? 'gets too small to read on a phone' : 'scrolls sideways on every screen'}. Draw it about ${fit.about} wide.`);
+  else if (width < fit.least) tell(all[0].line, `the viewBox is ${width} wide. ${phone ? 'Phone versions' : 'Diagrams'} are about ${fit.about} wide, so that their labels look alike.`, 'warning');
 
   const own = (/** @type {Element} */ element, /** @type {string} */ property) => {
     const inline = declarations(element.attributes.style ?? '').filter(([name]) => name === property).at(-1)?.[1];
@@ -672,7 +678,7 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
   /** @type {Problem[]} */
   const problems = [];
   const all = asked.length === 0;
-  /** How bad it is that something points at a lesson of the syllabus that is not written yet. */
+  /** How bad it is that a part of the course is still missing: a lesson that others point at, or the phone version of a diagram. */
   const later = all && complete ? 'error' : 'warning';
   // "04" is enough, as in the Python tools.
   const lessonFiles = existsSync(join(root, 'src/content/lessons')) ? readdirSync(join(root, 'src/content/lessons')) : [];
@@ -690,9 +696,17 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
 
   const design = existsSync(at('src/styles/tokens.css')) ? root : TOOL_ROOT;
   const tokens = new Set([...readFileSync(join(design, 'src/styles/tokens.css'), 'utf8').matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
-  /** Ids that the lesson page itself uses, so no heading may turn into one of them. */
-  const pageIds = new Set(['layouts/Base', 'layouts/Lesson', 'components/Finish'].flatMap((part) =>
+  /** Ids that the page around a document uses itself, so no heading may turn into one of them. */
+  const idsIn = (/** @type {string[]} */ parts) => new Set(parts.flatMap((part) =>
     [...readFileSync(join(TOOL_ROOT, `src/${part}.astro`), 'utf8').matchAll(/\sid="([\w-]+)"/g)].map((match) => match[1])));
+  const pageIds = {
+    lessons: idsIn(['layouts/Base', 'layouts/Lesson', 'components/Finish']),
+    assignments: idsIn(['layouts/Base', 'pages/assignments/[...id]', 'components/StarterFiles', 'components/Finish']),
+  };
+  /** Ids that components give themselves, such as "key-idea", and "key-idea-2" for the second one on a page. */
+  const componentIds = new Set(readdirSync(join(TOOL_ROOT, 'src/components'), { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.astro'))
+    .flatMap((name) => [...readFileSync(join(TOOL_ROOT, 'src/components', name), 'utf8').matchAll(/\buniqueId\(Astro\.request, '([\w-]+)'\)/g)].map((match) => match[1])));
+  const taken = (/** @type {Doc} */ doc, /** @type {string} */ slug) => pageIds[doc.kind].has(slug) || componentIds.has(slug.replace(/-\d+$/, ''));
 
   /** Checks data against a schema and reports in the reader's terms. */
   function checkSchema(/** @type {any} */ schema, /** @type {any} */ data, /** @type {(path: PropertyKey[]) => number} */ lineOf, /** @type {Tell} */ tell) {
@@ -817,6 +831,13 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
         else if (doc.data && wanted(id)) {
           if (typeof entry.part === 'string' && entry.part !== doc.data.part) teller(doc.file)(doc.lineOf(['part']), `the syllabus puts this lesson in the part "${entry.part}". Write that id; the page looks up the title.`);
           if (typeof entry.title === 'string' && entry.title !== doc.data.title) teller(doc.file)(doc.lineOf(['title']), `the syllabus calls this lesson "${entry.title}". Use the same title.`);
+          if (Array.isArray(entry.prerequisites)) {
+            const line = doc.lineOf(['prerequisites']);
+            for (const needed of entry.prerequisites) {
+              if (!doc.data.prerequisites.includes(needed)) teller(doc.file)(line, `the syllabus says that this lesson needs ${needed}. Add it to "prerequisites".${lessons.has(needed) ? '' : ' It is not written yet, and the page will say so.'}`, lessons.has(needed) ? 'error' : 'warning');
+            }
+            for (const needed of doc.data.prerequisites) if (planned.has(needed) && !entry.prerequisites.includes(needed)) teller(doc.file)(line, `the syllabus does not say that this lesson needs ${needed}. Make them agree.`);
+          }
           if (game && game !== doc.data.game) teller(doc.file)(doc.lineOf(['game']), `the syllabus gives this lesson the game "${game}", and the frontmatter ${doc.data.game ? `"${doc.data.game}"` : 'none'}.`);
         }
       }
@@ -835,12 +856,20 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
   /* Diagrams, exercises and games on disk. */
   /** @type {Map<string, Set<string>>} */
   const diagrams = new Map();
-  for (const name of files('src/diagrams')) {
+  const drawings = files('src/diagrams');
+  for (const name of drawings) {
     const file = `src/diagrams/${name}`;
-    const [, id, figure] = /^(\d{2}-[a-z0-9-]+?)--([a-z0-9]+(?:-[a-z0-9]+)*)\.svg$/.exec(name) ?? [];
-    if (!id) { if (all) teller(file)(1, `"${name}" should be called <lesson id>--<name>.svg, in lower case.`); continue; }
-    diagrams.set(id, (diagrams.get(id) ?? new Set()).add(figure));
-    if (wanted(id)) checkSvg(text(file), tokens, teller(file));
+    const [, id, figure, phone] = /^(\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)--([a-z0-9]+(?:-[a-z0-9]+)*)(--phone)?\.svg$/.exec(name) ?? [];
+    if (!id) { if (all) teller(file)(1, `"${name}" should be called <lesson id>--<name>.svg, in lower case, or <lesson id>--<name>--phone.svg.`); continue; }
+    const wide = `${id}--${figure}.svg`;
+    if (!phone) diagrams.set(id, (diagrams.get(id) ?? new Set()).add(figure));
+    if (!wanted(id)) continue;
+    const source = text(file);
+    checkSvg(source, tokens, teller(file), Boolean(phone));
+    if (phone && !drawings.includes(wide)) teller(file)(1, `this is the phone version of ${wide}, which does not exist.`);
+    if (!phone && !drawings.includes(`${id}--${figure}--phone.svg`) && !/^[^<]*<svg\b[^>]*\sdata-phone="scroll"/.test(source.replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g, ''))) {
+      teller(file)(1, `a phone shows only half of this diagram at a time. Draw ${id}--${figure}--phone.svg, about ${SVG_PHONE_WIDTH.about} wide, with its parts one below the other. If one half makes sense without the other, write data-phone="scroll" in the <svg> tag instead.`, later);
+    }
   }
 
   /** @type {Map<string, Set<string>>} */
@@ -996,7 +1025,7 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
       if (!terms.includes(hash)) tell(line, `${url}: the glossary has no term "${hash}". ${closest(hash, terms) && unknown(hash, terms)}`.trim());
     } else if (target) {
       const slugs = await headingIds(target);
-      const known = slugs && new Set([...slugs, ...(target.kind === 'lessons' ? pageIds : [])]);
+      const known = slugs && new Set([...slugs, ...pageIds[target.kind]]);
       if (known && !known.has(hash)) tell(line, `${url}: that page has no heading "${hash}". ${unknown(hash, known)}`);
     }
   }
@@ -1154,11 +1183,11 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
         const [, line, rest] = /^(\d+):\d+: ([\s\S]*)$/.exec(message) ?? [undefined, '1', message];
         tell(Number(line), `MDX does not compile: ${rest.replace(/ \(mdx[\w:-]*\)$/, '')}.`);
       }
-    } else if (doc.kind === 'lessons') {
+    } else {
       for (const slug of slugs) {
-        if (!pageIds.has(slug)) continue;
+        if (!taken(doc, slug)) continue;
         const heading = doc.tree.children.find((/** @type {any} */ node) => node.type === 'heading' && plainText(node).toLowerCase().trim().replace(/\s+/g, '-') === slug);
-        tell(heading?.position.start.line ?? 1, `the lesson page already uses the id "${slug}". Word this heading differently.`);
+        tell(heading?.position.start.line ?? 1, `the ${doc.kind.slice(0, -1)} page already uses the id "${slug}". Word this heading differently.`);
       }
     }
 
@@ -1262,6 +1291,10 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
         if (question.verify && /^[-+\s]*(?:[\d._]+(?:e[-+]?\d+)?|True|False)\s*$/i.test(question.verify)) {
           tell(lineOf([...path, 'verify']), `${name}: "verify" only repeats the answer. Write the calculation that leads to it.`);
         }
+        if (question.type === 'numeric' && Math.abs(question.answer) > 1 && question.unit !== '%') {
+          const asks = ASKS_PERCENT.test(question.prompt);
+          if (asks || NAMES_PERCENT.test(question.prompt)) tell(lineOf([...path, 'answer']), `${name}: ${asks ? 'the answer is a percentage' : 'the prompt speaks of per cent'}, and without "unit": "%" a reader who types ${question.answer}% is marked wrong.${asks ? '' : ' Add the unit if the answer is a percentage.'}`, asks ? 'error' : 'warning');
+        }
         if (question.type === 'multi') {
           const right = question.options.filter((/** @type {any} */ option) => option.correct).length;
           if (right === 1) tell(line, `${name}: only one option is correct, so "single" fits better.`, 'warning');
@@ -1306,6 +1339,20 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
     eachText(entry.data[key], (value, path) => checkPlain(value, entry.lineOf([key, ...path]), tell));
   }
 
+  /** The page with all fun facts uses their ids as element ids, so they must differ across lessons too. */
+  function checkFacts() {
+    /** @type {Map<string, string>} */
+    const owner = new Map();
+    for (const [id, { file, data, lineOf }] of facts) {
+      data?.facts.forEach((/** @type {{ id: string }} */ fact, /** @type {number} */ index) => {
+        const other = owner.get(fact.id);
+        if (!other) owner.set(fact.id, id);
+        else if (other !== id && wanted(id)) teller(file)(lineOf(['facts', index, 'id']), `src/content/facts/${other}.json already has a fact "${fact.id}". The page with all facts needs a different id for each.`);
+        else if (other !== id && wanted(other)) teller(`src/content/facts/${other}.json`)(1, `the fact "${fact.id}" has the same id in ${file}. The page with all facts needs a different id for each.`);
+      });
+    }
+  }
+
   function checkGlossary() {
     /** @type {Map<string, string>} */
     const owner = new Map();
@@ -1334,6 +1381,9 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
       if (answers < 3 || answers > 5) tell(1, `${answers} worked answers in <Details summary="Show answer">. A brief has 3 to 5 theory questions.`);
     }
     if (!doc.data?.hasCode) return;
+    if (doc.tree && !doc.tree.children.some((/** @type {any} */ node) => node.type === 'heading' && node.depth === 2 && plainText(node).trim() === 'Go further')) {
+      tell(1, 'the brief has no heading "## Go further". The page puts the starter files and the test commands in front of it, so that they come before the extras.');
+    }
     for (const name of ['starter_pytorch.py', 'starter_tensorflow.py', 'solution_pytorch.py', 'solution_tensorflow.py', 'test_assignment.py']) {
       if (!existsSync(at(`assignments/${doc.id}/${name}`))) tell(doc.lineOf(['hasCode']), `assignments/${doc.id}/${name} does not exist. Write it, or set "hasCode: false".`);
     }
@@ -1347,6 +1397,7 @@ export async function validate({ root = process.cwd(), ids: asked = [], allowMis
   for (const id of quizzes.keys()) if (wanted(id)) checkQuiz(id);
   for (const id of facts.keys()) if (wanted(id)) checkEntries(facts, id, 'facts');
   for (const id of glossary.keys()) if (wanted(id)) checkEntries(glossary, id, 'terms');
+  checkFacts();
   checkGlossary();
   if (all) {
     // A file that waits for its lesson is fine: the missing lesson itself is reported above.

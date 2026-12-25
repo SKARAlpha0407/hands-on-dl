@@ -2,6 +2,7 @@
  * Module Web Worker that owns one Pyodide instance. The page terminates it to stop a program that
  * never ends, so nothing in here has to be interruptible.
  */
+import { downloadProgress } from './download.ts';
 import harnessSource from './harness.py?raw';
 import { PYODIDE_URL, type FromWorker, type RunOutput, type ToWorker } from './protocol.ts';
 
@@ -45,28 +46,7 @@ class NetworkError extends Error {}
 /** Unpacked bytes of the files Pyodide fetches to start, so the percentage is a real one. */
 const CORE_BYTES = 9_597_892 + 2_545_550 + 119_077;
 
-const progress = {
-  text: '',
-  /** How much there is to do, in bytes or in files; 0 when that is not known. */
-  total: 0,
-  unit: 'bytes' as 'bytes' | 'files',
-  done: 0,
-  shown: '',
-  begin(text: string, total = 0, unit: 'bytes' | 'files' = 'bytes') {
-    Object.assign(this, { text, total, unit, done: 0, shown: '' });
-    scope.postMessage({ type: 'progress', text, percent: null, detail: '' });
-  },
-  add(unit: 'bytes' | 'files', amount: number) {
-    if (!this.total || unit !== this.unit) return;
-    this.done += amount;
-    // 100% is left for the moment the work is finished; the page then shows the next step.
-    const percent = Math.min(99, Math.floor((100 * this.done) / this.total));
-    const detail = unit === 'files' ? `${this.done} of ${this.total} files` : `${percent}%`;
-    if (detail === this.shown) return;
-    this.shown = detail;
-    scope.postMessage({ type: 'progress', text: this.text, percent, detail });
-  },
-};
+const progress = downloadProgress((message) => scope.postMessage({ type: 'progress', ...message }));
 
 const originalFetch = scope.fetch.bind(self);
 

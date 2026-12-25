@@ -328,7 +328,16 @@ export function parseExport(json: string): ReadResult {
 
 const earliest = (a: string | undefined, b: string) => (a === undefined || b < a ? b : a);
 /** The day a waiting question was last answered. */
-const lastSeen = (card: Card) => (card.due === null ? '' : addDays(card.due, -WAITS[card.box - 1]!));
+const lastSeen = ({ box, due }: Card) => addDays(due!, -WAITS[box - 1]!);
+/**
+ * The card to keep of two for the same question: a learned one, whichever side has it, and else the one
+ * answered last. A learned card holds no date, so a miss after it cannot be told from one before it.
+ */
+function keep(ours: Card, theirs: Card): Card {
+  if (ours.due === null) return ours;
+  if (theirs.due === null) return theirs;
+  return lastSeen(theirs) > lastSeen(ours) ? theirs : ours;
+}
 
 /** Everything from both, and the better result where they differ. */
 export function mergeStates(a: State, b: State): State {
@@ -354,7 +363,7 @@ export function mergeStates(a: State, b: State): State {
   }
   for (const [key, theirs] of Object.entries(b.review)) {
     const ours = merged.review[key];
-    if (!ours || lastSeen(theirs) > lastSeen(ours)) merged.review[key] = { ...theirs };
+    merged.review[key] = { ...(ours ? keep(ours, theirs) : theirs) };
   }
   merged.days = [...new Set([...a.days, ...b.days])].sort();
   return merged;
@@ -460,7 +469,7 @@ type Rule = readonly [id: string, title: string, how: string, need: number, have
 const lessonsDone = (state: State) => count(state.lessons);
 const RULES: readonly Rule[] = [
   ['first-steps', 'First steps', 'Finish one lesson.', 1, lessonsDone],
-  ['base-camp', 'Base camp', 'Finish 5 lessons.', 5, lessonsDone],
+  ['steady-pace', 'Steady pace', 'Finish 5 lessons.', 5, lessonsDone],
   ['long-hike', 'Long hike', 'Finish 10 lessons.', 10, lessonsDone],
   ['valley-floor', 'Valley floor', 'Finish 20 lessons.', 20, lessonsDone],
   ['clean-sheet', 'Clean sheet', 'Get every question right in a lesson quiz.', 1, fullMarks],

@@ -44,7 +44,7 @@ step 4   5.2e+29
 step 5   inf
 ```
 
-Python writes `5.1e+10` for 5.1 with the point moved ten places to the right: 51 billion. By step 5 the loss is larger than any number this kind of variable can hold, so it prints `inf`, for infinity. The model was meant to get better, and every step made its loss about two million times worse.
+Python writes `5.1e+10` for 5.1 with the point moved ten places to the right: 51 billion. To get the loss, the computer first adds up 442 squared misses. At step 5 that sum is larger than any number this kind of variable can hold, so it prints `inf`, for infinity. The model was meant to get better, and every step made its loss about two million times worse.
 
 The records are fine, and the method is sound. Two choices were wrong, and at the end of this lesson you will come back and fix both. The method is called <Term id="gradient-descent">gradient descent</Term> and you will use it, or something built on it, to train every network in this course.
 
@@ -119,7 +119,7 @@ The data for this is the log book of a mountain hut: 2,000 walks of up to 3 km e
 
 <LabOutput region="descend" />
 
-The map shows the loss for every pair of weight and bias, and the path reads like a story. In the first two steps the weight jumps to about 20. The model explains all the time by distance, as if everybody walked slowly. That already cuts the loss from 2,554 to 79. Then come 198 steps in which it slowly finds out about the tea. The bias climbs from 12 to almost 30, and the weight sinks back to about 12.
+The map shows the loss for every pair of weight and bias, and the path reads like a story. In the first two steps the weight jumps to about 20. The model explains most of the time by distance, as if everybody walked slowly. That already cuts the loss from 2,554 to 79. Then come 198 steps in which it slowly finds out about the tea. The bias climbs from 12 to almost 30, and the weight sinks back to about 12.
 
 The loss ends at 16, not at 0. The walkers in our log book differ by about 4 minutes, 4 squared is 16, and no line can predict who dawdles. More steps would hardly change anything. This is called <Term id="convergence">convergence</Term> in the books, and people say that the run has converged.
 
@@ -148,7 +148,7 @@ Compare the two ways to be wrong. A rate of 0.002 is 50 times smaller than 0.1, 
 That gives you a way to search, which people use on real networks too:
 
 <Steps>
-1. Start with a rate that is surely too small, such as 0.0001, and take a few steps.
+1. Start with a rate that is probably too small, such as 0.0001, and take a few steps. If the loss climbs even then, look at the size of the numbers in your columns.
 2. If the loss falls smoothly, go back to the start and try a rate about three times larger.
 3. When the loss climbs or jumps about, you have gone too far. Use a rate about three times smaller than that one.
 </Steps>
@@ -157,7 +157,7 @@ Try it here. The code draws the path as well as the loss, so you can see what a 
 
 <PyRunner exercise="learning-rate-explorer" />
 
-At 0.24 the path bounces from wall to wall and still closes in. At 0.25 each bounce lands a little higher than the last. The word for this is <Term id="divergence">divergence</Term> and at a much larger rate it is what you saw in the clinic.
+At 0.24 the path bounces from wall to wall and still closes in. At 0.25 each bounce lands a little higher than the last. The word for this is <Term id="divergence">divergence</Term> and what you saw in the clinic was a far more violent case of it.
 
 <Callout type="debug" title="The loss prints nan">
 `nan` means "not a number". It is what is left when a computer has to subtract infinity from infinity. A weight that is `nan` stays `nan`, so more training cannot repair the run. Start again with a rate ten times smaller. If that only delays the explosion, look at the size of the numbers in your columns. The last part of this lesson shows why.
@@ -252,8 +252,8 @@ Why so low? The fifth column is total cholesterol, with values up to 301. The se
 
 <Figure
   name="round-and-stretched"
-  alt="Two maps. On the left, for raw columns, the contour lines form a long narrow valley; the path bounces between its walls and is still on the way after 12 steps. On the right, for scaled columns, the contour lines are nearly round and the path reaches the flag in 3 steps."
-  caption="The same kind of walk on two shapes of ground. The sharp walls on the left force short steps."
+  alt="Two maps. For raw columns, the contour lines form a long narrow valley; the path bounces between its walls and is still on the way after 12 steps. For scaled columns, the contour lines are nearly round and the path reaches the flag in 3 steps."
+  caption="The same kind of walk on two shapes of ground. The sharp walls of the stretched valley force short steps."
 />
 
 The cure is called <Term id="feature-scaling">feature scaling</Term> and takes two sums. For each column, subtract its average, then divide by its <Term id="standard-deviation">standard deviation</Term> or "spread", which is the typical distance from that average. Take six patients aged 59, 48, 72, 24, 50 and 23. Their average is 46 and their standard deviation is 17.7. So 59 becomes (59 − 46) ÷ 17.7 = 0.73, and 23 becomes (23 − 46) ÷ 17.7 = −1.30. After this, every column has an average of 0 and a spread of 1, whether it held years or grams.
