@@ -1,0 +1,32 @@
+{
+  "lesson": "20-gans-and-diffusion",
+  "facts": [
+    {
+      "id": "gan-over-a-beer",
+      "title": "An idea over a beer",
+      "body": "Ian Goodfellow hit on the idea of the GAN while he thought over a problem with friends over a beer. They were sceptical. He went home, coded into the early hours, and according to MIT Technology Review his software worked the first time.",
+      "source": {
+        "title": "MIT Technology Review: The GANfather (2018)",
+        "url": "https://www.technologyreview.com/2018/02/21/145289/the-ganfather-the-man-whos-given-machines-the-gift-of-imagination/"
+      }
+    },
+    {
+      "id": "physics-of-mixing",
+      "title": "Borrowed from physics",
+      "body": "The 2015 paper that introduced diffusion models says its essential idea was inspired by non-equilibrium statistical physics: destroy the structure in data slowly, step by step, and then learn the reverse process that restores it.",
+      "source": {
+        "title": "Sohl-Dickstein and others (2015)",
+        "url": "https://arxiv.org/abs/1503.03585"
+      }
+    },
+    {
+      "id": "portrait-at-auction",
+      "title": "A portrait for 432,500 dollars",
+      "body": "In October 2018 Christie's sold a portrait made with a GAN, Edmond de Belamy, for 432,500 dollars. The group behind it, Obvious, said they had fed the system 15,000 portraits painted between the 14th and the 20th century.",
+      "source": {
+        "title": "Christie's: Obvious and the interface between art and AI",
+        "url": "https://www.christies.com/en/stories/a-collaboration-between-two-artists-one-human-one-a-machine-0cd01f4e232f4279a525a446d60d4cd1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "20-gans-and-diffusion",
+  "framework": "tensorflow",
+  "source": "labs/tensorflow/20-gans-and-diffusion.py",
+  "source_sha256": "36209799ca1a18fabc6e06fb265f284e4593e30f57fab75872f98917960ef04f",
+  "smoke": false,
+  "python": "3.11.16",
+  "versions": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2"
+  },
+  "seconds": 25.9,
+  "regions": {
+    "data": {
+      "stdout": "4000 points on 8 islands\nreal data: 8 of 8 islands, 100% of points on an island\n",
+      "figures": [],
+      "seconds": 3.97
+    },
+    "average_fails": {
+      "stdout": "last loss 2.01\naverage distance from the centre: 0.05 (real points: 2.00)\nislands reached: 0 of 8\n",
+      "figures": [
+        {
+          "file": "average_fails-1.png",
+          "alt": "All generated points sit in the centre of the ring, far from the eight islands. Squared error: every point lands in the middle.",
+          "sha256": "0403bdc2860bbdf47d6f4b12ace7d0ab466d69ac7c2de5317f07827b400153b7",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 1.0
+    },
+    "gan": {
+      "stdout": "step  critic loss  generator loss  islands\n 500         1.21            0.83        8\n1000         1.22            0.81        8\n1500         1.32            0.76        8\n2000         1.30            0.82        8\n2500         1.39            0.74        8\nat the end: 8 of 8 islands, 93% of points on an island\n",
+      "figures": [
+        {
+          "file": "gan-1.png",
+          "alt": "Points from the balanced GAN lie on the islands around the ring. Balanced GAN: 8 of 8 islands reached.",
+          "sha256": "cafb1ee9495fe5d0c72f20fdf77791ca9882d4496031e394fe8dad455c15a110",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 5.34
+    },
+    "collapse": {
+      "stdout": "step  critic loss  generator loss  islands\n 500         1.32            0.76        0\n1000         1.40            0.70        1\n1500         1.41            0.68        1\n2000         1.37            0.73        1\n2500         1.41            0.68        0\nat the end: 1 of 8 islands, 1% of points on an island\n",
+      "figures": [
+        {
+          "file": "collapse-1.png",
+          "alt": "Points from the unbalanced GAN miss most of the eight islands. Five generator updates: 1 of 8 islands reached.",
+          "sha256": "0b478d06e023ee6996ecde293c51a38269c169ac0f2e18597ca7ed7f6ef1b522",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 13.06
+    },
+    "noising": {
+      "stdout": "50 levels on a point at 2.0   mean  spread\n50 small steps               1.060   0.850\none jump                     1.066   0.848\nby the formula               1.064   0.847\n\nlevel  signal kept  noise spread\n    0        1.000         0.010\n   24        0.857         0.515\n   49        0.532         0.847\n   99        0.075         0.997\n",
+      "figures": [
+        {
+          "file": "noising-1.png",
+          "alt": "The eight islands fade into one round cloud as the noise level rises. 4 panels. level 0. level 24. level 49. level 99.",
+          "sha256": "cae68b6cc416539233ac2144a2fa5d9cddd6905cdd690f7f843c4fcd8e0cda3a",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.16
+    },
+    "denoiser": {
+      "stdout": "loss over the first 100 steps: 0.45\nloss over the last 100 steps:  0.29\n",
+      "figures": [],
+      "seconds": 2.13
+    },
+    "sample": {
+      "stdout": "level  islands  on an island\n   75        0            4%\n   50        1            4%\n   25        7           11%\n    0        8           96%\n",
+      "figures": [
+        {
+          "file": "sample-1.png",
+          "alt": "Starting as a cloud, the points gather on the eight islands. 4 panels. after level 75. after level 50. after level 25. after level 0.",
+          "sha256": "db24f3042bf030a9eeb74b06d00193add63483d56e9f3f9f54b79c91cfbd55c4",
+          "text_px": 38.9
+        }
+      ],
+      "seconds": 0.24
+    },
+    "compare": {
+      "stdout": "model          islands  on an island  passes per sample\nsquared error        0            0%                  1\nGAN, balanced        8           93%                  1\nGAN, 5 to 1          1            1%                  1\ndiffusion            8           96%                100\n",
+      "figures": [],
+      "seconds": 0.0
+    },
+    "checks": {
+      "stdout": "squared error puts its points near the centre: checked\ncoverage of both GANs and of diffusion: checked\n",
+      "figures": [],
+      "seconds": 0.0
+    }
+  },
+  "output_sha256": "98cbc7397256423d955e15722e6b2685e1b49de3ad884dae5020feaeededde5b"
+}

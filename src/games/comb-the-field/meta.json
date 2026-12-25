@@ -1,0 +1,20 @@
+{
+  "slug": "comb-the-field",
+  "title": "Comb the Field",
+  "lesson": "20-gans-and-diffusion",
+  "blurb": "Comb arrows onto an empty field, then release a cloud of random dots. Shape the field so that noise settles into the whole target.",
+  "skill": "Seeing diffusion as many small corrections, and covering every mode",
+  "howto": [
+    "Outlined cells are the shape. The dots start anywhere, as pure noise.",
+    "Give a cell an arrow: pick a direction and tap the cell, or drag across the field.",
+    "A dot moves the way the arrow under it points. Where there is no arrow, it stays.",
+    "Press Release the dots. You score for dots on the shape and for every cell of it that they cover."
+  ],
+  "controls": [
+    { "input": "Mouse or touch", "action": "Drag to comb, or pick a direction and tap cells" },
+    { "input": "Arrow keys", "action": "Move between cells of the field" },
+    { "input": "Keys 1 to 8, and 0", "action": "Pick a direction, or the eraser" },
+    { "input": "Enter or Space", "action": "Comb the selected cell" }
+  ],
+  "minutes": 5
+}

@@ -1,0 +1,59 @@
+{
+  "lesson": "20-gans-and-diffusion",
+  "terms": [
+    {
+      "id": "generative-adversarial-network",
+      "term": "Generative adversarial network",
+      "short": "Two networks that are trained against each other: a generator that makes examples, and a discriminator that tries to tell them from real ones.",
+      "also": ["GAN"]
+    },
+    {
+      "id": "generator",
+      "term": "Generator",
+      "short": "The network in a GAN that turns random noise into an example. It is trained to make the discriminator take its examples for real ones.",
+      "also": []
+    },
+    {
+      "id": "discriminator",
+      "term": "Discriminator",
+      "short": "The network in a GAN that judges whether an example is real or made. The generator learns from the gradient that comes back through it.",
+      "also": ["critic"]
+    },
+    {
+      "id": "mode-collapse",
+      "term": "Mode collapse",
+      "short": "A failure of GANs. The generator keeps making a few kinds of example that fool the discriminator, and leaves out the rest of the data.",
+      "also": ["mode dropping"]
+    },
+    {
+      "id": "mode-coverage",
+      "term": "Mode coverage",
+      "short": "How many of the different kinds of example in the data a model's samples reach. With eight clusters, 6 of 8 means that two are never drawn.",
+      "also": ["coverage"]
+    },
+    {
+      "id": "diffusion-model",
+      "term": "Diffusion model",
+      "short": "A generative model that learns to remove noise. It starts from pure noise and cleans it a little at a time until an example is left.",
+      "also": ["denoising diffusion model", "DDPM"]
+    },
+    {
+      "id": "noise-schedule",
+      "term": "Noise schedule",
+      "short": "The plan that says how much noise there is at each step of a diffusion model, from almost none to almost nothing else.",
+      "also": ["variance schedule", "beta schedule"]
+    },
+    {
+      "id": "denoising",
+      "term": "Denoising",
+      "short": "Taking noise out of an example. A diffusion model predicts the noise and removes a part of it at every step.",
+      "also": []
+    },
+    {
+      "id": "synthetic-media",
+      "term": "Synthetic media",
+      "short": "Pictures, sound, video or text that a model made or changed. Label it when you publish it, and ask the people who appear in it first.",
+      "also": ["AI-generated content"]
+    }
+  ]
+}

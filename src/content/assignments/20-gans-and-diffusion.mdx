@@ -1,0 +1,46 @@
+---
+id: 20-gans-and-diffusion
+title: A small diffusion model
+summary: "Write the noise schedule, the jump to any level, the training loss, the sampler and a coverage counter, then watch a short training run find six islands."
+minutes: 90
+hasCode: true
+---
+
+## Think first
+
+Work these out on paper before you open an answer.
+
+### 1. The best guess that is never right
+
+The right answers are (1, 0) and (−1, 0), each as often. What are the average squared distances for the guesses (1, 0) and (0, 0)?
+
+<Details summary="Show answer">
+For (1, 0) the squared distances are 0 and 4, which average 2. For (0, 0) they are 1 and 1, which average 1. The centre wins, although it is neither answer.
+</Details>
+
+### 2. Two steps in one
+
+Two noising steps have $\beta = 0.19$ each. A clean value is 10 and there is no noise in the draw. What is left, and what spread does the noise have when you do draw it?
+
+<Details summary="Show answer">
+Each step keeps the variance share 0.81, so two keep 0.81 × 0.81 = 0.6561. The value is $\sqrt{0.6561} \times 10 = 8.1$, and the noise has spread $\sqrt{1 - 0.6561} = 0.586$.
+</Details>
+
+### 3. A game that looks matched
+
+A GAN shows a critic loss of 1.39 for thousands of steps. Name two different states that could cause this.
+
+<Details summary="Show answer">
+The made points may be so good that the critic can only guess. Or the critic may be too weak or too slow to tell them apart, for example while the generator jumps between a few spots. Only the samples tell you which one it is, so measure coverage.
+</Details>
+
+## The coding task
+
+Write `make_schedule`, `add_noise`, `denoising_loss`, `sample` and `mode_coverage`. The docstrings in the starter give the exact rules. The network and the training loop are given. Download the [starter files](#starter-files).
+
+You are done when all tests pass. The last one trains for 1,500 steps and asks for at least 5 of 6 islands. Our solution reached 6 in each of four seeds, in both frameworks.
+
+## Go further
+
+- Change the number of levels to 10, keeping the same two ends for $\beta$. Look at `keep[-1]`, predict what sampling from pure noise will do, and then try it.
+- Plot the points after levels 75, 50, 25 and 0, and find the level at which the six islands first separate.

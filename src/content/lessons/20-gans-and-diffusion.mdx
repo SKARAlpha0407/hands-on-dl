@@ -1,0 +1,224 @@
+---
+id: 20-gans-and-diffusion
+order: 20
+part: generate-and-ship
+title: "GANs and diffusion: data from noise"
+summary: "Ask a network for one sample with squared error and you get the average of them all. See two ways out: train against a critic, or learn to remove noise a little at a time."
+minutes: 85
+objectives:
+  - Show why squared error gives an average instead of a sample
+  - Describe the generator and discriminator goals and train them in turn
+  - Cause mode collapse on purpose and measure it
+  - Jump to any noise level in one calculation and train a network to predict the noise
+  - Compare VAEs, GANs and diffusion on coverage, stability and speed
+prerequisites: [12-optimisers-and-schedules, 13-keeping-deep-networks-trainable, 14-debugging-and-tuning, 19-autoencoders-and-vaes]
+game: comb-the-field
+hasLab: true
+sources:
+  - title: "Goodfellow and others: Generative adversarial networks (2014)"
+    url: https://arxiv.org/abs/1406.2661
+  - title: "Metz and others: Unrolled generative adversarial networks (2016)"
+    url: https://arxiv.org/abs/1611.02163
+  - title: "Sohl-Dickstein and others: Deep unsupervised learning using nonequilibrium thermodynamics (2015)"
+    url: https://arxiv.org/abs/1503.03585
+  - title: "Ho, Jain and Abbeel: Denoising diffusion probabilistic models (2020)"
+    url: https://arxiv.org/abs/2006.11239
+  - title: "Rombach and others: High-resolution image synthesis with latent diffusion models (2021)"
+    url: https://arxiv.org/abs/2112.10752
+  - title: "EU Artificial Intelligence Act, Article 50: transparency obligations"
+    url: https://artificialintelligenceact.eu/article/50/
+---
+
+## Eight right answers, and a wrong one
+
+Here is a small world. Its data is made up: points that lie in eight tight little clusters, which we call islands, on a ring of radius 2. Your job is to build a machine that makes new points like these. Feed it random numbers, and a fresh point should come out on one of the islands.
+
+You already have the tools. Take a network, give it 8 random numbers, and train it with squared error towards a real point picked at random. After 1,000 steps you ask it for 1,000 points. All of them sit in the middle of the ring. Their average distance from the centre is about 0.05, where every real point is 2 away. Not one of the eight islands is reached.
+
+The network did exactly what you asked. The random numbers that go in have nothing to do with the point that was picked as the target, so for any input the right answer could be any island. Squared error then prefers the middle.
+
+<Figure
+  name="average-in-the-middle"
+  alt="Eight islands of points on a ring, with a large dot in the centre where no island is. Guessing one island gives an average squared distance of 8, guessing the centre gives 4."
+  caption="The loss rewards the one place where no data lives."
+/>
+
+You can check this by hand with four answers: (2, 0), (−2, 0), (0, 2) and (0, −2). Guess the centre (0, 0), and each squared distance is 4, so the average is 4. Guess the answer (2, 0) instead, and the squared distances are 0, 16, 8 and 8. Their average is 8. The centre wins, although it is never right. You met this in lesson 3, where the mean was the best single guess, and in lesson 19, where it made pictures blurry.
+
+<PyRunner exercise="average-of-answers" />
+
+Here is the data, and the two numbers we use to judge any set of made points: how many islands they reach, and what share of them lie on an island. The first is called <Term id="mode-coverage">mode coverage</Term> in the wider world, because each island is a "mode" of the data, a place where examples pile up.
+
+<LabCode region="data" />
+
+<LabOutput region="data" />
+
+And this is the failure:
+
+<LabCode region="average_fails" />
+
+<LabOutput region="average_fails" />
+
+The last loss is about 2, and it cannot go much lower. A fixed formula that compares a made point with one chosen target cannot say "any island would do".
+
+<QuickCheck id="q-average" />
+
+## Let a second network be the loss
+
+What you want to say is: "this point is fine if it looks like the data". No short formula says that, but a network can learn it. A <Term id="generative-adversarial-network">generative adversarial network</Term> (GAN) has two networks.
+
+- The <Term id="generator">generator</Term> turns noise into a point.
+- The <Term id="discriminator">discriminator</Term> looks at one point and says how likely it is to be real. From here on we call it the critic.
+
+<Figure
+  name="two-player-loop"
+  alt="Noise goes into the generator, which makes a point. Made points and real data go into the critic, which answers real or made. In the generator's turn the gradient flows back to the generator. In the critic's turn only the critic changes."
+  caption="Two networks take turns, each with its own optimiser."
+/>
+
+Both use the cross-entropy of lesson 5 with two classes: real is 1, made is 0. Write $D(x)$ for the critic's probability that $x$ is real, and $G(z)$ for the point made from noise $z$.
+
+- The critic wants to lower $-\ln D(x) - \ln(1 - D(G(z)))$: say 1 for real points and 0 for made ones.
+- The generator wants to lower $-\ln D(G(z))$: get the critic to say 1 for its points.
+
+A critic that can only guess says 0.5 to everything. Its loss is then $-2 \ln 0.5 = 1.386$, and the generator's is $-\ln 0.5 = 0.693$. Keep these two numbers in mind.
+
+They are trained in turn. First the critic takes a step on a batch of real points and a batch of made ones, with the generator held still. Then the generator takes a step: the gradient runs back through the critic into the generator, but only the generator's weights change. The generator never sees a real point. All it learns comes through the critic.
+
+<LabCode region="gan" />
+
+<LabOutput region="gan" />
+
+The same network that could only hit the centre now reaches all eight islands, and more than 90% of its points lie on one. Its input is the same kind of noise. What changed most is how it is judged. The stray points between the islands are honest: a smooth network has to pass through the gaps when its noise moves from one island to the next.
+
+The settings matter more than usual. This recipe uses Adam with a first beta of 0.5 instead of 0.9, and a leaky ReLU in the critic, which passes a small slope for negative inputs, so that the generator still gets a signal. In some of our runs with other seeds, a healthy GAN reached only one or two islands after 500 or even 1,000 steps and all eight later. Do not judge early.
+
+<QuickCheck id="q-turns" />
+
+## Break it on purpose
+
+The two players have to stay matched. Now change one thing: give the generator five updates for every update of the critic.
+
+<LabCode region="collapse" />
+
+<LabOutput region="collapse" />
+
+The generator ends up serving one spot. This is <Term id="mode-collapse">mode collapse</Term>: the made points are a few kinds, and the rest of the data is gone. The critic can push back and label the crowded spot as "made", but then the generator can move to another spot before the critic has caught up.
+
+<Figure
+  name="mode-collapse"
+  alt="Two rings of eight islands. In the healthy one, points lie on all eight. In the collapsed one, all points are bunched near a single island."
+  caption="A collapsed generator can make very many points and still cover almost nothing."
+/>
+
+Now compare the two tables of losses. The collapsed run shows a critic loss near 1.39 and a generator loss near 0.69: about the numbers of a perfectly matched game, where the critic cannot tell real from made. The healthy run looks no better. A GAN's losses measure the fight between two players, not the quality of the points. That is why the lab counts islands.
+
+<Callout type="pitfall" title="A calm loss curve proves nothing">
+With a classifier, a flat low loss is good news. With a GAN, look at the samples themselves, and count what they cover. For pictures, people use scores computed from large sets of samples, which this course has not run.
+</Callout>
+
+Researchers have built many remedies. One of them lets the generator look a few critic updates ahead, and its authors report that this reduces mode collapse ([Metz and others](https://arxiv.org/abs/1611.02163)). We did not run it.
+
+<QuickCheck id="q-collapse" />
+
+<PyRunner exercise="mode-coverage" />
+
+<Fact id="gan-over-a-beer" />
+
+## Destroy the data, slowly
+
+The second way out avoids the fight. A <Term id="diffusion-model">diffusion model</Term> starts from a strange place: it first ruins the data. In 100 small steps, it shrinks each point a little and adds a little noise, until nothing is left but a round cloud. Here $t$ is the number of the noise level, not a position in a sequence.
+
+At each level a small number $\beta_t$ says how much noise arrives. The list of these numbers is the <Term id="noise-schedule">noise schedule</Term>. Ours rises in equal steps from 0.0001 to 0.1. One step is
+
+$$x_t = \sqrt{1 - \beta_t}\, x_{t-1} + \sqrt{\beta_t} \times \text{noise}$$
+
+where "noise" is a fresh draw from a normal distribution with spread 1 (papers write $\varepsilon$ for it). You do not need to walk all the steps. Independent noises add their variances, so two small noises are the same as one larger one. Take two steps with $\beta = 0.36$, where each keeps 0.8 of what was there and adds noise of spread 0.6. After the second, the first noise has spread 0.8 × 0.6 = 0.48, the new one has 0.6, and together they have $\sqrt{0.48^2 + 0.6^2} = 0.768$. In one go: the variance kept is 0.64 × 0.64 = 0.4096, and $\sqrt{1 - 0.4096} = 0.768$.
+
+So multiply all the $1 - \beta$ up to level $t$, call the product $\bar\alpha_t$ (`keep` in code), and jump:
+
+$$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t} \times \text{noise}$$
+
+<LabCode region="noising" />
+
+<LabOutput region="noising" />
+
+Fifty small steps and one jump give the same mean and spread, apart from the luck of the draw. At the last level only 0.075 of the clean point is left, and the noise has a spread of 0.997. The data has become plain noise, which you know how to draw.
+
+<PyRunner exercise="noise-to-any-step" />
+
+## Learn the way back
+
+Now run the film backwards. If you knew which noise had been added to a point, you could take it out again. A network can be trained to guess it. This is <Term id="denoising">denoising</Term>.
+
+<Figure
+  name="noising-trail"
+  alt="Four snapshots of the data at noise levels 0, 24, 49 and 99: sharp clusters, blurred ring, wide cloud, round cloud. Adding noise is a formula. Removing it is learned, in small steps."
+  caption="The way down is arithmetic. The way up is what the network learns."
+/>
+
+Training is short to describe. Pick a real point, pick a level at random, pick noise, jump there with the formula, and ask the network which noise you used. The loss is squared error.
+
+<PyRunner exercise="recover-the-clean-point" />
+
+<LabCode region="denoiser" />
+
+<LabOutput region="denoiser" />
+
+Wait: squared error, the villain of the opening? It gives an average here too. The loss stops near 0.3 and not near 0, because from one noisy point you cannot know for sure which clean point it came from. The network returns the average noise over all the possibilities.
+
+The difference is what you do with that average. In the opening, one average had to be the finished point. Here it only sets the direction of one small step, and fresh noise is added after it. Early on, at high noise, the average points roughly at the whole ring. A little later the point has drifted to one side, fewer islands are still possible, and the average becomes more exact. By the end, one island is left.
+
+<LabCode region="sample" />
+
+<LabOutput region="sample" />
+
+Read the table from the top. After level 75 the points are still a cloud, and by level 25 most islands have visitors, but few points are on them. Only at the end do they settle, with more than 90% on an island and all eight covered. We trained one network, with one loss, and no second player that could get out of step.
+
+<Game slug="comb-the-field" />
+
+In the game you set the small corrections by hand: at every place, which way towards the data? A trained model answers that question at every place and every noise level.
+
+<Fact id="physics-of-mixing" />
+
+## Three families, side by side
+
+<LabCode region="compare" />
+
+<LabOutput region="compare" />
+
+The last column is the price of diffusion. A GAN makes a point in one pass through its network. Our diffusion model needs 100. Faster samplers cut the number of steps, but that is beyond this lesson.
+
+<Figure
+  name="three-families"
+  alt="VAE: code into a decoder, one joint loss, one pass, watch for blur. GAN: noise into a generator, two networks in turns, one pass, watch for collapse. Diffusion: noise cleaned step by step, plain squared error, many passes, watch for slowness."
+  caption="Each family pays somewhere."
+/>
+
+| Family | Coverage | Stability of training | Speed of sampling |
+|---|---|---|---|
+| VAE (lesson 19) | Tends to cover the data, at the price of blur | Steady: one loss | One pass |
+| GAN | Can drop whole parts | Delicate: two players | One pass |
+| Diffusion | Tends to cover well | Steady: one loss | Many passes |
+
+The GAN and diffusion rows agree with what you saw here. The VAE row comes from lesson 19, as we did not train a VAE on the islands. These are tendencies, not laws: you saw a GAN that covered everything.
+
+Our runs are tiny. Image systems use far larger networks. Many of them work on a compressed code from an autoencoder instead of on pixels, which saves computing, and they are steered by text that the network reads through attention ([Rombach and others](https://arxiv.org/abs/2112.10752)). None of that changes the core: add noise, learn to remove it.
+
+<Callout type="tip" title="Made media and the people in it">
+Pictures, sound and video that a model made or changed are <Term id="synthetic-media">synthetic media</Term>. They can put words and faces where they never were. Ask for consent before you use a real person's face or voice, label what a model made, and do not publish what could be taken as a true record of something that did not happen. Some of this is law: the EU AI Act asks those who publish deep fakes to disclose that they are artificial ([Article 50](https://artificialintelligenceact.eu/article/50/), dated 2 August 2026 on the page we read). Check the current rules where you live.
+</Callout>
+
+<Fact id="portrait-at-auction" />
+
+## What you can do now, and what is still open
+
+Back to the eight islands. Squared error against one random target put every point in the middle. A critic replaced that fixed formula and reached all eight, until the game got out of balance and it reached one. Diffusion cut the hard jump from noise to data into 100 small ones.
+
+<KeyIdea>
+A generator of new data must not be asked for one average answer. Judge its samples as a whole, or let it move towards the data in small steps.
+</KeyIdea>
+
+When you meet a generative model, ask three things. What does it cover, and what does it leave out? Which number would tell you, given that the loss may not? How many passes does one sample cost?
+
+One thing is left. Your models work on your laptop, and nobody else can use them yet. [Lesson 21](/lessons/21-ship-it-responsibly/) puts a model where other people can reach it, and watches what happens to it there.

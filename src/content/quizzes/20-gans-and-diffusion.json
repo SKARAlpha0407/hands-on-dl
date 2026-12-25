@@ -1,0 +1,257 @@
+{
+  "lesson": "20-gans-and-diffusion",
+  "checks": [
+    {
+      "id": "q-average",
+      "type": "single",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "Half of the right answers for one input are $-3$ and half are $+3$. A network is trained on them with squared error. What does it learn to answer for that input?",
+      "options": [
+        {
+          "text": "About 0",
+          "correct": true,
+          "why": "Right. The mean of the answers has the lowest squared error."
+        },
+        {
+          "text": "About 3 or about $-3$, whichever it saw last",
+          "correct": false,
+          "why": "Training settles on the lowest loss over all examples, not on the last one."
+        },
+        {
+          "text": "Sometimes 3 and sometimes $-3$",
+          "correct": false,
+          "why": "A network without random input gives the same answer every time."
+        },
+        {
+          "text": "About 6",
+          "correct": false,
+          "why": "That adds the sizes. The mean keeps the signs, and they cancel."
+        }
+      ],
+      "explanation": "Squared error is lowest at the mean of the right answers, even where the mean is not one of them."
+    },
+    {
+      "id": "q-turns",
+      "type": "single",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "In the generator's turn, the gradient runs back through the critic. Which weights does the optimiser then change?",
+      "options": [
+        {
+          "text": "Those of the generator only",
+          "correct": true,
+          "why": "Right. The critic is held still and only carries the gradient."
+        },
+        {
+          "text": "Those of both networks",
+          "correct": false,
+          "why": "Then the critic would learn to call made points real, against its own goal."
+        },
+        {
+          "text": "Those of the critic only",
+          "correct": false,
+          "why": "That is the critic's own turn."
+        },
+        {
+          "text": "None until the critic has also taken its turn",
+          "correct": false,
+          "why": "The turns are separate updates, one after the other."
+        }
+      ],
+      "explanation": "Each optimiser holds the weights of one network. The critic only passes the signal on."
+    },
+    {
+      "id": "q-collapse",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "A GAN's critic loss stays near 1.39 and its generator loss near 0.69. What does this tell you about its samples?",
+      "options": [
+        {
+          "text": "Nothing sure: you have to look at the samples",
+          "correct": true,
+          "why": "Right. The same losses appeared with 1 island of 8 reached."
+        },
+        {
+          "text": "They are as good as real data",
+          "correct": false,
+          "why": "It also happens when the critic cannot keep up."
+        },
+        {
+          "text": "The generator has stopped learning",
+          "correct": false,
+          "why": "A generator can keep moving while the losses stay flat."
+        },
+        {
+          "text": "Mode collapse has certainly happened",
+          "correct": false,
+          "why": "A matched, healthy game would show similar values."
+        }
+      ],
+      "explanation": "A collapsed run in the lab showed exactly these losses. Coverage has to be measured on the samples."
+    }
+  ],
+  "questions": [
+    {
+      "id": "mean-loss",
+      "type": "numeric",
+      "objective": 0,
+      "difficulty": "warmup",
+      "prompt": "The right answers are 1, 1 and 7, each as often. Which single guess has the lowest squared error?",
+      "answer": 3,
+      "tolerance": 0.01,
+      "verify": "(1 + 1 + 7) / 3",
+      "explanation": "The mean, $(1 + 1 + 7) / 3 = 3$, although no answer is 3."
+    },
+    {
+      "id": "critic-guess",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "A critic says 0.5 to every point. Its loss is $-\\ln D(x) - \\ln(1 - D(G(z)))$. What is it?",
+      "answer": 1.386,
+      "tolerance": 0.01,
+      "verify": "-math.log(0.5) - math.log(1 - 0.5)",
+      "explanation": "Two equal parts: $-\\ln 0.5 - \\ln 0.5 = 1.386$, or $2 \\ln 2$."
+    },
+    {
+      "id": "generator-loss",
+      "type": "numeric",
+      "objective": 1,
+      "difficulty": "core",
+      "prompt": "The critic gives a made point the probability 0.2 of being real. What is the generator's loss $-\\ln D(G(z))$ for this point?",
+      "answer": 1.609,
+      "tolerance": 0.01,
+      "verify": "-math.log(0.2)",
+      "explanation": "$-\\ln 0.2 = 1.609$. The less the critic believes the point, the larger the loss."
+    },
+    {
+      "id": "collapse-cause",
+      "type": "single",
+      "objective": 2,
+      "difficulty": "core",
+      "prompt": "Which change caused the mode collapse in the lab?",
+      "options": [
+        {
+          "text": "Five generator updates for each critic update",
+          "correct": true,
+          "why": "Right. The critic could not keep up."
+        },
+        {
+          "text": "Five critic updates for each generator update",
+          "correct": false,
+          "why": "That is the opposite balance, which the lab did not run."
+        },
+        {
+          "text": "Fewer training points",
+          "correct": false,
+          "why": "Both runs used the same data."
+        },
+        {
+          "text": "Training with squared error",
+          "correct": false,
+          "why": "That gave the average in the middle, not this."
+        }
+      ],
+      "explanation": "Only the balance of updates changed. The generator ran ahead of the critic."
+    },
+    {
+      "id": "coverage-count",
+      "type": "numeric",
+      "objective": 2,
+      "difficulty": "warmup",
+      "prompt": "A generator makes 1,000 points. 990 lie on island A, 10 on island B, none on the other 6. An island counts as reached with at least 1% of the points. How many are reached?",
+      "answer": 2,
+      "tolerance": 0.1,
+      "verify": "sum(n >= 0.01 * 1000 for n in [990, 10, 0, 0, 0, 0, 0, 0])",
+      "explanation": "1% of 1,000 is 10, so A and B both count."
+    },
+    {
+      "id": "jump",
+      "type": "numeric",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "At some level `keep` is 0.36. A clean value is 5 and the noise drawn is $-1$. What is the noisy value?",
+      "answer": 2.2,
+      "tolerance": 0.01,
+      "verify": "math.sqrt(0.36) * 5 + math.sqrt(1 - 0.36) * -1",
+      "explanation": "$\\sqrt{0.36} \\times 5 + \\sqrt{0.64} \\times (-1) = 3 - 0.8 = 2.2$."
+    },
+    {
+      "id": "training-steps",
+      "type": "order",
+      "objective": 3,
+      "difficulty": "core",
+      "prompt": "Put one training step of the denoiser in order.",
+      "items": [
+        "Pick clean points, levels and noise",
+        "Jump to the noisy points with the formula",
+        "Let the network guess the noise",
+        "Take the squared error between guess and noise",
+        "Update the weights"
+      ],
+      "explanation": "The target has to exist before the noisy point can be made, and the guess before the loss."
+    },
+    {
+      "id": "why-small-steps",
+      "type": "single",
+      "objective": 3,
+      "difficulty": "stretch",
+      "prompt": "The denoiser is trained with squared error, which also returns an average. Why does sampling still give sharp islands?",
+      "options": [
+        {
+          "text": "Each average only steers a small step, and then it is worked out again",
+          "correct": true,
+          "why": "Right. As noise falls, the possibilities narrow to one island."
+        },
+        {
+          "text": "At every level the network knows the true clean point",
+          "correct": false,
+          "why": "At high noise many clean points are possible, and it cannot know."
+        },
+        {
+          "text": "The added fresh noise removes the averaging",
+          "correct": false,
+          "why": "Noise does not change what the network returns. It keeps samples varied."
+        },
+        {
+          "text": "A critic rejects the blurry points",
+          "correct": false,
+          "why": "A diffusion model has no critic."
+        }
+      ],
+      "explanation": "One average is only one small correction. After each, fewer clean points remain possible."
+    },
+    {
+      "id": "compare",
+      "type": "multi",
+      "objective": 4,
+      "difficulty": "core",
+      "prompt": "Which statements match the lesson's comparison?",
+      "options": [
+        {
+          "text": "A GAN makes a sample in one pass",
+          "correct": true,
+          "why": "The generator runs once."
+        },
+        {
+          "text": "Our diffusion model needed 100 passes for a sample",
+          "correct": true,
+          "why": "One for every noise level."
+        },
+        {
+          "text": "A GAN can drop whole parts of the data",
+          "correct": true,
+          "why": "That is mode collapse."
+        },
+        {
+          "text": "Diffusion needs two networks that are trained in turn",
+          "correct": false,
+          "why": "It trains one network with one loss. The two players belong to a GAN."
+        }
+      ],
+      "explanation": "Diffusion pays in passes. A GAN pays in delicate training."
+    }
+  ]
+}
