@@ -38,7 +38,8 @@ export function mount(root: HTMLElement, api: GameApi): () => void {
       const button = list.children[i]!.firstElementChild as HTMLButtonElement;
       const tray = trays[i]!;
       button.dataset.tray = tray;
-      button.setAttribute('aria-label', `${words(card)}. In ${NAMES[tray]}.`);
+      // The name is what the card shows; the full wording comes after it.
+      button.setAttribute('aria-description', `${words(card)}. In ${NAMES[tray]}.`);
       button.querySelector('b')!.textContent = SHORT[tray];
       button.disabled = scored;
     });

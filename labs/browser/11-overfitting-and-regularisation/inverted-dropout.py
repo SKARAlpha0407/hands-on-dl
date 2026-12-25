@@ -14,6 +14,7 @@ def dropout(x, rate, training, rng):
     keep = rng.random(x.shape) >= rate
     return x * keep  # your code here: scaling and evaluation mode
 
+
 x = np.ones(10)
 print("training:  ", dropout(x, 0.5, True, np.random.default_rng(1)))
 print("evaluation:", dropout(x, 0.5, False, np.random.default_rng(1)))
@@ -28,9 +29,11 @@ def dropout(x, rate, training, rng):
     keep = rng.random(x.shape) >= rate
     return x * keep / (1 - rate)
 
+
 x = np.ones(10)
 print("training:  ", dropout(x, 0.5, True, np.random.default_rng(1)))
 print("evaluation:", dropout(x, 0.5, False, np.random.default_rng(1)))
+
 
 # --- tests ---
 def run(rate, training, seed=0):

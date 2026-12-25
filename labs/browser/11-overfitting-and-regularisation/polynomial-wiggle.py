@@ -31,6 +31,7 @@ def mse(degree, x, y):
 def choose(degrees):
     return degrees[-1]  # your code here
 
+
 degrees = list(range(1, 12))
 print("degree  training  validation")
 for degree in degrees:
@@ -63,6 +64,7 @@ def mse(degree, x, y):
 def choose(degrees):
     return min(degrees, key=lambda d: mse(d, x_valid, y_valid))
 
+
 degrees = list(range(1, 12))
 print("degree  training  validation")
 for degree in degrees:
@@ -70,6 +72,7 @@ for degree in degrees:
     valid_error = mse(degree, x_valid, y_valid)
     print(f"{degree:6d} {train_error:9.3f} {valid_error:11.3f}")
 print("chosen degree:", choose(degrees))
+
 
 # --- tests ---
 def best(degrees):

@@ -13,6 +13,7 @@ import numpy as np
 def decay_step(w, grad, rate, decay):
     return w - rate * grad  # your code here: the penalty is missing
 
+
 w = np.array([4.0, -2.0, 0.5])
 grad = np.array([1.0, 0.0, -1.0])
 print("new weights:", decay_step(w, grad, rate=0.1, decay=0.5))
@@ -24,9 +25,11 @@ import numpy as np
 def decay_step(w, grad, rate, decay):
     return w - rate * (grad + decay * w)
 
+
 w = np.array([4.0, -2.0, 0.5])
 grad = np.array([1.0, 0.0, -1.0])
 print("new weights:", decay_step(w, grad, rate=0.1, decay=0.5))
+
 
 # --- tests ---
 def test_no_gradient_still_shrinks():
