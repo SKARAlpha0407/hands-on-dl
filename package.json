@@ -31,7 +31,7 @@
     "astro": "^7.5.3",
     "katex": "^0.19.1",
     "pagefind": "^1.6.0",
-    "satteri": "^0.11.7",
+    "satteri": "^0.12.0",
     "vite": "^8.4.6"
   },
   "devDependencies": {
